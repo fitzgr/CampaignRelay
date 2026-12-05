@@ -1,0 +1,14 @@
+[
+  {
+    "version": "v0.2.0",
+    "date": "2026-12-04 (Toronto)",
+    "commit": "df5b7101901e26302bb0aed7d58f5cb4788647a7",
+    "description": "Browser-local app onboarding, distinct environment settings, provider ID validation and workspace recovery. Approved in PR #1."
+  },
+  {
+    "version": "v0.1.0",
+    "date": "2026-12-04 (Toronto)",
+    "commit": "f6e85bcf73c02212438ac48a22fc7fa0de37e2ba",
+    "description": "Synthetic reporting, event diagnostics and campaign-planning simulation."
+  }
+]

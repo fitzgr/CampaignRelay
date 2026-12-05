@@ -1,3 +1,4 @@
+from base64 import b64encode
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
@@ -37,11 +38,11 @@ def test_live_adapter_uses_readonly_scope_and_exact_dev_query(monkeypatch: pytes
         def __init__(self, **kwargs: object) -> None:
             captured["client"] = kwargs
 
-        def run_report(self, *, request: object) -> SimpleNamespace:
+        def run_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["request"] = request
             return SimpleNamespace(rows=[_row("brushing_started", 2), _row("brushing_completed", 99, "Wrong stream"), _row("other", 5)])
 
-        def run_realtime_report(self, *, request: object) -> SimpleNamespace:
+        def run_realtime_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["realtime_request"] = request
             return SimpleNamespace(rows=[SimpleNamespace(
                 dimension_values=[SimpleNamespace(value="brushing_started"),
@@ -115,7 +116,7 @@ def test_live_report_api_failure_is_not_replaced_with_fixture_counts(monkeypatch
         def __init__(self, **kwargs: object) -> None:
             pass
 
-        def run_report(self, *, request: object) -> None:
+        def run_report(self, *, request: object, **options: object) -> None:
             raise RuntimeError("private provider response must not be logged")
 
     adapter = LiveGA4Dev(client_factory=FailingClient, credentials_factory=lambda **kwargs: "readonly")
@@ -157,7 +158,7 @@ def test_historical_brushing_query_uses_exact_dates_stream_filter_and_missing_st
         def __init__(self, **kwargs: object) -> None:
             pass
 
-        def run_report(self, *, request: object) -> SimpleNamespace:
+        def run_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["request"] = request
             return SimpleNamespace(rows=[
                 row("20261104", "brushing_started", "0"),
@@ -202,6 +203,7 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
+    monkeypatch.setenv("CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD", "x" * 32)
     report = {
         "report_id": "live-brushbeats-dev-2026-12-04",
         "workspace": "BrushBeats Dev",
@@ -231,7 +233,8 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
                                "label": "Last 30 minutes"}}
 
     monkeypatch.setattr("campaignrelay.live_ga4.LiveGA4Dev", lambda: FakeAdapter())
-    client = TestClient(app_module.app)
+    token = b64encode(("brushbeats:" + "x" * 32).encode()).decode()
+    client = TestClient(app_module.app, headers={"Authorization": f"Basic {token}"})
     response = client.get("/api/workspaces/brushbeats/report")
     assert response.status_code == 200
     assert response.json()["ga4"]["source"] == "Live GA4"
@@ -250,6 +253,7 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
 
 def test_historical_brushing_api_and_page_use_live_report(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
+    monkeypatch.setenv("CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD", "x" * 32)
     captured: dict = {}
 
     def fake_report(*, workspace: str, start_date: date, end_date: date) -> dict:
@@ -267,7 +271,8 @@ def test_historical_brushing_api_and_page_use_live_report(monkeypatch: pytest.Mo
         }
 
     monkeypatch.setattr(app_module, "build_brushing_activity_report", fake_report)
-    client = TestClient(app_module.app)
+    token = b64encode(("brushbeats:" + "x" * 32).encode()).decode()
+    client = TestClient(app_module.app, headers={"Authorization": f"Basic {token}"})
     url = "/api/workspaces/brushbeats/brushing-activity?start=2026-11-04&end=2026-12-03"
     response = client.get(url)
     assert response.status_code == 200

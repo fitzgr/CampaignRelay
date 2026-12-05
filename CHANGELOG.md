@@ -1,6 +1,24 @@
 # Changelog
 
-## v0.2.0 — approved release candidate
+## v0.4.0 — approved release candidate
+
+- Hosted development acceptance passed and Grant approved promotion on December 5, 2026. Public production deployment verification remains pending.
+- Documented Cloudflare reconnection and dependency-install bypass; strict build provenance remains enabled.
+
+- Added exact Git build identity, deployment channel, Toronto timestamps, copyable commit IDs and separate development and release histories.
+- Added Cloudflare Pages and GitHub Pages build workflows and independent frontend/backend identities for the pilot image.
+- Prepared a synthetic-by-default Cloud Run pilot with IAP verification, scoped access, expiry and revocation checks, redacted audit logging, request limits and health probes.
+- Added reminder diagnostics alongside the existing development-only BrushBeats integration.
+
+## v0.3.0 — local development
+
+- Added authenticated local analytics with a read-only connection probe, daily, seven-day and thirty-day reporting, configurable goals and ordered funnels, and Realtime diagnostics.
+- Pinned live access to the BrushBeats development workspace and verified numeric stream. Protected the original live routes with the same local authentication.
+- Made provider errors, zero counts, unobserved events and limited coverage explicit. Added mocked coverage for authorization, report semantics and provider failure.
+- Verified the connection, reporting windows, ordered funnel and Realtime with read-only BrushBeats Dev access.
+- Documented hosting options and requirements for an authenticated pilot.
+
+## v0.2.0 — released
 
 - Grant approved promotion after initial hosted acceptance testing. The release PR and GitHub Pages deployment provide the authoritative release status.
 - Added separate deployment-channel and application-environment labels; both hosted sites remain synthetic.

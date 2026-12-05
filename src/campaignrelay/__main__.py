@@ -15,10 +15,16 @@ def main() -> None:
     args = parser.parse_args()
     if args.ga4_mode == "live" and args.workspace != "brushbeats":
         parser.error("--ga4-mode live is restricted to --workspace brushbeats")
+    if args.ga4_mode == "live" and args.host not in ("127.0.0.1", "::1"):
+        parser.error("Live GA4 is available only on the loopback interface")
     os.environ["CAMPAIGNRELAY_DEFAULT_WORKSPACE"] = args.workspace
     os.environ["CAMPAIGNRELAY_GA4_MODE"] = args.ga4_mode
-    print(f"CampaignRelay {args.ga4_mode} report: http://{args.host}:{args.port}/?workspace={args.workspace}")
-    uvicorn.run("campaignrelay.app:app", host=args.host, port=args.port, log_level="warning")
+    address = f"[{args.host}]" if ":" in args.host else args.host
+    print(f"CampaignRelay {args.ga4_mode} analytics: http://{address}:{args.port}/analytics")
+    uvicorn.run(
+        "campaignrelay.app:app", host=args.host, port=args.port,
+        log_level="warning", proxy_headers=False, access_log=False,
+    )
 
 
 if __name__ == "__main__":
