@@ -64,6 +64,8 @@ The reporting replacement at `636fae0e3c977b4d3d5a85650eb5a89304d490d6` was buil
 
 The same-origin pilot view inherits IAP, no-store, request limits, stream binding and redacted logging. Aggregates remain request-local and no data crosses into an AI service. The static Growth Intelligence snapshot uses synthetic inputs only. Any hosted replacement requires exact-image review and separate authorization. [Deployment gate](V0.7.md#validation-and-rollout-gate)
 
+Growth operational entries include fixed report-window and outcome categories, RPC counts and durations, and quota counters only when the provider returns them. Application audit reasons distinguish route, application, environment, stream, property and cross-site denials without logging request paths, scope values, query strings, provider data or identity data. Retain the existing platform query exclusion and 30-day retention.
+
 On December 5, 2026 the operator accepted the exact v0.7 image for fixture staging only. Trivy 0.77.0 with DB schema 2, refreshed at 21:49 UTC, found zero critical and zero fixable high findings. Its 47 high package findings across 11 advisories match the previously reviewed findings. The staged revision has the fixture identity and no traffic tag. Review again by January 4, 2027 or sooner if fixes appear. Live use and traffic changes require separate approval. [Staging evidence](STATUS.md#toronto-fixture-staging-december-5-2026)
 
 ## Google Ads boundaries

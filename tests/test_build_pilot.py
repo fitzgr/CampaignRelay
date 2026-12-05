@@ -166,6 +166,26 @@ def test_metadata_identity_and_hosted_live_default(pilot_app: SimpleNamespace, m
     assert client.get(f"{BASE}/report", headers=headers()).status_code == 503
 
 
+def test_pilot_scope_denials_log_only_fixed_categories(
+    pilot_app: SimpleNamespace, caplog: pytest.LogCaptureFixture,
+) -> None:
+    client, headers = pilot_app.client, pilot_app.headers
+    for path, extra, reason in (
+        ("/api/analytics/private-workspace/development/connection", {}, "application"),
+        ("/api/analytics/brushbeats/production/connection", {}, "environment"),
+        (f"{BASE}/connection?stream_id=999001", {}, "stream"),
+        (f"{BASE}/connection?property_id=999002", {}, "property"),
+        (f"{BASE}/connection", {"Sec-Fetch-Site": "cross-site", "Origin": "https://private.invalid"}, "cross_site"),
+    ):
+        caplog.clear()
+        assert client.get(path, headers={**headers(), **extra}).status_code == 403
+        assert [record.getMessage() for record in caplog.records if "decision=denied" in record.getMessage()] == [
+            f"pilot_access decision=denied reason={reason}",
+        ]
+        for value in ("private-workspace", "private.invalid", "999001", "999002", SUBJECT):
+            assert value not in caplog.text
+
+
 def test_growth_pilot_boundary_and_fixture(pilot_app: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:
     client, headers = pilot_app.client, pilot_app.headers
     assert client.get("/growth").status_code == 401

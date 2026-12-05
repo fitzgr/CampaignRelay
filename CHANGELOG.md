@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Added privacy-safe Growth Intelligence RPC timing and quota accounting, distinct authorization denial categories, and isolated provider failure regression coverage.
+
 - Recorded the controlled live smoke pass, closed the temporary review route, and separated server latency and logging evidence from the remaining sustained-rollout checks.
 
 - Recorded all 13 authenticated fixture passes, removed the temporary fixture route, and staged the untagged live candidate at zero traffic.

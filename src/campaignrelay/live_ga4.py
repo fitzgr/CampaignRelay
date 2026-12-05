@@ -20,6 +20,8 @@ from google.analytics.data_v1beta.types import (
     RunRealtimeReportRequest, RunReportRequest,
 )
 
+from campaignrelay.operational import report_rpc
+
 DEV_PROPERTY_ID = "567114852"
 PRODUCTION_PROPERTY_ID = "543948567"
 DEV_PROPERTY_NAME = "BrushBeats Dev"
@@ -146,7 +148,7 @@ class LiveGA4Dev:
         ))
         try:
             client = self._funnel_client_factory(credentials=self._credentials())
-            response = client.run_funnel_report(request=alpha.RunFunnelReportRequest(
+            response = report_rpc(client.run_funnel_report, alpha.RunFunnelReportRequest(
                 property=f"properties/{DEV_PROPERTY_ID}",
                 date_ranges=[alpha.DateRange(start_date=start, end_date=end)],
                 dimension_filter=stream_filter,
@@ -158,7 +160,7 @@ class LiveGA4Dev:
                         ),
                     ) for event in steps
                 ]),
-            ), timeout=rpc_timeout, retry=None)
+            ), operation="funnel", timeout=rpc_timeout)
             table = response.funnel_table
             if not table.rows:
                 return {}
@@ -197,12 +199,12 @@ class LiveGA4Dev:
         metric_names = ("activeUsers", "sessions", "screenPageViews", "eventCount")
         try:
             client = self._client()
-            totals = client.run_report(request=RunReportRequest(
+            totals = report_rpc(client.run_report, RunReportRequest(
                 property=f"properties/{property_id}", date_ranges=[date_range],
                 dimensions=[Dimension(name="streamId")],
                 metrics=[Metric(name=name) for name in metric_names],
                 dimension_filter=stream_filter, keep_empty_rows=True, limit=2,
-            ), timeout=rpc_timeout, retry=None)
+            ), operation="previous_totals" if previous else "current_totals", timeout=rpc_timeout)
             rows = list(totals.rows)
             if len(rows) > 1 or any(row.dimension_values[0].value != stream_id for row in rows):
                 raise LiveGA4Error("api_error", "UnexpectedStream")
@@ -220,12 +222,12 @@ class LiveGA4Dev:
             if connection_only:
                 return {key: value for key, value in result.items() if key != "metrics"}
 
-            events = client.run_report(request=RunReportRequest(
+            events = report_rpc(client.run_report, RunReportRequest(
                 property=f"properties/{property_id}", date_ranges=[date_range],
                 dimensions=[Dimension(name="streamId"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")], dimension_filter=stream_filter,
                 keep_empty_rows=True, limit=10000,
-            ), timeout=rpc_timeout, retry=None)
+            ), operation="previous_events" if previous else "current_events", timeout=rpc_timeout)
             counts: dict[str, int] = {}
             for row in events.rows:
                 if row.dimension_values[0].value != stream_id:
@@ -260,7 +262,7 @@ class LiveGA4Dev:
         kinds = ("channels", "audience", "features")
         dimensions = ("sessionDefaultChannelGroup", "newVsReturning", "eventName")
         try:
-            response = self._client().batch_run_reports(request=BatchRunReportsRequest(
+            response = report_rpc(self._client().batch_run_reports, BatchRunReportsRequest(
                 property=f"properties/{DEV_PROPERTY_ID}",
                 requests=[
                     RunReportRequest(
@@ -270,7 +272,7 @@ class LiveGA4Dev:
                     )
                     for dimension, scope in zip(dimensions, (stream, stream, feature_filter), strict=True)
                 ],
-            ), timeout=rpc_timeout, retry=None)
+            ), operation="segments", timeout=rpc_timeout)
             result: dict[str, dict[str, int]] = {}
             for kind, report in zip(kinds, response.reports, strict=True):
                 if any(row.dimension_values[0].value != DEV_STREAM_ID for row in report.rows):

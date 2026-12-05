@@ -182,6 +182,11 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Actual GA4 quota tokens and hosted provider failure handling remain unverified. The image does not request per-call quota metadata, and no provider failure was observed. No additional provider requests were made to fill those gaps.
 - Removed the temporary review tag and confirmed its former health URL returns HTTP 404. The live candidate is again untagged at zero traffic, and approved v0.6 remains at 100% of normal traffic. IAP, invoker IAM and the query logging exclusion with 30-day retention were reverified. [Sustained rollout gate](V0.7.md#hosted-rollout-approval)
 
+### v0.7 operational acceptance candidate
+
+- Added request-local Growth Intelligence RPC, timing and actual quota accounting and fixed categories for application, environment, stream, property and cross-site denials. The logging sink and retention are unchanged.
+- Tested core provider failure and partial segment availability with isolated mocks. The prior functional smoke remains accepted. The [bounded final browser test](V0.7.md#final-bounded-browser-verification) covers only timings, quota accounting, individual deny statuses and redacted evidence. The replacement requires separate deployment approval.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

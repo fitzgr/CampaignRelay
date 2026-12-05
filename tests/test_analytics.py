@@ -1,5 +1,7 @@
 from base64 import b64encode
 from datetime import datetime, timezone
+import json
+import logging
 from types import SimpleNamespace
 
 import google.auth
@@ -7,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from google.analytics.data_v1alpha import types as alpha
 from google.analytics.data_v1beta import types as beta
+from google.api_core.exceptions import DeadlineExceeded, ResourceExhausted
 
 from campaignrelay import analytics
 from campaignrelay.app import app
@@ -31,17 +34,30 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "dev-reader.example.invalid")
     monkeypatch.setattr(google.auth, "default", lambda **kwargs: ("mock ADC", None))
     state = SimpleNamespace(calls=[], credential_scopes=[], stream=DEV_STREAM_ID,
-                            fail=False, fail_funnel=False, empty=False, limited=False)
+                            fail=False, fail_funnel=False, empty=False, limited=False,
+                            core_error=None, segment_error=None, quotas=False)
+
+    def quota(consumed: int) -> dict:
+        if not state.quotas:
+            return {}
+        return {
+            "tokens_per_day": {"consumed": consumed, "remaining": 1000 - consumed},
+            "tokens_per_project_per_hour": {"consumed": consumed, "remaining": 200 - consumed},
+        }
 
     class Provider:
         def run_report(self, *, request: beta.RunReportRequest, timeout: int, **options: object) -> beta.RunReportResponse:
             state.calls.append(request)
+            if state.core_error:
+                raise state.core_error
             if state.fail:
                 raise RuntimeError("private provider response")
             if state.empty:
                 return beta.RunReportResponse()
             if len(request.metrics) == 4:
-                return beta.RunReportResponse(rows=[row([state.stream], ["12", "15", "22", "34"])])
+                return beta.RunReportResponse(
+                    rows=[row([state.stream], ["12", "15", "22", "34"])], property_quota=quota(2),
+                )
             return beta.RunReportResponse(
                 rows=[
                     row([state.stream, "brushing_started"], ["12"]),
@@ -51,6 +67,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                     row([state.stream, "brushbeats.reminder:displayed"], ["2"]),
                 ],
                 metadata={"subject_to_thresholding": state.limited},
+                property_quota=quota(3),
             )
 
         def run_funnel_report(self, *, request: alpha.RunFunnelReportRequest,
@@ -60,7 +77,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                 raise RuntimeError("funnel provider unavailable")
             if state.empty:
                 return alpha.RunFunnelReportResponse()
-            return alpha.RunFunnelReportResponse(funnel_table={
+            return alpha.RunFunnelReportResponse(property_quota=quota(5), funnel_table={
                 "dimension_headers": [{"name": "funnelStepName"}],
                 "metric_headers": [{"name": "activeUsers"}],
                 "rows": [
@@ -72,11 +89,14 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         def batch_run_reports(self, *, request: beta.BatchRunReportsRequest,
                               **options: object) -> beta.BatchRunReportsResponse:
             state.calls.append(request)
+            if state.segment_error:
+                raise state.segment_error
             return beta.BatchRunReportsResponse(reports=[
-                beta.RunReportResponse(rows=[row([state.stream, "Organic Search"], ["26"])]),
+                beta.RunReportResponse(rows=[row([state.stream, "Organic Search"], ["26"])], property_quota=quota(7)),
                 beta.RunReportResponse(
                     rows=[row([state.stream, "new"], ["28"]), row([state.stream, "returning"], ["20"])],
                     metadata={"subject_to_thresholding": state.limited},
+                    property_quota=quota(11),
                 ),
                 beta.RunReportResponse(rows=[
                     row([state.stream, "video_progress"], ["22"]),
@@ -309,3 +329,90 @@ def test_growth_reuses_dev_binding_for_both_periods(
     failed = client.get("/growth")
     assert "DISCONNECTED" in failed.text and "Example Studio" not in failed.text
     assert "private provider response" not in failed.text
+
+
+def _operations(caplog: pytest.LogCaptureFixture) -> dict:
+    (entry,) = (record.getMessage() for record in caplog.records
+                if record.name == "uvicorn.error.campaignrelay.operations")
+    return json.loads(entry.removeprefix("growth_operations "))
+
+
+def test_growth_provider_telemetry_counts_only_actual_quota(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+) -> None:
+    from campaignrelay import growth_routes
+
+    monkeypatch.setattr(growth_routes, "LiveGA4Dev", analytics.LiveGA4Dev)
+    mocked_live.quotas = True
+    with caplog.at_level(logging.INFO, logger="uvicorn.error.campaignrelay.operations"):
+        assert authenticated_client().get("/growth?days=30").status_code == 200
+    entry = _operations(caplog)
+    assert entry["window"] == "thirty_day" and entry["outcome"] == "success"
+    assert entry["dashboard_duration_ms"] >= 0 and entry["rpc_attempts"] == 6
+    assert entry["quota_source"] == "provider_metadata_only"
+    calls = {item["operation"]: item for item in entry["calls"]}
+    assert all(item["status"] == "success" and item["duration_ms"] >= 0 for item in calls.values())
+    assert calls["current_totals"]["tokens_consumed_observed"] == 2
+    assert calls["funnel"]["quota_category"] == "funnel"
+    assert calls["funnel"]["tokens_consumed_observed"] == 5
+    assert calls["segments"]["reports_requested"] == 3
+    assert calls["segments"]["quota_reports_observed"] == 2
+    assert calls["segments"]["tokens_consumed_observed"] == 18
+    assert calls["segments"]["tokens_remaining_project_property_hour"] == 189
+    assert calls["segments"]["tokens_remaining_property_day"] == 989
+    for request in mocked_live.calls:
+        if isinstance(request, beta.BatchRunReportsRequest):
+            assert all(report.return_property_quota for report in request.requests)
+        else:
+            assert request.return_property_quota
+    assert DEV_PROPERTY_ID not in caplog.text and DEV_STREAM_ID not in caplog.text
+    assert "Organic Search" not in caplog.text and "video_progress" not in caplog.text
+    assert "/growth" not in caplog.text and "?days" not in caplog.text
+    mocked_live.calls.clear()
+    authenticated_client().get(f"{BASE}/connection")
+    assert not mocked_live.calls[0].return_property_quota
+
+
+@pytest.mark.parametrize(("error", "status"), [
+    (DeadlineExceeded("private provider detail"), "timeout"),
+    (ResourceExhausted("private provider detail"), "unavailable"),
+    (RuntimeError("private provider detail"), "failure"),
+])
+def test_growth_isolated_provider_failure_has_no_synthetic_fallback(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+    error: Exception, status: str,
+) -> None:
+    from campaignrelay import growth_routes
+
+    monkeypatch.setattr(growth_routes, "LiveGA4Dev", analytics.LiveGA4Dev)
+    mocked_live.core_error = error
+    with caplog.at_level(logging.INFO, logger="uvicorn.error.campaignrelay.operations"):
+        page = authenticated_client().get("/growth?days=1")
+    assert page.status_code == 200 and 'data-state="DISCONNECTED">DISCONNECTED</strong>' in page.text
+    assert 'data-state="DEMO DATA">DEMO DATA</strong>' not in page.text
+    entry = _operations(caplog)
+    assert entry["window"] == "daily" and entry["outcome"] == "disconnected"
+    assert entry["rpc_attempts"] == 1
+    assert entry["calls"][0]["status"] == status
+    assert entry["calls"][0]["tokens_consumed_observed"] is None
+    assert "private provider detail" not in caplog.text + page.text
+
+
+def test_growth_isolated_segment_failure_preserves_live_core_data(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture,
+) -> None:
+    from campaignrelay import growth_routes
+
+    monkeypatch.setattr(growth_routes, "LiveGA4Dev", analytics.LiveGA4Dev)
+    mocked_live.segment_error = ResourceExhausted("private quota payload")
+    with caplog.at_level(logging.INFO, logger="uvicorn.error.campaignrelay.operations"):
+        page = authenticated_client().get("/growth")
+    assert 'data-state="LIVE GA4">LIVE GA4</strong>' in page.text
+    assert 'data-state="DEMO DATA">DEMO DATA</strong>' not in page.text
+    assert "Acquisition: comparable aggregate evidence unavailable." in page.text
+    assert "Active users: 12" in page.text
+    entry = _operations(caplog)
+    assert entry["window"] == "seven_day" and entry["outcome"] == "partial"
+    assert entry["rpc_attempts"] == 6
+    assert next(item for item in entry["calls"] if item["operation"] == "segments")["status"] == "unavailable"
+    assert "private quota payload" not in caplog.text + page.text

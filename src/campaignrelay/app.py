@@ -78,13 +78,15 @@ async def _pilot_request(
         and request.headers.get("sec-fetch-dest") == "document"
     )
     if cross_site and not top_level_page:
+        pilot.AUDIT.warning("pilot_access decision=denied reason=cross_site")
         return _pilot_response(request, 403, "Same-origin access required")
     assertions = request.headers.getlist("x-goog-iap-jwt-assertion")
     if len(assertions) != 1 or not await run_in_threadpool(pilot.permitted, assertions[0], config):
         pilot.AUDIT.warning("pilot_access decision=denied reason=identity")
         return _pilot_response(request, 401, "Pilot authentication required")
-    if not pilot.allowed_route(request.url.path):
-        pilot.AUDIT.warning("pilot_access decision=denied reason=binding")
+    denial = pilot.route_denial(request.url.path)
+    if denial is not None:
+        pilot.AUDIT.warning("pilot_access decision=denied reason=%s", denial)
         return _pilot_response(request, 403, "Application scope denied")
     try:
         if request.url.path in {"/analytics", "/growth"} or request.url.path.startswith("/api/analytics/"):

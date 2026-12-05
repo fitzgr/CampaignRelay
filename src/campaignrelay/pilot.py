@@ -78,12 +78,17 @@ def permitted(assertion: str, config: PilotConfig) -> bool:
         return False
 
 
-def allowed_route(path: str) -> bool:
+def route_denial(path: str) -> str | None:
     segments = path.strip("/").split("/")
     if segments[:2] == ["api", "analytics"]:
-        return (len(segments) == 5 and tuple(segments[2:4]) == BINDING[1:]
-                and segments[4] in _ALLOWED_DIAGNOSTICS)
-    return path in PAGES or path in {"/demo/onboarding.js", "/demo/build.json"}
+        if len(segments) != 5 or segments[4] not in _ALLOWED_DIAGNOSTICS:
+            return "route"
+        if segments[2] != BINDING[1]:
+            return "application"
+        if segments[3] != BINDING[2]:
+            return "environment"
+        return None
+    return None if path in PAGES or path in {"/demo/onboarding.js", "/demo/build.json"} else "route"
 
 
 class PilotLimit:

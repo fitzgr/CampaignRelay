@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+from campaignrelay import pilot
 from campaignrelay.build_ui import page_header, pilot_navigation, pilot_runtime
 from campaignrelay.live_ga4 import DEV_PROPERTY_ID, DEV_STREAM_ID, EVENT_NAMES, LiveGA4Dev, LiveGA4Error
 
@@ -79,6 +80,9 @@ def authenticated(header: str) -> bool:
 def _authorize_binding(workspace: str, environment: str, property_id: str, stream_id: str) -> None:
     requested = workspace, environment, property_id, stream_id
     if requested != (WORKSPACE, ENVIRONMENT, DEV_PROPERTY_ID, DEV_STREAM_ID):
+        if pilot_runtime():
+            reason = "property" if property_id != DEV_PROPERTY_ID else "stream"
+            pilot.AUDIT.warning("pilot_access decision=denied reason=%s", reason)
         raise HTTPException(403, "This connection is restricted to the authorized development binding")
 
 

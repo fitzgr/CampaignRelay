@@ -15,6 +15,7 @@ from campaignrelay.build_ui import page_header, pilot_navigation, pilot_runtime
 from campaignrelay.growth import Event, Profile, Snapshot
 from campaignrelay.growth_ui import DEMO_PROFILE, demo_snapshots, render_growth
 from campaignrelay.live_ga4 import DEV_PROPERTY_ID, DEV_STREAM_ID, EVENT_NAMES, LiveGA4Dev, LiveGA4Error
+from campaignrelay.operational import observe_growth
 
 router = APIRouter()
 SCOPE = (WORKSPACE, ENVIRONMENT)
@@ -85,6 +86,22 @@ def _live_snapshots(days: int, now: datetime) -> tuple[Snapshot, Snapshot | None
 
 @router.get("/growth", response_class=HTMLResponse)
 def growth_dashboard(days: Days = Days.WEEKLY) -> str:
+    with observe_growth(days) as observation:
+        current, previous, html = _render_dashboard(days)
+        if current.source == "DISCONNECTED":
+            observation.outcome = "disconnected"
+        elif current.source == "DEMO DATA":
+            observation.outcome = "fixture"
+        elif (current.metrics is None or current.limited or previous is None or previous.limited
+              or previous.metrics is None or any(count is None for _, count in current.funnel)
+              or current.channels is None or current.audience is None or current.features is None):
+            observation.outcome = "partial"
+        else:
+            observation.outcome = "success"
+        return html
+
+
+def _render_dashboard(days: Days) -> tuple[Snapshot, Snapshot | None, str]:
     now = datetime.now(timezone.utc)
     previous: Snapshot | None
     if analytics_mode() == "fixture":
@@ -98,7 +115,8 @@ def growth_dashboard(days: Days = Days.WEEKLY) -> str:
         f'<a href="?days={value}"{" aria-current=page" if days == value else ""}>{label}</a>'
         for value, label in ((1, "Daily"), (7, "7 days"), (30, "30 days"))
     )
-    return render_growth(
+    html = render_growth(
         profile, current, previous, now=now, header=page_header(current.source, frontend=True),
         navigation=nav, window_controls=f'<nav class="report-window" aria-label="Reporting window">{windows}</nav>',
     )
+    return current, previous, html
