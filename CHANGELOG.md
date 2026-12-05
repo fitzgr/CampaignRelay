@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Routed the approved operational revision to 100% of the private pilot and completed the initial observation. Signed-in post-cutover verification remains pending.
+
 - Recorded the final bounded operational test with measured provider quota and processing time, corroborated denial categories, and removal of the temporary review route.
 
 - Verified and staged the approved operational image at zero traffic with the existing DEV identity. The authenticated operational test remains gated.

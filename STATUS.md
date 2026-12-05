@@ -197,6 +197,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - All 16 application authorization audit entries matched the fixed redacted schema. The three operational entries contained only the expected fields. None of the eight retained platform request entries contained query strings. The logging exclusion and 30-day retention were reverified.
 - Removed the review tag and confirmed HTTP 404 at the former route. No tag or traffic remains for the operational revision. v0.6 still serves 100% of normal traffic. [Sustained rollout gate](V0.7.md#sustained-rollout-gate)
 
+### Sustained v0.7 cutover, December 5, 2026
+
+- The operator accepted the environment-denial browser and isolated regression evidence. The operator reverified both C$7.10 safeguards through Console. The project budget displayed C$0.00 expenditure and the enforcement cap displayed approximately C$0.01 estimated expenditure with status Configured.
+- Verified the approved registry index and AMD64 manifest, keyless DEV binding, scoped token role, IAP and invoker policy, 30-day retention, query exclusion, resource limits and rollback availability. The refreshed exact-image scan matched 47 high findings across 11 advisories with zero critical and zero fixable high. Keep the January 4, 2027 reassessment deadline, or review sooner if a fix appears.
+- Routed 100% of private pilot traffic to `campaignrelay-dev-pilot-v07-ops-93ed4bc` at 18:40:27 EST. The 15-minute observation ended at 18:55:27 EST with routing and anonymous IAP enforcement intact and no observed rollback trigger. The approved v0.6 revision remains the immediate rollback target.
+- The window yielded no signed-in dashboard requests, application audit entries, retained platform requests or billable instance-time samples. It produced no new authenticated latency, connectivity, partial-coverage, quota or cost measurements. One signed-in request on the normal URL remains outstanding before closing post-cutover acceptance.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.
