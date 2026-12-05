@@ -1,10 +1,10 @@
 # Stage E — BrushBeats DEV read-only hosted analytics
 
-**Cloud approval required.** The candidate is implemented for local mock testing. The Toronto pilot remains in fixture mode on `campaignrelay-dev-pilot-00002-4l9`, with `campaignrelay-dev-pilot-00001-k7l` available as a second fixture rollback target.
+**Controlled deployment approved December 5, 2026.** The approved candidate is limited to a single-user, read-only BrushBeats DEV scope. The Toronto pilot's styled fixture rollback is `campaignrelay-dev-pilot-00002-4l9`, with `campaignrelay-dev-pilot-00001-k7l` available as a second fixture rollback target.
 
 ## Entry criteria
 
-1. The operator confirmed the second uninvited account was denied without receiving analytics, closing the browser isolation check. The denial layer was not recorded. If an IAP-specific denial is separately required, obtain approval for a temporary OAuth test-user entry only, leave IAP membership untouched, then remove the temporary OAuth entry. [Stage D record](STATUS.md#styled-fixture-rollout-and-rollback-december-5-2026)
+1. Stage D is formally accepted. The operator confirmed the second uninvited account was denied without receiving analytics. The denial layer was not recorded and the operator accepted that limitation. No additional test-account grant is required. [Stage D record](STATUS.md#styled-fixture-rollout-and-rollback-december-5-2026)
 2. Record the fixture traffic revision, image index, resolved AMD64 digest, exact build, IAP policy, invoker policy, service settings and log routing. Check both Cloud Run hostnames and keep the public Pages sites synthetic. Stage D already verified rollback at the Cloud Run routing layer. Finish an authenticated old-revision walkthrough if browser-level rollback confirmation is required for promotion.
 3. Refresh the vulnerability database and compare findings for the exact proposed live image. The 47-high acceptance applies only to the approved fixture images. Resolve newly fixable findings and get a separate decision on residual findings before any live data access. Reassess the fixture images by January 4, 2027, or sooner if fixes become available.
 
@@ -30,6 +30,10 @@ The candidate pins new dedicated accounts `campaignrelay-live@campaignrelay-dev-
 - In the Analytics property access UI grant only the reader Viewer on property `567114852`. Verify no grant on the parent Analytics account or production. Verify the environment, URL and numeric stream in the DEV property's stream settings. Neither approved Cloud Run fixture revision receives any new grant.
 
 The implemented hosted token lifetime is 900 seconds. Realtime supports active users, views and event counts. Realtime sessions display as unavailable because GA4 only exposes sessions through Core reporting. Feature rows use configured exact event names, including namespaces, and live DEV verification must confirm which reminder names the site emits. [Realtime schema](https://developers.google.com/analytics/devguides/reporting/data/v1/realtime-api-schema)
+
+The pilot project now has the two keyless accounts and the access-token-only custom role `campaignRelayAnalyticsTokenMinter` bound to the reader resource for the live runtime only. The explicit quota-project header requires the reader's pilot-project `roles/serviceusage.serviceUsageConsumer` grant. No operator grant was needed. IAM Credentials was already enabled and Analytics Data API was enabled in the pilot project.
+
+Before the first read, use the GA4 Console to confirm a direct **Viewer** grant on BrushBeats DEV property `567114852` for the dedicated reader, and confirm absence from parent-account and production access lists. Check the numeric DEV stream and measurement ID in the DEV property's stream settings. Collect access-control confirmation only. [Google Analytics property access](https://support.google.com/analytics/answer/9305788)
 
 ## Implementation and validation
 

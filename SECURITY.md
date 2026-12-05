@@ -56,6 +56,8 @@ On December 5, 2026, the pilot operator accepted the 47 residual HIGH findings f
 
 The operator separately approved the styled fixture image from `2aba217ce7ad881279f011b333cd41cb9c0f9850` with image index `sha256:6870652d98d2fabe71eac90247d47315970b414918b5e2be395b9bb9ccd66a85`. The fresh pre-upload Trivy 0.77.0 scan (database updated December 5 at 19:07 UTC) matched all 47 accepted HIGH package findings across 11 advisories, with zero critical, new high or fixable high findings. The Debian 13 tracker still listed no available fixes. This acceptance applies to the exact styled fixture image only. Keep the January 4, 2027 deadline for both images and reassess sooner if patches or relevant advisories change.
 
+The operator formally accepted Stage D for the single-user pilot and separately accepted the same 47 HIGH findings for the exact read-only Stage E image from `3c72b6a20baeba013d066e02be3c3490f0d2cfc8`, index `sha256:70f7096cafa035373fe0f16c6b6100f3e97893f7d06e640f8d45786fea74f0fa`. Trivy 0.77.0 refreshed database 2 before upload and reported zero critical, new high and fixable high findings. Debian listed no fixes. Keep the January 4, 2027 reassessment deadline, or reassess sooner if fixes become available. The acceptance applies to this exact image and the single-user DEV scope.
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.

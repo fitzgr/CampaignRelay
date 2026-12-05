@@ -246,6 +246,8 @@ The December 5 exercise sent 100% of traffic to `campaignrelay-dev-pilot-00002-4
 
 A separately approved live revision would use Cloud Run service identity as ADC. The [Stage E plan](STAGE-E.md) identifies the proposed API consumers, narrowly scoped impersonation, read-only GA4 binding, cost model and rollback. The current runbook deploys fixture revisions only.
 
+On December 5, the separately approved Stage E revision `campaignrelay-dev-pilot-stage-e-3c72b6a` was staged without a traffic tag or default traffic. The styled fixture `campaignrelay-dev-pilot-00002-4l9` remains the operational revision. Use [the Stage E smoke checklist](STAGE-E.md#implementation-and-validation) for the first authorized DEV reads only after confirming the property grant and effective access.
+
 ### Reassess the deployed image
 
 Record the Git SHA, registry digest, active revision, scan database timestamp, accepted findings and review deadline. For reassessment, confirm the active revision and digest in Cloud Run, authenticate Docker to the existing registry, then pull by the recorded digest:

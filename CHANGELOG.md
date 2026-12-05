@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded formal Stage D acceptance and staged the approved Stage E image on a keyless, zero-traffic Cloud Run revision. The styled fixture remains the active revision and rollback target pending DEV-only GA4 permission verification.
+
 - Added local Stage E support for validated Cloud Run identity, short-lived read-only GA4 impersonation, partial-day Today, stream-scoped Realtime metrics, Toronto retrieval time, namespaced event names, and reliable ordered-funnel completion rates.
 - Recorded the operator-confirmed uninvited-account denial and kept the hosted pilot fixture-only.
 
