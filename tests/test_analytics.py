@@ -47,6 +47,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                     row([state.stream, "brushing_started"], ["12"]),
                     row([state.stream, "brushing_completed"], ["7"]),
                     row([state.stream, "video_progress"], ["0"]),
+                    row([state.stream, "en.video_progress"], ["5"]),
                     row([state.stream, "brushbeats.reminder:displayed"], ["2"]),
                 ],
                 metadata={"subject_to_thresholding": state.limited},
@@ -75,7 +76,11 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                     rows=[row([state.stream], ["2", "4", "7"])],
                 )
             return beta.RunRealtimeReportResponse(
-                rows=[row(["flossing_completed", state.stream, "BrushBeats Dev Web"], ["3"])],
+                rows=[
+                    row(["flossing_completed", state.stream, "BrushBeats Dev Web"], ["3"]),
+                    row(["video_complete", state.stream, "BrushBeats Dev Web"], ["2"]),
+                    row(["en.video_complete", state.stream, "BrushBeats Dev Web"], ["4"]),
+                ],
             )
 
     def impersonate(**kwargs: object) -> str:
@@ -220,3 +225,34 @@ def test_today_and_realtime_preserve_exact_event_names(
     assert "flossing_completed" in realtime.text
     assert mocked_live.calls[-1].minute_ranges[0].start_minutes_ago == 29
     assert mocked_live.calls[-1].dimension_filter.filter.string_filter.value == DEV_STREAM_ID
+
+
+def test_video_diagnostics_and_event_coverage_are_reported_separately(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = authenticated_client()
+    assert client.get(f"{BASE}/report").json()["diagnostic_events"] == []
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_EXTRA_EVENTS", "en.video_progress,en.video_complete")
+    report = client.get(f"{BASE}/report?today=true").json()
+    primary = {entry["event"]: (entry["count"], entry["status"]) for entry in report["events"]}
+    diagnostics = {entry["event"]: entry["count"] for entry in report["diagnostic_events"]}
+    assert primary["video_progress"] == (0, "zero")
+    assert primary["video_complete"] == (None, "not_observed")
+    assert primary["routine_reminder_enabled_changed"] == (None, "not_observed")
+    assert primary["routine_reminder_frequency_changed"] == (None, "not_observed")
+    assert {"song_selected", "bpm_calculated"} <= primary.keys()
+    assert not diagnostics.keys() & primary.keys()
+    assert diagnostics == {"en.video_progress": 5, "en.video_complete": None}
+    assert report["event_coverage_limited"] is False
+
+    realtime = client.get(f"{BASE}/realtime").json()
+    assert next(row["count"] for row in realtime["events"] if row["event"] == "video_complete") == 2
+    assert realtime["diagnostic_events"][1]["count"] == 4
+    assert "Optional video diagnostics" in client.get("/analytics?view=realtime").text
+
+    mocked_live.limited = True
+    limited_report = client.get(f"{BASE}/report?today=true").json()
+    assert limited_report["diagnostic_events"][1]["status"] == "unavailable"
+    html = client.get("/analytics?view=today").text
+    assert "GA4 returned an incomplete event inventory" in html
+    assert "Confirm a reporting delay by comparing" in html

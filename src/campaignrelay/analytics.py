@@ -34,9 +34,21 @@ LATENCY = (
     "GA4 standard reports can change as processing completes, typically within 24–48 hours. "
     "The fetch timestamp is when CampaignRelay read GA4, not when GA4 finished processing."
 )
-TRACKED_EVENTS = (*EVENT_NAMES, "video_progress", "video_complete",
+VIDEO_EVENTS = ("video_progress", "video_complete")
+OPTIONAL_VIDEO_DIAGNOSTICS = tuple(f"en.{name}" for name in VIDEO_EVENTS)
+TRACKED_EVENTS = (*EVENT_NAMES, "song_selected", "bpm_calculated", *VIDEO_EVENTS,
+                  "routine_reminder_settings_opened", "routine_reminder_added",
+                  "routine_reminder_enabled_changed", "routine_reminder_frequency_changed",
+                  "routine_reminder_message_set", "routine_reminders_shown",
                   "reminder_scheduled", "reminder_sent", "reminder_opened",
                   "reminder_configured", "reminder_displayed")
+EVENT_STATUS_GUIDE = (
+    "Observed means GA4 returned a positive count. Zero means GA4 explicitly returned zero. "
+    "Not observed means no row was returned in this window. This can reflect activity, "
+    "instrumentation, or processing latency. Confirm a reporting delay by comparing an earlier "
+    "snapshot with a later report that covers the same activity window and stream. "
+    "Unavailable means coverage was incomplete or the provider could not return data."
+)
 ANALYTICS_CSS = files("campaignrelay").joinpath("analytics.css").read_text(encoding="utf-8")
 TORONTO = ZoneInfo("America/Toronto")
 METRIC_LABELS = {
@@ -102,6 +114,18 @@ def _event(name: str, counts: dict[str, int], limited: bool = False) -> dict[str
     else:
         status = "zero" if count == 0 else "observed"
     return {"event": name, "count": count, "status": status}
+
+
+def _event_inventory(counts: dict[str, int], limited: bool) -> dict[str, Any]:
+    names = tracked_events()
+    return {
+        "events": [_event(name, counts, limited) for name in names if name not in OPTIONAL_VIDEO_DIAGNOSTICS],
+        "diagnostic_events": [
+            _event(name, counts, limited) for name in OPTIONAL_VIDEO_DIAGNOSTICS if name in names
+        ],
+        "event_coverage_limited": limited,
+        "instrumentation_note": EVENT_STATUS_GUIDE,
+    }
 
 
 def _retrieved_at_toronto(stamp: str) -> str:
@@ -173,16 +197,12 @@ def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
         "stream_id": stream_id, **report,
         "fetched_at_toronto": _retrieved_at_toronto(report["fetched_at"]),
         "data_status": "available" if report["metrics"] is not None else "no_rows",
-        "events": [_event(name, counts, limited) for name in tracked_events()],
+        **_event_inventory(counts, limited),
         "goals": [_event(name, counts, limited) for name in goals],
         "funnel": [_event(name, funnel, funnel_unavailable) for name in steps],
         "funnel_status": "unavailable" if funnel_unavailable else "available",
         "completion_rate_percent": _completion_rate(steps, funnel, limited or funnel_unavailable),
         "funnel_note": "Active users per ordered step in a closed GA4 funnel.",
-        "instrumentation_note": (
-            "Not observed means GA4 returned no row. Possible causes include inactive or missing "
-            "instrumentation, no recent activity, or processing latency."
-        ),
         "freshness_warning": LATENCY,
     }
 
@@ -207,7 +227,7 @@ def realtime(workspace: str, environment: str, property_id: str = DEV_PROPERTY_I
         "fetched_at_toronto": _retrieved_at_toronto(report["fetched_at"]),
         "metrics": report["metrics"],
         "data_status": "limited" if limited else ("available" if counts else "no_rows"),
-        "events": [_event(name, counts, limited) for name in tracked_events()],
+        **_event_inventory(counts, limited),
         "note": "Realtime covers the last 30 minutes. A missing row does not establish zero activity.",
     }
 
@@ -226,6 +246,25 @@ def _event_table(entries: list[dict[str, Any]], metric: str = "Count") -> str:
     )
 
 
+def _event_sections(report: dict[str, Any]) -> str:
+    coverage_note = ""
+    if report["event_coverage_limited"]:
+        coverage_note = "<p class='analytics-note'>GA4 returned an incomplete event inventory.</p>"
+    diagnostics = report["diagnostic_events"]
+    diagnostic_section = ""
+    if diagnostics:
+        diagnostic_section = (
+            "<section class='analytics-card'><h2>Optional video diagnostics</h2>"
+            "<p class='analytics-note'>These exact names have separate counts. A missing diagnostic "
+            "row does not establish an instrumentation failure.</p>"
+            + _event_table(diagnostics) + "</section>"
+        )
+    return (
+        "<section class='analytics-card'><h2>Tracked events</h2>"
+        + _event_table(report["events"]) + coverage_note
+        + f"<p class='analytics-note'>{escape(report['instrumentation_note'])}</p></section>"
+        + diagnostic_section
+    )
 def _metric_cards(metrics: dict[str, Any] | None, *, realtime_view: bool = False) -> str:
     metrics = metrics or {}
     cards = []
@@ -273,8 +312,7 @@ def dashboard(days: Days = Days.WEEKLY,
             f"<p>Retrieved {escape(report['fetched_at_toronto'])} (America/Toronto)</p>"
             f"<p class='analytics-note'>{escape(report['note'])}</p></section>"
             + _metric_cards(report["metrics"], realtime_view=True)
-            + "<section class='analytics-card'><h2>Tracked events</h2>"
-            + _event_table(report["events"]) + "</section>"
+            + _event_sections(report)
         )
     elif state == "LIVE GA4":
         window = report["window"]
@@ -287,9 +325,7 @@ def dashboard(days: Days = Days.WEEKLY,
             f"<p>Retrieved {escape(report['fetched_at_toronto'])} (America/Toronto)</p>"
             f"<p class='analytics-note'>{escape(LATENCY)}</p></section>"
             + _metric_cards(report["metrics"])
-            + "<section class='analytics-card'><h2>Tracked events</h2>"
-            + _event_table(report["events"])
-            + f"<p class='analytics-note'>{escape(report['instrumentation_note'])}</p></section>"
+            + _event_sections(report)
             + "<section class='analytics-card'><h2>Conversion goals</h2>"
             + _event_table(report["goals"]) + "</section>"
             + "<section class='analytics-card'><h2>Funnel stages</h2>"

@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Added source-verified music, BPM and reminder rows, optional namespaced video diagnostics, and event freshness and coverage explanations to the authenticated analytics views.
+
 - Recorded the controlled BrushBeats DEV event coverage, confirmed unprefixed video names as primary, and documented reminder and historical reporting follow-ups. Clarified which browser security results apply to the fixture and live revisions.
 
 - Recorded authenticated access restoration after the live expired-assertion test and added a source-pinned BrushBeats DEV activity matrix for Realtime and Today comparisons.

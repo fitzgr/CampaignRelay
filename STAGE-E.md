@@ -43,9 +43,9 @@ The [BrushBeats DEV activity test](BRUSHBEATS-DEV-ACTIVITY-TEST.md) passed the c
 
 ### Reporting review
 
-The live dashboard already tracks `video_progress` and `video_complete` by default in both report views. Keep those as the primary video rows. The server-only extra-event setting can show `en.video_progress` and `en.video_complete` for explicit diagnostics. Keep the exact names distinct so a namespace does not double-count the primary video rows. No deployed configuration change is needed for the controlled test.
+Both report views use `video_progress` and `video_complete` as the primary video rows. The replacement implementation shows explicitly configured `en.video_progress` and `en.video_complete` under optional diagnostics. Their counts stay separate, and a missing diagnostic row does not establish an instrumentation failure.
 
-A future dashboard update should add source-verified music, BPM and routine reminder names to the default BrushBeats event profile. The current default reminder names include generic aliases. A separate diagnostic inventory and an authenticated, bounded single-date report would make follow-up comparisons easier. Preserve the existing distinction between missing rows, explicit zero and unavailable data. These are reporting improvements, with no BrushBeats instrumentation change indicated by the current evidence.
+The replacement adds the source-verified music, BPM and routine reminder names to the default event list, retaining the existing aliases. It explains explicit zero, missing rows, incomplete coverage and how to verify a processing delay across reports. The deployed pilot remains on its approved revision. Use a read-only exact-date report for the December 5 follow-up. The dashboard does not infer a delay from a missing row.
 
 ## Implementation and validation
 
