@@ -160,6 +160,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Stage A analytics health, Stage B opportunity analysis and the deterministic Stage C provider are implemented with an initial same-origin dashboard. The static development preview uses a synthetic snapshot of the same UI. Advertising readiness is measurement-only. See [V0.7.md](V0.7.md) for evidence rules, next milestones and the rollout gate.
 - The approved v0.6 live pilot and its two fixture rollback revisions are preserved. Reminder instrumentation and the processed December 5 comparison are independent v0.6 follow-ups.
 
+### Toronto fixture staging, December 5, 2026
+
+- Staged approved v0.7.0-dev source `628806ba2e4f8ac4ce3cc3e9e7e114f3b543f5d4` on untagged revision `campaignrelay-dev-pilot-v07-fixture-628806b` with zero traffic. The registry index is `sha256:8a906b9add7312f3cc69dccbd2b54c876280029a7d3e4352d94f894940dcf6b8`. Cloud Run resolved AMD64 manifest `sha256:24fb861cc96b1b34f30d5a280aacc7c2f50dcf7b0627b7d86885cde1e76e28eb`.
+- The control plane reported Ready and ContainerReady, with Active false. The configured startup check remains `/ready`. The exact local container passed health, readiness and build identity checks. The untagged hosted revision has no separate browser endpoint for a direct application check.
+- The revision uses the existing fixture service account and fixture mode. Its live enablement and provider impersonation settings are absent. Direct IAP, invoker IAM, 30-day retention, and the query-string log exclusion were reverified without a policy change. Limits remain 1 vCPU, 512 MiB, concurrency 8, timeout 50 seconds, request-based billing, scale to zero and one maximum service instance. Budget controls were left as configured.
+- The v0.6 live revision `campaignrelay-dev-pilot-stage-e-3c72b6a` remains at 100%. Both fixture rollback revisions are Ready. [Proposed rollout](V0.7.md#hosted-rollout-approval)
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

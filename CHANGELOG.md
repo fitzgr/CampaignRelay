@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Verified the approved image in Artifact Registry and staged a private Toronto fixture revision at zero traffic. The v0.6 live pilot remains active.
+
 - Added analytics health and comparable-period growth analysis, ordered funnel and audience signals, and explainable deterministic recommendations.
 - Added a private Growth Intelligence dashboard and a synthetic public preview using the same presentation. Advertising readiness remains planning-only.
 
