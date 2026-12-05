@@ -1,6 +1,6 @@
 # CampaignRelay
 
-CampaignRelay is a local-first, read-only measurement and decision-support product for small website owners. Version **0.1.0** is a fixture-backed vertical slice. It does not connect to Google or make account changes.
+CampaignRelay is a local-first, read-only measurement and decision-support product for small website owners. Version **0.1.0** defaults to fixture data. An explicit opt-in mode can read a bounded GA4 report from BrushBeats Dev; it does not make account changes.
 
 ## Run locally (PowerShell)
 
@@ -10,7 +10,7 @@ Requires Python 3.11+. From this folder:
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install fastapi==0.115.8 uvicorn==0.34.0 pydantic==2.10.6 pytest==8.3.4 httpx==0.28.1 ruff==0.9.7 mypy==1.15.0
+python -m pip install fastapi==0.115.8 uvicorn==0.34.0 pydantic==2.10.6 google-analytics-data==0.23.3 google-auth==2.63.2 pytest==8.3.4 httpx==0.28.1 ruff==0.9.7 mypy==1.15.0
 $env:PYTHONPATH = "$PWD\src"
 python -m campaignrelay --workspace brushbeats
 ```
@@ -25,7 +25,22 @@ python -m mypy src
 python -m pytest
 ```
 
-The report is visibly synthetic. BrushBeats has a CAD $100 planning limit which is not a spending recommendation or authorization. Spend and attributed conversions are fixture observations only. Event mappings are configurable per workspace in `src/campaignrelay/fixtures/workspaces.json`. Brushing events are not provider-verified; the profile is intentionally incomplete.
+The default report is visibly synthetic. BrushBeats has a CAD $100 planning limit which is not a spending recommendation or authorization. Spend and attributed conversions are fixture observations only. Event mappings are configurable per workspace in `src/campaignrelay/fixtures/workspaces.json`. Brushing events are not provider-verified in fixture mode; the profile is intentionally incomplete.
+
+## Opt-in live GA4 development report
+
+Live mode is fixed to BrushBeats Dev property `567114852`, stream `BrushBeats Dev Web` (stream ID `16472964422`, Measurement ID `G-GH6EXCTYL4`), and the December 4, 2026 daily report. It preserves the daily `eventName`/`streamName` report and adds a separate GA4 Realtime report for minute 29 through minute 0. Daily HTML and JSON retain every returned row for the verified stream, and separately identify missing brushing/flossing start and completion rows. Realtime requests `eventName`, `streamId`, and `streamName` with `eventCount`, filtered to the verified stream ID and unfiltered by event name; all returned events are listed, with brushing and flossing events highlighted. The page and JSON distinguish an empty stream, missing feature-event rows, and API/authentication failures. They contain no fixture GA4 fallback. Live mode does not show synthetic Ads or Search Console counts.
+
+The adapter uses the official Google Analytics Data API Python client. It reads ADC only as the source credential, impersonates the configured target service account, and grants the impersonated credential only `analytics.readonly` scope, matching the existing GA4 connector pattern.
+
+For a read-only historical brushing report, use `/?activity=brushing&start=YYYY-MM-DD&end=YYYY-MM-DD`; JSON is at `/api/workspaces/brushbeats/brushing-activity?start=YYYY-MM-DD&end=YYYY-MM-DD`. Omitting dates uses the last 30 completed days in Toronto. Historical reports are limited to 90 days and cannot include today.
+
+```powershell
+$env:CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT = '<the existing read-only target service account>'
+python -m campaignrelay --ga4-mode live --workspace brushbeats
+```
+
+Make sure the same ADC source used by the existing connector is available in this PowerShell process. No credential file, token, or account value belongs in the repository. The daily report uses the existing connector's read-only `run_report` for property `567114852`, `start_date="2026-12-04"`, `end_date="2026-12-04"`, `dimensions=["eventName", "streamName"]`, and `metrics=["eventCount"]`. Realtime uses the official client's `run_realtime_report` with the verified numeric stream filter and minute range 29–0. Both reports aggregate counts and cannot identify an individual browser session.
 
 ## Readiness and interpretation
 
@@ -40,7 +55,7 @@ Sources can be unconnected, stale, incomplete, insufficient or scope-incompatibl
 - CI runs lint, type checks and tests on Windows and Linux. The same commands are available locally above.
 - Logs may contain request paths, workspace slugs, status codes and exception classes. They must not contain credentials or raw provider rows. Fixture rows are synthetic.
 - Environments are tenant-bound. Production membership checks, OAuth, encrypted token storage, and row-level policy are explicit future work; the synthetic test identity is excluded from production startup.
-- Next dev-only milestone: authorize a dedicated development account/property, then validate read-only GA4 and Ads access without production credentials. Do not run provider calls until the operator explicitly authorizes them.
+- The dev-only GA4 adapter is opt-in and pinned to the development property. Google Ads remains fixture-only. Do not run provider calls until the operator explicitly authorizes them.
 
 ## Roadmap
 

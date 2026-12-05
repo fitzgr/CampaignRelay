@@ -5,3 +5,10 @@ __pycache__/
 .ruff_cache/
 *.py[cod]
 *.egg-info/
+.env
+.env.*
+!.env.example
+*.key
+credentials.json
+application_default_credentials.json
+.tokens/

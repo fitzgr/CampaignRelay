@@ -1,32 +1,39 @@
 # CampaignRelay — standing development instructions
 
-## Branches and deployment
+## Session start and synchronization
 
-- `main` is production. The current GitHub Pages site publishes `main:/docs` at https://fitzgr.github.io/CampaignRelay/.
-- `develop` is the permanent integration and testing branch. All new features and fixes start there (or in feature branches targeting it).
-- Development and production must be independently configurable. A separate development hosting endpoint is planned; local testing is available now.
-- Never merge, cherry-pick, deploy or otherwise promote changes to main without Grant's explicit approval. Use a reviewed pull request from develop to main for ordinary releases.
-- Keep a version and environment indicator visible in the app. Update development history on develop; update release history on promotion. Record tested commit SHA and rollback target before release.
+At the beginning of every session:
 
-## Synchronization: ChatGPT and desktop Codex
+1. Check the project path, `git status`, current branch, configured remotes, and local/remote commit SHAs.
+2. Fetch remote changes and safely synchronize the current branch. Preserve local work. If histories diverge or paths conflict, inspect and report the conflicts before merging; never force-push or silently discard work.
+3. Read this file and relevant project documentation before implementing changes.
 
-At session start inspect the current folder, git status, remotes and branch. Fetch origin, compare local and remote heads, and safely fast-forward when possible. Do not discard local changes, force-push, or silently merge unrelated histories. Report conflicts and preserve local MCP work. Read this file and STATUS.md before implementing.
-At session end run appropriate tests, update STATUS.md and development/release history as appropriate, commit and push tested work to the intended branch. Report version, branch, local HEAD, remote HEAD after fetch, working-tree status, tests, blockers, and deployment URL/status. Do not claim deployment without verification. GitHub is the shared source of truth; local-only work is not visible to ChatGPT.
+GitHub is the shared source of truth. Local-only work is not visible to ChatGPT.
 
-## Reference customer: BrushBeats
+## Development and release workflow
 
-CampaignRelay development initially uses synthetic data or explicitly authorized read-only access to the BrushBeats development GA4 property (dev.brushbeats.ca). CampaignRelay production may eventually use explicitly authorized read-only access to the BrushBeats production GA4 property (brushbeats.ca). These are separate properties/configurations; verify routing and environment in every live request. Do not infer property IDs from the domain. No live connector exists in the v0.1 browser demo.
+- Develop and test new features on `develop` or a feature branch targeting it.
+- Update `CHANGELOG.md` and `STATUS.md` after completing changes.
+- Commit and push completed, tested work to GitHub; push development work to `develop`.
+- Never force-push or silently discard local changes.
+- Never merge, cherry-pick, deploy, or otherwise promote changes to `main` without Grant's explicit approval. Use a reviewed pull request for ordinary releases.
+- Keep `main` as the v0.1.0 public release branch. Do not merge `develop` into `main` without Grant's approval.
+- Keep production and development independently configurable. Record tested commit SHAs and rollback targets before releases. Do not claim deployment without verification.
+- End every development session with a synchronization report stating branch, local and remote SHAs, worktree status, tests, blockers, and deployment status/URL when relevant.
 
-## Security and spend
+## Project scope
 
-- Simulation is the default in both environments. No live advertising or payments until supported and separately authorized by Grant.
-- Do not allow development to write to production analytics or advertising accounts. No live ad spend from development.
-- Production live advertising requires applicable API access and policy compliance, customer authorization, a server-side approval workflow, budget validation, audit records and explicit campaign-specific authorization. A browser demo approval is not authorization.
-- Use separate server-side configuration, credentials, storage and access controls for each environment. Never put secrets, customer data, real analytics exports or sensitive IDs into this public repository or browser bundle.
-- Implement secure authentication, tenant isolation, property-level authorization and protected server-side data access before exposing live customer data through any hosted interface.
-- Preserve the desktop MCP code and unrelated user changes; inspect and sanitize before importing code into this public repository.
+- The v0.1.0 SaaS prototype is complete. Do not begin v0.2 feature development until Grant directs it.
+- The SaaS prototype in `docs/index.html` is static and synthetic. Its simulation or approval UI is not a live provider action or security boundary.
+- The local desktop FastAPI implementation is separate from the static SaaS prototype. Preserve its fixture workflow and opt-in read-only BrushBeats Dev GA4 integration.
+- CampaignRelay itself is not an MCP server. Its desktop GA4 integration uses the official Google Analytics Data API client. The separate GA4 MCP connector is a development/reference integration, not a runtime dependency.
+- Google Ads and Search Console remain fixture-only in the desktop app. No live ad expenditure or billing is enabled.
+
+## Security and provider boundaries
+
+- Preserve unrelated local changes and existing desktop MCP functionality. Inspect and sanitize files before importing them into this public repository.
+- Never commit credentials, secrets, tokens, customer data, real analytics exports, or private provider payloads.
+- Keep live provider access read-only and restricted to an explicitly authorized development property unless Grant authorizes a broader scope.
+- Do not activate live advertising expenditure or billing without explicit authorization. Do not allow development to write to production analytics or advertising accounts.
+- Before exposing live customer data through hosted interfaces, define authentication, tenant isolation, server-side authorization, secret storage, retention, and audit controls.
 - No paid provisioning without explicit approval.
-
-## Next work
-
-Reconcile existing desktop CampaignRelay code with this repository, then implement v0.2 application onboarding in develop, preserving v0.1 behavior. See STATUS.md and SAAS-PROTOTYPE.md.

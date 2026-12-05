@@ -14,6 +14,8 @@ BrushBeats and the unrelated profile are synthetic examples. No customer IDs, cr
 
 The synthetic server accepts only fixture workspace slugs; production mode must not import or expose test identity. Production membership authorization, tenant-bound provider references, OAuth consent, encrypted token storage, and row-level data policy must be implemented before production provider access. Logs may include route, workspace slug, response status and exception class; do not log auth material or raw provider payloads.
 
+An opt-in live GA4 dev report is separately bound to BrushBeats Dev property `567114852`, verified web stream `BrushBeats Dev Web` (`16472964422`), and date `2026-12-04`. It preserves the daily report and adds a separate Realtime report for minute 29 through 0, filtered by stream ID but not by event. The HTML and JSON expose every returned event and emphasize brushing/flossing event rows, while distinguishing a stream with no rows, absent feature-event rows, and API failures. It uses the official Data API Python client with ADC source credentials impersonating the configured read-only service account at `analytics.readonly` scope. It never falls back to fixture GA4 data after auth/API failure. Google Ads and Search Console remain fixture-only.
+
 CI runs Ruff, mypy and pytest on Windows and Linux. Local PowerShell commands are in README. Inspect the local report with `python -m campaignrelay --workspace brushbeats`, then open localhost:8000; JSON is available at `/api/workspaces/brushbeats/report`. Current state, counts, freshness and completeness are synthetic fixture data.
 
 ## Integration sequence
