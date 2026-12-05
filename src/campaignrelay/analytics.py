@@ -6,6 +6,7 @@ import binascii
 from datetime import datetime, timezone
 from enum import IntEnum
 from html import escape
+from importlib.resources import files
 import os
 import re
 from secrets import compare_digest
@@ -34,6 +35,7 @@ LATENCY = (
 )
 TRACKED_EVENTS = (*EVENT_NAMES, "video_progress", "video_complete",
                   "reminder_scheduled", "reminder_sent", "reminder_opened")
+ANALYTICS_CSS = files("campaignrelay").joinpath("analytics.css").read_text(encoding="utf-8")
 
 
 def analytics_mode() -> str:
@@ -186,7 +188,11 @@ def _event_table(entries: list[dict[str, Any]], metric: str = "Count") -> str:
         f"<td>{escape(entry['status'].replace('_', ' '))}</td></tr>"
         for entry in entries
     )
-    return f"<table><tr><th>Event</th><th>{metric}</th><th>Status</th></tr>" + rows + "</table>"
+    return (
+        "<div class='table-wrap'><table><thead><tr><th scope='col'>Event</th>"
+        f"<th scope='col'>{metric}</th><th scope='col'>Status</th></tr></thead>"
+        f"<tbody>{rows}</tbody></table></div>"
+    )
 
 
 @router.get("/analytics", response_class=HTMLResponse)
@@ -196,31 +202,49 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
     state = report["state"]
     hosted = pilot_runtime()
     title = "BrushBeats development analytics" if hosted else "CampaignRelay analytics"
-    navigation = pilot_navigation("/analytics") if hosted else ""
-    body = f"<p><strong>{escape(state)}</strong></p>"
+    navigation = ""
+    if hosted:
+        navigation = f"<header class='pilot-masthead'>{pilot_navigation('/analytics')}</header>"
+    stylesheet = f"<style>{ANALYTICS_CSS}</style>" if hosted else ""
+    current = " aria-current='page'"
+    report_links = "".join(
+        f"<a href='?days={window.value}'{current if window == days else ''}>{label}</a>"
+        for window, label in (
+            (Days.DAILY, "Daily"), (Days.WEEKLY, "7 days"), (Days.MONTHLY, "30 days"),
+        )
+    )
+    body = ""
     if state == "LIVE GA4":
         window = report["window"]
         metrics = report["metrics"] or {}
         labels = {"activeUsers": "Active users", "sessions": "Sessions",
                   "screenPageViews": "Page views", "eventCount": "Events"}
         body += (
-            f"<p>BrushBeats Development · {window['start']} to {window['end']}</p>"
-            f"<p>Fetched at {escape(report['fetched_at'])}</p><p>{escape(LATENCY)}</p>"
-            + "<dl>" + "".join(
-                f"<dt>{label}</dt><dd>{metrics.get(key, 'Unavailable (no stream row)')}</dd>"
+            "<section class='analytics-card'><h2>Reporting window</h2>"
+            f"<p>BrushBeats Development · {escape(window['start'])} to {escape(window['end'])}</p>"
+            f"<p>Fetched at {escape(report['fetched_at'])}</p>"
+            f"<p class='analytics-note'>{escape(LATENCY)}</p></section>"
+            + "<dl class='analytics-metrics'>" + "".join(
+                f"<div class='analytics-card'><dt>{label}</dt>"
+                f"<dd>{escape(str(metrics.get(key, 'Unavailable (no stream row)')))}</dd></div>"
                 for key, label in labels.items()
             ) + "</dl>"
-            + f"<h2>Tracked events</h2>{_event_table(report['events'])}"
-            + f"<p>{escape(report['instrumentation_note'])}</p>"
-            + f"<h2>Conversion goals</h2>{_event_table(report['goals'])}"
-            + f"<h2>Funnel stages</h2>{_event_table(report['funnel'], 'Active users')}"
-            + f"<p>{escape(report['funnel_note'])}</p>"
+            + "<section class='analytics-card'><h2>Tracked events</h2>"
+            + _event_table(report["events"])
+            + f"<p class='analytics-note'>{escape(report['instrumentation_note'])}</p></section>"
+            + "<section class='analytics-card'><h2>Conversion goals</h2>"
+            + _event_table(report["goals"]) + "</section>"
+            + "<section class='analytics-card'><h2>Funnel stages</h2>"
+            + _event_table(report["funnel"], "Active users")
+            + f"<p class='analytics-note'>{escape(report['funnel_note'])}</p></section>"
         )
     elif state == "DEMO DATA":
         if hosted:
             body += (
-                "<p>The pilot is using fixture data. Its analytics scope is fixed to BrushBeats "
-                "Development on the server. The synthetic workspace is available from the navigation.</p>"
+                "<section class='analytics-card'><h2>Google Analytics connection</h2>"
+                "<p><strong>DISCONNECTED</strong> · Live GA4 is disabled on this server.</p>"
+                "<p class='analytics-note'>The pilot uses the BrushBeats Development binding. "
+                "Open the Synthetic workspace to explore demo metrics.</p></section>"
             )
         else:
             body += "<p><a href='/'>Open the synthetic dashboard</a></p>"
@@ -230,11 +254,12 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-        "<title>CampaignRelay analytics</title></head><body>"
+        f"<title>CampaignRelay analytics</title>{stylesheet}</head><body>"
         + page_header(state, frontend=True)
         + navigation
-        + f"<main><h1>{title}</h1><nav aria-label='Reporting window'><a href='?days=1'>Daily</a> · "
-        "<a href='?days=7'>7 days</a> · <a href='?days=30'>30 days</a></nav>"
-        + body + f"<p><a href='{base}/connection'>Test GA4 connection</a> · "
-        f"<a href='{base}/realtime'>Last 30 minutes</a></p></main></body></html>"
+        + f"<main class='analytics-shell'><div class='analytics-intro'><h1>{title}</h1>"
+        f"<strong class='source-badge' data-state='{escape(state)}'>{escape(state)}</strong></div>"
+        f"<nav class='report-window' aria-label='Reporting window'>{report_links}</nav>"
+        + body + f"<div class='analytics-actions'><a href='{base}/connection'>Test GA4 connection</a> "
+        f"<a href='{base}/realtime'>Last 30 minutes</a></div></main></body></html>"
     )

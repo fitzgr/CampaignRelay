@@ -19,7 +19,7 @@ campaignrelay = "campaignrelay.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-campaignrelay = ["fixtures/*.json"]
+campaignrelay = ["fixtures/*.json", "analytics.css"]
 
 [tool.ruff]
 line-length = 100

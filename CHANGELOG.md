@@ -2,6 +2,9 @@
 
 ## v0.6.0 — development
 
+- Styled the hosted analytics dashboard with responsive layouts, active reporting-window controls, and a prominent fixture and connection status.
+- Recorded authenticated hosted scope and cross-site checks and applied a narrow Cloud Logging exclusion for pilot request URLs containing query strings.
+
 - Recorded direct IAP, custom OAuth and scoped IAM verification for the unchanged fixture revision, including restoration of the invoker IAM check and outstanding hosted acceptance evidence.
 - Planned a separate hosted dashboard styling change using the synthetic workspace's visual system.
 

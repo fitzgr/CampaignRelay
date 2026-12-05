@@ -5,6 +5,7 @@
 !src/
 !src/campaignrelay/
 !src/campaignrelay/*.py
+!src/campaignrelay/analytics.css
 !src/campaignrelay/fixtures/
 !src/campaignrelay/fixtures/*.json
 !dist/

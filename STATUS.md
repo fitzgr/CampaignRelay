@@ -109,7 +109,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 - The operator completed external OAuth in Testing and confirmed the invited browser rendered the dashboard, both build headers at `d81836b`, DEMO DATA and pilot navigation. The IAP API independently confirmed custom OAuth and one approved service invite. Cloud Run service IAM has only the IAP agent as invoker. The Console setup had disabled the invoker check, so it was restored with IAP active. The approved image and revision remained in place.
 - Both service hostnames sent anonymous and unsigned-identity requests to sign-in (302). Cloud Logging recorded 200 responses on the dashboard and development connection route and 22 application audit lines matching the redacted format. The default log bucket has 30-day retention. Platform request logs in the sample included query strings, so platform URL retention still needs verification before Stage E.
-- Pending hosted checks include a fresh invited browser walkthrough after the invoker correction, an uninvited sign-in attempt, authenticated scope and cross-site rejection, and coordinated revocation. Expired and invalid app assertions have regression coverage. Proxy-issued expiry rejection was not observed in the hosted test. Stage E remains gated and no live provider access was enabled. [Stage D checklist](DEPLOYMENT.md#5-verify-security-before-using-the-pilot)
+- On December 5, the operator completed these observed hosted browser checks after the invoker IAM correction: invited sign-in and dashboard access; GA4 DISCONNECTED with “Live GA4 is disabled on this server”; cross-site access denied with “Same-origin access required”; production and unauthorized applications denied with “Application scope denied”; and incorrect property and stream denied with “This connection is restricted to the authorized development binding.”
+- Added and read back a pilot-scoped Logging exclusion for new Cloud Run request entries whose URL contains a query string. The existing default bucket still retains logs for 30 days. Existing fixture logs age out under that policy. The routing rule preserves redacted application events and Cloud Audit Logs.
+- Coordinated revocation and restoration, an uninvited sign-in attempt, and the expired-assertion hosted check require browser evidence. Local expiry coverage uses a test signing key. Stage E remains gated. [Stage D checklist](DEPLOYMENT.md#5-verify-security-before-using-the-pilot)
+
+### Styled fixture candidate
+
+- The hosted analytics dashboard adopts the synthetic workspace’s navy navigation, teal controls, white cards and responsive typography. The two build headers, fixture state, disconnected connection, and three reporting windows remain visible. Live metric and event presentation is covered by existing mock providers. The UI change preserves authorization and is prepared as a separate local image for approval.
 
 ## Development synchronization
 

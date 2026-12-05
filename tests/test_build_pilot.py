@@ -172,6 +172,22 @@ def test_pilot_request_admission_limit(pilot_app: SimpleNamespace, monkeypatch: 
     assert pilot_app.client.get(f"{BASE}/report", headers=pilot_app.headers()).status_code == 429
 
 
+def test_styled_fixture_dashboard_keeps_scope_and_report_navigation(
+    pilot_app: SimpleNamespace,
+) -> None:
+    client, headers = pilot_app.client, pilot_app.headers
+    for days in (1, 7, 30):
+        page = client.get(f"/analytics?days={days}", headers=headers())
+        assert page.status_code == 200
+        assert "style-src 'self' 'unsafe-inline'" in page.headers["Content-Security-Policy"]
+        assert "<style>" in page.text and ".analytics-shell" in page.text
+        assert f"href='?days={days}' aria-current='page'" in page.text
+        assert "DEMO DATA" in page.text and "DISCONNECTED" in page.text
+        assert "Live GA4 is disabled on this server" in page.text
+        assert "Synthetic workspace" in page.text and "Build history" in page.text
+        assert "class='analytics-metrics'" not in page.text
+
+
 def test_iap_return_navigation_keeps_api_same_origin(pilot_app: SimpleNamespace) -> None:
     client = pilot_app.client
     navigation = {
