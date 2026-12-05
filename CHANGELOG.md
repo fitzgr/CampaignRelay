@@ -1,8 +1,19 @@
 # Changelog
 
-## v0.4.0 — approved release candidate
+## v0.5.0 — approved release candidate
 
-- Hosted development acceptance passed and Grant approved promotion on December 5, 2026. Public production deployment verification remains pending.
+- Manual acceptance passed and Grant approved production promotion on December 5, 2026. Public production build verification remains pending.
+
+- Keep application settings open after save, with app-specific confirmation and a Toronto timestamp. Mark dirty drafts and confirm before discarding them.
+- Added per-environment simulated GA4 discovery, property/stream selection, read-only tests, and saved success, failure and expiry status. Existing browser applications migrate in place.
+- Documented the Windows PowerShell workflow for the existing synthetic Cloud Run pilot, from approved project setup through rollback.
+
+- Defined private Google Ads account bindings and per-application campaign mappings, environment isolation, future read-only discovery, and simulation boundaries.
+- Verified the v0.4.0 public build metadata and visible header before recording the production release.
+
+## v0.4.0 — released
+
+- Verified the [public production build](https://fitzgr.github.io/CampaignRelay/build.json) and its visible header at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` on December 5, 2026.
 - Documented Cloudflare reconnection and dependency-install bypass; strict build provenance remains enabled.
 
 - Added exact Git build identity, deployment channel, Toronto timestamps, copyable commit IDs and separate development and release histories.

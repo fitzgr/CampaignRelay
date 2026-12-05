@@ -29,6 +29,27 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Record the exact builds on the development site and continue maintaining the approved production release ledger.
 - After approval, verify the synthetic Cloud Run pilot with an invited identity before any hosted GA4 read. [Deployment proposal](DEPLOYMENT.md)
 
+## v0.5 — onboarding, simulated GA4 and hosted-pilot preparation
+
+- Preserve app settings after saves and prompt before losing a dirty draft. Simulated GA4 supports independent development and production bindings and status.
+- The PowerShell Cloud Run runbook is ready for review. Cloud project, billing and deployment remain pending approval. [Deployment runbook](DEPLOYMENT.md)
+
+- Design shared, environment-bound account connections and app-specific campaign mappings. Keep private account IDs out of the public repository and browser storage.
+- Preserve local simulation. Google Ads account discovery, provider access and spending require separate approval. [Architecture](ARCHITECTURE.md)
+
+## v0.6 — secure hosted development pilot (next)
+
+- Review the Cloud Run runbook, validate current prerequisites and costs, and prepare the private authenticated fixture deployment. Obtain explicit approval for project, billing, region and invitee before provisioning.
+- Verify real IAP access, rejection of anonymous and uninvited identities, revocation, tenant/environment isolation, immutable builds, logging and rollback on the deployed fixture revision.
+- Enable hosted read-only BrushBeats DEV GA4 only after separate approval and successful security validation. Keep public Pages deployments synthetic.
+
+## Later release milestones (planning)
+
+- v0.7: AI growth intelligence.
+- v0.8: Google Ads integration, read-only first; spending separately approved.
+- v0.9: customer subscriptions, subject to billing approval.
+- v1.0: commercial SaaS launch.
+
 ## Hosted pilot follow-up
 
 - Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.

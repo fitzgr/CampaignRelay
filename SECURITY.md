@@ -3,7 +3,7 @@
 ## SaaS demonstration prototype
 
 - `docs/index.html` is public, static, synthetic UI. It has no backend, login, customer data storage, provider credentials, billing, or real campaign operations.
-- Its approval and campaign-planning flows are local demonstrations, not authorization controls.
+- Its campaign approval, mock GA4 discovery and connection-test flows are local demonstrations, not authorization controls. They do not issue Google requests or authorize the separate FastAPI connector.
 - Never place secrets, tokens, customer data, or private provider payloads in this public repository or browser code.
 
 ## Desktop/local app
@@ -27,6 +27,11 @@
 - Use signed IAP assertions with service audience, issuer, immutable subject, expiry and a revocation cutoff. The application has a single explicitly bound pilot tenant, app and development environment. Cloud Run outside pilot mode fails closed.
 - Keep fixture mode as the first hosted revision. Enable hosted live mode only after separate authorization and verification of the IAP boundary, credential scope, property and numeric stream. Use keyless workload identity and the existing read-only adapter.
 - Keep the pilot frontend and API on one origin. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
+
+## Google Ads boundaries
+
+- Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.
+- Google Ads remains synthetic in v0.5. No discovery, reads, campaign creation, mutations or spend during this version. Future read-only discovery requires specific account and environment approval, followed by explicit campaign-to-application mappings.
 
 ## Future SaaS work
 
