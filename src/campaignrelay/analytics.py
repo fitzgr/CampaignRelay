@@ -10,7 +10,8 @@ from importlib.resources import files
 import os
 import re
 from secrets import compare_digest
-from typing import Any
+from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
@@ -34,8 +35,14 @@ LATENCY = (
     "The fetch timestamp is when CampaignRelay read GA4, not when GA4 finished processing."
 )
 TRACKED_EVENTS = (*EVENT_NAMES, "video_progress", "video_complete",
-                  "reminder_scheduled", "reminder_sent", "reminder_opened")
+                  "reminder_scheduled", "reminder_sent", "reminder_opened",
+                  "reminder_configured", "reminder_displayed")
 ANALYTICS_CSS = files("campaignrelay").joinpath("analytics.css").read_text(encoding="utf-8")
+TORONTO = ZoneInfo("America/Toronto")
+METRIC_LABELS = {
+    "activeUsers": "Active users", "sessions": "Sessions",
+    "screenPageViews": "Page views", "eventCount": "Events",
+}
 
 
 def analytics_mode() -> str:
@@ -66,7 +73,7 @@ def _authorize_binding(workspace: str, environment: str, property_id: str, strea
 def _configured_events(variable: str, default: str) -> tuple[str, ...]:
     names = tuple(name.strip() for name in os.getenv(variable, default).split(","))
     if len(names) > 10 or len(set(names)) != len(names) or any(
-        not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,39}", name) for name in names
+        not re.fullmatch(r"[A-Za-z][A-Za-z0-9_.:-]{0,79}", name) for name in names
     ):
         raise HTTPException(503, "The server analytics event configuration is invalid")
     return names
@@ -97,6 +104,19 @@ def _event(name: str, counts: dict[str, int], limited: bool = False) -> dict[str
     return {"event": name, "count": count, "status": status}
 
 
+def _retrieved_at_toronto(stamp: str) -> str:
+    return datetime.fromisoformat(stamp).astimezone(TORONTO).strftime("%Y-%m-%d %H:%M:%S %Z")
+
+
+def _completion_rate(steps: tuple[str, ...], counts: dict[str, int], limited: bool) -> float | None:
+    if limited or any(step not in counts for step in steps):
+        return None
+    ordered = [counts[step] for step in steps]
+    if ordered[0] <= 0 or any(n < 0 for n in ordered) or ordered != sorted(ordered, reverse=True):
+        return None
+    return round(100 * ordered[-1] / ordered[0], 1)
+
+
 @router.get("/api/analytics/{workspace}/{environment}/connection")
 def connection(workspace: str, environment: str, property_id: str = DEV_PROPERTY_ID,
                stream_id: str = DEV_STREAM_ID) -> dict[str, Any]:
@@ -112,6 +132,7 @@ def connection(workspace: str, environment: str, property_id: str = DEV_PROPERTY
     return {
         "state": "LIVE GA4", "property_id": property_id, "stream_id": stream_id,
         "environment": environment, **evidence,
+        "fetched_at_toronto": _retrieved_at_toronto(evidence["fetched_at"]),
         "note": "A successful read confirms property access. An empty result cannot verify stream activity.",
     }
 
@@ -119,7 +140,7 @@ def connection(workspace: str, environment: str, property_id: str = DEV_PROPERTY
 @router.get("/api/analytics/{workspace}/{environment}/report")
 def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
                      property_id: str = DEV_PROPERTY_ID,
-                     stream_id: str = DEV_STREAM_ID) -> dict[str, Any]:
+                     stream_id: str = DEV_STREAM_ID, today: bool = False) -> dict[str, Any]:
     _authorize_binding(workspace, environment, property_id, stream_id)
     if analytics_mode() == "fixture":
         return {
@@ -133,7 +154,9 @@ def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
         raise HTTPException(503, "A configured funnel requires at least two steps")
     try:
         adapter = LiveGA4Dev()
-        report = adapter.fetch_dashboard(days=days, property_id=property_id, stream_id=stream_id)
+        report = adapter.fetch_dashboard(
+            days=1 if today else days, property_id=property_id, stream_id=stream_id, today=today,
+        )
     except LiveGA4Error as exc:
         return _disconnected(exc.state)
     window = report["window"]
@@ -148,11 +171,13 @@ def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
     return {
         "state": "LIVE GA4", "environment": environment, "property_id": property_id,
         "stream_id": stream_id, **report,
+        "fetched_at_toronto": _retrieved_at_toronto(report["fetched_at"]),
         "data_status": "available" if report["metrics"] is not None else "no_rows",
         "events": [_event(name, counts, limited) for name in tracked_events()],
         "goals": [_event(name, counts, limited) for name in goals],
         "funnel": [_event(name, funnel, funnel_unavailable) for name in steps],
         "funnel_status": "unavailable" if funnel_unavailable else "available",
+        "completion_rate_percent": _completion_rate(steps, funnel, limited or funnel_unavailable),
         "funnel_note": "Active users per ordered step in a closed GA4 funnel.",
         "instrumentation_note": (
             "Not observed means GA4 returned no row. Possible causes include inactive or missing "
@@ -169,14 +194,20 @@ def realtime(workspace: str, environment: str, property_id: str = DEV_PROPERTY_I
     if analytics_mode() == "fixture":
         return _disconnected("Live GA4 is disabled on this server")
     try:
-        report = LiveGA4Dev().fetch_realtime(property_id=property_id, stream_id=stream_id)
+        report = LiveGA4Dev().fetch_realtime(
+            property_id=property_id, stream_id=stream_id, include_totals=True,
+        )
     except LiveGA4Error as exc:
         return _disconnected(exc.state)
     counts = {event["event_name"]: event["event_count"] for event in report["events"]}
+    limited = report["row_count"] > len(report["events"])
     return {
         "state": "LIVE GA4", "environment": environment, "window": report["window"],
         "fetched_at": report["fetched_at"],
-        "events": [_event(name, counts) for name in tracked_events()],
+        "fetched_at_toronto": _retrieved_at_toronto(report["fetched_at"]),
+        "metrics": report["metrics"],
+        "data_status": "limited" if limited else ("available" if counts else "no_rows"),
+        "events": [_event(name, counts, limited) for name in tracked_events()],
         "note": "Realtime covers the last 30 minutes. A missing row does not establish zero activity.",
     }
 
@@ -195,9 +226,27 @@ def _event_table(entries: list[dict[str, Any]], metric: str = "Count") -> str:
     )
 
 
+def _metric_cards(metrics: dict[str, Any] | None, *, realtime_view: bool = False) -> str:
+    metrics = metrics or {}
+    cards = []
+    for key, label in METRIC_LABELS.items():
+        missing = "Unavailable (no stream row)"
+        if realtime_view and key == "sessions":
+            missing = "Unavailable in Realtime"
+        cards.append(
+            f"<div class='analytics-card'><dt>{label}</dt>"
+            f"<dd>{escape(str(metrics.get(key, missing)))}</dd></div>"
+        )
+    return "<dl class='analytics-metrics'>" + "".join(cards) + "</dl>"
+
+
 @router.get("/analytics", response_class=HTMLResponse)
-def dashboard(days: Days = Days.WEEKLY) -> str:
-    report = analytics_report(WORKSPACE, ENVIRONMENT, days)
+def dashboard(days: Days = Days.WEEKLY,
+              view: Literal["report", "today", "realtime"] = "report") -> str:
+    report = (
+        realtime(WORKSPACE, ENVIRONMENT) if view == "realtime" and analytics_mode() == "live"
+        else analytics_report(WORKSPACE, ENVIRONMENT, days, today=view == "today")
+    )
     base = f"/api/analytics/{WORKSPACE}/{ENVIRONMENT}"
     state = report["state"]
     hosted = pilot_runtime()
@@ -208,27 +257,36 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
     stylesheet = f"<style>{ANALYTICS_CSS}</style>" if hosted else ""
     current = " aria-current='page'"
     report_links = "".join(
-        f"<a href='?days={window.value}'{current if window == days else ''}>{label}</a>"
-        for window, label in (
-            (Days.DAILY, "Daily"), (Days.WEEKLY, "7 days"), (Days.MONTHLY, "30 days"),
+        f"<a href='{link}'{current if selected else ''}>{label}</a>"
+        for link, label, selected in (
+            ("?view=today", "Today · partial", view == "today"),
+            ("?days=1", "Daily", view == "report" and days == Days.DAILY),
+            ("?days=7", "7 days", view == "report" and days == Days.WEEKLY),
+            ("?days=30", "30 days", view == "report" and days == Days.MONTHLY),
+            ("?view=realtime", "Realtime", view == "realtime"),
         )
     )
     body = ""
-    if state == "LIVE GA4":
+    if state == "LIVE GA4" and view == "realtime":
+        body = (
+            "<section class='analytics-card'><h2>Realtime · last 30 minutes</h2>"
+            f"<p>Retrieved {escape(report['fetched_at_toronto'])} (America/Toronto)</p>"
+            f"<p class='analytics-note'>{escape(report['note'])}</p></section>"
+            + _metric_cards(report["metrics"], realtime_view=True)
+            + "<section class='analytics-card'><h2>Tracked events</h2>"
+            + _event_table(report["events"]) + "</section>"
+        )
+    elif state == "LIVE GA4":
         window = report["window"]
-        metrics = report["metrics"] or {}
-        labels = {"activeUsers": "Active users", "sessions": "Sessions",
-                  "screenPageViews": "Page views", "eventCount": "Events"}
+        heading = "Today · partial-day data" if report["partial_day"] else "Completed reporting window"
+        rate = report["completion_rate_percent"]
+        rate_label = f"{rate:.1f}%" if rate is not None else "Unavailable"
         body += (
-            "<section class='analytics-card'><h2>Reporting window</h2>"
+            f"<section class='analytics-card'><h2>{heading}</h2>"
             f"<p>BrushBeats Development · {escape(window['start'])} to {escape(window['end'])}</p>"
-            f"<p>Fetched at {escape(report['fetched_at'])}</p>"
+            f"<p>Retrieved {escape(report['fetched_at_toronto'])} (America/Toronto)</p>"
             f"<p class='analytics-note'>{escape(LATENCY)}</p></section>"
-            + "<dl class='analytics-metrics'>" + "".join(
-                f"<div class='analytics-card'><dt>{label}</dt>"
-                f"<dd>{escape(str(metrics.get(key, 'Unavailable (no stream row)')))}</dd></div>"
-                for key, label in labels.items()
-            ) + "</dl>"
+            + _metric_cards(report["metrics"])
             + "<section class='analytics-card'><h2>Tracked events</h2>"
             + _event_table(report["events"])
             + f"<p class='analytics-note'>{escape(report['instrumentation_note'])}</p></section>"
@@ -236,6 +294,7 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
             + _event_table(report["goals"]) + "</section>"
             + "<section class='analytics-card'><h2>Funnel stages</h2>"
             + _event_table(report["funnel"], "Active users")
+            + f"<p>Ordered funnel completion rate: {rate_label}</p>"
             + f"<p class='analytics-note'>{escape(report['funnel_note'])}</p></section>"
         )
     elif state == "DEMO DATA":

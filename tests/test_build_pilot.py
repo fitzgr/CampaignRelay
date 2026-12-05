@@ -214,7 +214,9 @@ def test_hosted_demo_and_analytics_keep_independent_authorization(
     pilot_app: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from campaignrelay import analytics
-    from campaignrelay.live_ga4 import LiveGA4Error
+    from campaignrelay.live_ga4 import (
+        LIVE_PROJECT, LIVE_READER_IDENTITY, LIVE_RUNTIME_IDENTITY, LiveGA4Error,
+    )
 
     class FailedGA4:
         def fetch_dashboard(self, **kwargs: object) -> None:
@@ -239,9 +241,14 @@ def test_hosted_demo_and_analytics_keep_independent_authorization(
     assert client.get(f"{BASE}/report", headers=headers).json()["state"] == "DEMO DATA"
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
     assert client.get(f"{BASE}/report", headers=headers).status_code == 503
-    # Exercise the future explicit gate using a mock and an inert target only.
+    # A configured switch is insufficient until identity and quota settings match.
     monkeypatch.setenv("CAMPAIGNRELAY_PILOT_LIVE", "enabled")
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "fixture.invalid")
+    assert client.get(f"{BASE}/report", headers=headers).status_code == 503
+    monkeypatch.setenv("K_SERVICE", LIVE_PROJECT)
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_RUNTIME_IDENTITY", LIVE_RUNTIME_IDENTITY)
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", LIVE_READER_IDENTITY)
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_QUOTA_PROJECT", LIVE_PROJECT)
     assert client.get(f"{BASE}/report?stream_id=999", headers=headers).status_code == 403
     assert client.get(f"{BASE}/report", headers=headers).json()["state"] == "DISCONNECTED"
     assert "DEMO DATA" in client.get("/demo/", headers=headers).text

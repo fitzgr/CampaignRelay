@@ -1,10 +1,10 @@
 # Stage E — BrushBeats DEV read-only hosted analytics
 
-**Approval required.** This is an implementation plan. The Toronto pilot remains in fixture mode on `campaignrelay-dev-pilot-00002-4l9`, with `campaignrelay-dev-pilot-00001-k7l` available as a second fixture rollback target.
+**Cloud approval required.** The candidate is implemented for local mock testing. The Toronto pilot remains in fixture mode on `campaignrelay-dev-pilot-00002-4l9`, with `campaignrelay-dev-pilot-00001-k7l` available as a second fixture rollback target.
 
 ## Entry criteria
 
-1. Finish the remaining Stage D checks in [STATUS.md](STATUS.md#styled-fixture-rollout-and-rollback-december-5-2026). Use a separate private browser profile for a second Google identity. Keep that identity off the IAP policy and report where it was denied. OAuth Testing rejection confirms it cannot reach analytics, but does not independently exercise the IAP principal policy. If an IAP-specific denial is still required, get separate approval for a temporary OAuth test-user entry only, leave IAP membership untouched, then remove the temporary OAuth entry.
+1. The operator confirmed the second uninvited account was denied without receiving analytics, closing the browser isolation check. The denial layer was not recorded. If an IAP-specific denial is separately required, obtain approval for a temporary OAuth test-user entry only, leave IAP membership untouched, then remove the temporary OAuth entry. [Stage D record](STATUS.md#styled-fixture-rollout-and-rollback-december-5-2026)
 2. Record the fixture traffic revision, image index, resolved AMD64 digest, exact build, IAP policy, invoker policy, service settings and log routing. Check both Cloud Run hostnames and keep the public Pages sites synthetic. Stage D already verified rollback at the Cloud Run routing layer. Finish an authenticated old-revision walkthrough if browser-level rollback confirmation is required for promotion.
 3. Refresh the vulnerability database and compare findings for the exact proposed live image. The 47-high acceptance applies only to the approved fixture images. Resolve newly fixable findings and get a separate decision on residual findings before any live data access. Reassess the fixture images by January 4, 2027, or sooner if fixes become available.
 
@@ -19,6 +19,17 @@
 | Analytics Data API | Enable only `analyticsdata.googleapis.com` in the verified Data API consumer project. Impersonated service accounts can default to the target account's project for quota. Prefer explicit pilot attribution if the client and quota configuration support it. Grant `serviceusage.services.use` only on the chosen consumer project and only to the principal that requires it, typically the Analytics reader for explicitly attributed Data API requests. If this would require changing the shared connector project or expanding access, stop and submit the exact change for approval. |
 
 Cloud Run supplies source ADC through its attached service identity. The adapter exchanges it for a short-lived access token with only `https://www.googleapis.com/auth/analytics.readonly`. Prefer a 15-minute hosted lifetime and validate refresh behavior. The source cloud-platform scope is for the IAM Credentials call. Keep trust in the signed IAP assertion separate from the runtime's provider credentials. Keep private identities in server configuration. Do not supply `GOOGLE_APPLICATION_CREDENTIALS`, a downloaded key, user ADC, or an OAuth client secret to the container. Keep Google Ads, the Analytics Admin API, exports and payment integrations disabled. [Cloud Run service identity](https://docs.cloud.google.com/run/docs/configuring/services/service-identity) · [Impersonation](https://docs.cloud.google.com/docs/authentication/use-service-account-impersonation) · [Quota attribution](https://docs.cloud.google.com/docs/quotas/set-quota-project) · [GA4 Viewer permissions](https://support.google.com/analytics/answer/9305587)
+
+### Proposed exact bindings and API consumers
+
+The candidate pins new dedicated accounts `campaignrelay-live@campaignrelay-dev-pilot.iam.gserviceaccount.com` and `campaignrelay-ga4-reader@campaignrelay-dev-pilot.iam.gserviceaccount.com`. This chooses the isolated reader option so the prior connector project and its identities are outside the change. Set `CAMPAIGNRELAY_GA4_RUNTIME_IDENTITY` and `CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT` to those accounts, and `CAMPAIGNRELAY_GA4_QUOTA_PROJECT=campaignrelay-dev-pilot`. Both Services APIs would be enabled only in `campaignrelay-dev-pilot`. Proposed grants, subject to approval:
+
+- On the reader service account resource, grant the live runtime a project custom role containing only `iam.serviceAccounts.getAccessToken`. Verify that binding and token exchange before adding traffic. Escalate to the separately approved single-resource predefined Token Creator grant only if the minimal role cannot work.
+- On the pilot project, grant only the reader `roles/serviceusage.serviceUsageConsumer` if required for the explicit quota-project header. Do not grant it in the existing connector project.
+- On the live runtime service account resource, grant the deployment operator `roles/iam.serviceAccountUser` only if existing permissions do not supply `iam.serviceAccounts.actAs`.
+- In the Analytics property access UI grant only the reader Viewer on property `567114852`. Verify no grant on the parent Analytics account or production. Verify the environment, URL and numeric stream in the DEV property's stream settings. Neither approved Cloud Run fixture revision receives any new grant.
+
+The implemented hosted token lifetime is 900 seconds. Realtime supports active users, views and event counts. Realtime sessions display as unavailable because GA4 only exposes sessions through Core reporting. Feature rows use configured exact event names, including namespaces, and live DEV verification must confirm which reminder names the site emits. [Realtime schema](https://developers.google.com/analytics/devguides/reporting/data/v1/realtime-api-schema)
 
 ## Implementation and validation
 

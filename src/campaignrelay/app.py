@@ -23,7 +23,8 @@ from campaignrelay.analytics import analytics_mode as _mode, authenticated, rout
 from campaignrelay.workflow import DateWindow, validate_report_access
 from campaignrelay.providers import select_analytics_provider
 from campaignrelay.live_ga4 import (
-    DEV_PROPERTY_ID, REPORT_DATE, _toronto_time, build_brushing_activity_report,
+    DEV_PROPERTY_ID, REPORT_DATE, LiveGA4Error, _toronto_time, build_brushing_activity_report,
+    validate_hosted_credentials_config,
 )
 
 app = FastAPI(title="CampaignRelay", version=__version__, docs_url=None, redoc_url=None)
@@ -45,6 +46,10 @@ def _pilot_configuration() -> pilot.PilotConfig:
             or not os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
         ):
             raise ValueError("Hosted live analytics is disabled")
+        try:
+            validate_hosted_credentials_config()
+        except LiveGA4Error:
+            raise ValueError("Hosted live analytics is misconfigured") from None
     return config
 
 

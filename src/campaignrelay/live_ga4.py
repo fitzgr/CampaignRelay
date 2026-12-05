@@ -4,10 +4,11 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 import os
 from typing import Any, Callable
+from urllib.request import ProxyHandler, Request, build_opener
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import google.auth
-from google.auth import impersonated_credentials
+from google.auth import compute_engine, impersonated_credentials
 from google.auth.exceptions import DefaultCredentialsError, RefreshError
 from google.api_core.exceptions import Unauthenticated
 from google.analytics.data import BetaAnalyticsDataClient
@@ -28,6 +29,10 @@ DEV_SITE = "https://dev.brushbeats.ca"
 REPORT_DATE = date(2026, 12, 4)
 SOURCE_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 READ_SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
+LIVE_PROJECT = "campaignrelay-dev-pilot"
+LIVE_RUNTIME_IDENTITY = f"campaignrelay-live@{LIVE_PROJECT}.iam.gserviceaccount.com"
+LIVE_READER_IDENTITY = f"campaignrelay-ga4-reader@{LIVE_PROJECT}.iam.gserviceaccount.com"
+HOSTED_TOKEN_LIFETIME = 900
 EVENT_NAMES = (
     "brushing_started", "brushing_completed", "flossing_started", "flossing_completed",
 )
@@ -63,6 +68,35 @@ def _stream_filter(stream_id: str) -> FilterExpression:
     ))
 
 
+def validate_hosted_credentials_config() -> None:
+    expected = {
+        "K_SERVICE": LIVE_PROJECT,
+        "CAMPAIGNRELAY_GA4_RUNTIME_IDENTITY": LIVE_RUNTIME_IDENTITY,
+        "CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT": LIVE_READER_IDENTITY,
+        "CAMPAIGNRELAY_GA4_QUOTA_PROJECT": LIVE_PROJECT,
+    }
+    overrides = ("GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_QUOTA_PROJECT",
+                 "GCE_METADATA_HOST", "GCE_METADATA_IP", "GCE_METADATA_ROOT")
+    if any(os.getenv(key) != value for key, value in expected.items()) or any(
+        os.getenv(key) for key in overrides
+    ):
+        raise LiveGA4Error("authentication_error", "InvalidHostedCredentialsConfiguration")
+
+
+def _runtime_identity() -> str:
+    request = Request(
+        "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/email",
+        headers={"Metadata-Flavor": "Google"},
+    )
+    with build_opener(ProxyHandler({})).open(request, timeout=2) as response:
+        if response.headers.get("Metadata-Flavor") != "Google":
+            raise LiveGA4Error("authentication_error", "InvalidRuntimeMetadata")
+        payload = response.read(256)
+        if not isinstance(payload, bytes):
+            raise LiveGA4Error("authentication_error", "InvalidRuntimeMetadata")
+        return payload.decode("ascii").strip()
+
+
 class LiveGA4Dev:
     def __init__(self, *, client_factory: Callable[..., Any] | None = None,
                  credentials_factory: Callable[..., Any] | None = None,
@@ -74,10 +108,24 @@ class LiveGA4Dev:
         self._clock = clock or (lambda: datetime.now(timezone.utc))
 
     def _credentials(self) -> Any:
+        hosted = os.getenv("CAMPAIGNRELAY_RUNTIME") == "pilot" or bool(os.getenv("K_SERVICE"))
+        if hosted:
+            validate_hosted_credentials_config()
         target = os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
         if not target:
             raise LiveGA4Error("authentication_error", "MissingImpersonationTarget")
-        source, _ = google.auth.default(scopes=[SOURCE_SCOPE])
+        source, project = google.auth.default(scopes=[SOURCE_SCOPE])
+        if hosted:
+            if (
+                not isinstance(source, compute_engine.Credentials)
+                or project != LIVE_PROJECT
+                or _runtime_identity() != LIVE_RUNTIME_IDENTITY
+            ):
+                raise LiveGA4Error("authentication_error", "UnexpectedRuntimeIdentity")
+            return self._credentials_factory(
+                source_credentials=source, target_principal=target, target_scopes=[READ_SCOPE],
+                lifetime=HOSTED_TOKEN_LIFETIME, quota_project_id=LIVE_PROJECT,
+            )
         return self._credentials_factory(
             source_credentials=source, target_principal=target,
             target_scopes=[READ_SCOPE], lifetime=3600,
@@ -130,14 +178,16 @@ class LiveGA4Dev:
             raise LiveGA4Error("api_error", type(exc).__name__) from None
 
     def fetch_dashboard(self, *, days: int, property_id: str, stream_id: str,
-                        connection_only: bool = False) -> dict[str, Any]:
+                        connection_only: bool = False, today: bool = False) -> dict[str, Any]:
         if (property_id, stream_id) != (DEV_PROPERTY_ID, DEV_STREAM_ID):
             raise ValueError("Only the authorized BrushBeats development property and stream are allowed")
-        if days not in (1, 7, 30):
+        if days not in (1, 7, 30) or (today and days != 1):
             raise ValueError("Reporting window must be 1, 7 or 30 days")
 
         fetched_at = self._clock().astimezone(timezone.utc)
-        end = fetched_at.astimezone(ZoneInfo("America/Toronto")).date() - timedelta(days=1)
+        end = fetched_at.astimezone(ZoneInfo("America/Toronto")).date()
+        if not today:
+            end -= timedelta(days=1)
         start = end - timedelta(days=days - 1)
         date_range = DateRange(start_date=start.isoformat(), end_date=end.isoformat())
         stream_filter = _stream_filter(stream_id)
@@ -160,6 +210,7 @@ class LiveGA4Dev:
             result: dict[str, Any] = {
                 "fetched_at": fetched_at.isoformat(),
                 "window": {"start": start.isoformat(), "end": end.isoformat(), "days": days},
+                "partial_day": today,
                 "stream_evidence": "observed" if rows else "no_rows",
                 "metrics": metrics,
             }
@@ -255,7 +306,8 @@ class LiveGA4Dev:
         }
 
     def fetch_realtime(self, *, property_id: str = DEV_PROPERTY_ID,
-                       stream_id: str = DEV_STREAM_ID) -> dict[str, Any]:
+                       stream_id: str = DEV_STREAM_ID,
+                       include_totals: bool = False) -> dict[str, Any]:
         if property_id == PRODUCTION_PROPERTY_ID or property_id != DEV_PROPERTY_ID:
             raise ValueError("Live GA4 is restricted to the BrushBeats Dev property")
         if stream_id != DEV_STREAM_ID:
@@ -275,6 +327,23 @@ class LiveGA4Dev:
                 limit=10000,
             )
             response = client.run_realtime_report(request=request, timeout=10, retry=None)
+            metrics = None
+            if include_totals:
+                metric_names = ("activeUsers", "screenPageViews", "eventCount")
+                totals = client.run_realtime_report(request=RunRealtimeReportRequest(
+                    property=f"properties/{DEV_PROPERTY_ID}",
+                    dimensions=[Dimension(name="streamId")],
+                    metrics=[Metric(name=name) for name in metric_names],
+                    minute_ranges=request.minute_ranges, dimension_filter=_stream_filter(stream_id),
+                    limit=2,
+                ), timeout=10, retry=None)
+                rows = list(totals.rows)
+                if len(rows) > 1 or any(row.dimension_values[0].value != stream_id for row in rows):
+                    raise LiveGA4Error("api_error", "UnexpectedStream")
+                if rows:
+                    metrics = dict(zip(metric_names, (
+                        int(value.value) for value in rows[0].metric_values
+                    ), strict=True))
         except LiveGA4Error:
             raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
@@ -309,6 +378,7 @@ class LiveGA4Dev:
             "window": {"start_minutes_ago": 29, "end_minutes_ago": 0,
                        "label": "Last 30 minutes"},
             "fetched_at": fetched_at,
+            "metrics": metrics,
             "dimensions": ["eventName", "streamId", "streamName", "eventCount"],
             "events": events,
             "featured_events": [

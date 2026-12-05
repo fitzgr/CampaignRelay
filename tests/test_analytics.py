@@ -47,6 +47,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                     row([state.stream, "brushing_started"], ["12"]),
                     row([state.stream, "brushing_completed"], ["7"]),
                     row([state.stream, "video_progress"], ["0"]),
+                    row([state.stream, "brushbeats.reminder:displayed"], ["2"]),
                 ],
                 metadata={"subject_to_thresholding": state.limited},
             )
@@ -69,6 +70,10 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
 
         def run_realtime_report(self, *, request: beta.RunRealtimeReportRequest, **options: object) -> beta.RunRealtimeReportResponse:
             state.calls.append(request)
+            if len(request.metrics) == 3:
+                return beta.RunRealtimeReportResponse(
+                    rows=[row([state.stream], ["2", "4", "7"])],
+                )
             return beta.RunRealtimeReportResponse(
                 rows=[row(["flossing_completed", state.stream, "BrushBeats Dev Web"], ["3"])],
             )
@@ -131,6 +136,7 @@ def test_window_metrics_goals_and_ordered_funnel(
         {"event": "video_complete", "count": None, "status": "not_observed"},
     ]
     assert [step["count"] for step in report["funnel"]] == [9, 8]
+    assert report["completion_rate_percent"] == 88.9
     assert "processing" in report["freshness_warning"]
     assert len(mocked_live.calls) == 3
     for request in mocked_live.calls:
@@ -157,6 +163,7 @@ def test_disconnected_empty_and_partial_are_distinct(mocked_live: SimpleNamespac
     report = client.get(f"{BASE}/report").json()
     assert report["events"][-1]["status"] == "unavailable"
     assert report["funnel_status"] == "unavailable"
+    assert report["completion_rate_percent"] is None
     assert report["metrics"]["activeUsers"] == 12
     mocked_live.fail = True
     response = client.get(f"{BASE}/report")
@@ -169,6 +176,7 @@ def test_realtime_and_connection_reject_unexpected_stream(mocked_live: SimpleNam
     client = authenticated_client()
     realtime = client.get(f"{BASE}/realtime").json()
     assert realtime["state"] == "LIVE GA4"
+    assert realtime["metrics"] == {"activeUsers": 2, "screenPageViews": 4, "eventCount": 7}
     assert realtime["events"][3] == {"event": "flossing_completed", "count": 3, "status": "observed"}
     assert mocked_live.calls[0].dimension_filter.filter.string_filter.value == DEV_STREAM_ID
     mocked_live.stream = "999"
@@ -189,3 +197,26 @@ def test_fixture_remains_default_and_live_html_uses_selected_window(
     assert "DEMO DATA" in TestClient(app).get("/analytics").text
     assert TestClient(app).get(f"{BASE}/connection").json()["state"] == "DISCONNECTED"
     assert len(mocked_live.calls) == count
+
+
+def test_today_and_realtime_preserve_exact_event_names(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_EXTRA_EVENTS", "brushbeats.reminder:displayed")
+    client = authenticated_client()
+    report = client.get(f"{BASE}/report?today=true").json()
+    assert report["window"] == {"start": "2026-12-04", "end": "2026-12-04", "days": 1}
+    assert report["partial_day"] is True
+    assert report["fetched_at_toronto"] == "2026-12-04 21:00:00 EST"
+    assert report["events"][-1] == {
+        "event": "brushbeats.reminder:displayed", "count": 2, "status": "observed",
+    }
+    today = client.get("/analytics?view=today")
+    assert "Today · partial-day data" in today.text and "America/Toronto" in today.text
+    assert "brushbeats.reminder:displayed" in today.text
+    realtime = client.get("/analytics?view=realtime")
+    assert "Realtime · last 30 minutes" in realtime.text
+    assert "Unavailable in Realtime" in realtime.text
+    assert "flossing_completed" in realtime.text
+    assert mocked_live.calls[-1].minute_ranges[0].start_minutes_ago == 29
+    assert mocked_live.calls[-1].dimension_filter.filter.string_filter.value == DEV_STREAM_ID

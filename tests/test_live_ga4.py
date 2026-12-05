@@ -3,10 +3,12 @@ from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import google.auth
+from google.auth import compute_engine
 import pytest
 from fastapi.testclient import TestClient
 
 import campaignrelay.app as app_module
+from campaignrelay import live_ga4
 from campaignrelay.live_ga4 import (
     DEV_PROPERTY_ID,
     DEV_STREAM_ID,
@@ -284,3 +286,37 @@ def test_historical_brushing_api_and_page_use_live_report(monkeypatch: pytest.Mo
     assert "No brushing_* rows returned" in page.text
     assert "2026-11-04 through 2026-12-03" in page.text
     assert captured == {"workspace": "brushbeats", "start": "2026-11-04", "end": "2026-12-03"}
+def test_hosted_credentials_require_verified_metadata_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("K_SERVICE", live_ga4.LIVE_PROJECT)
+    monkeypatch.setenv("CAMPAIGNRELAY_RUNTIME", "pilot")
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_RUNTIME_IDENTITY", live_ga4.LIVE_RUNTIME_IDENTITY)
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", live_ga4.LIVE_READER_IDENTITY)
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_QUOTA_PROJECT", live_ga4.LIVE_PROJECT)
+    source = compute_engine.Credentials()
+    monkeypatch.setattr(google.auth, "default", lambda **kwargs: (source, live_ga4.LIVE_PROJECT))
+    monkeypatch.setattr(live_ga4, "_runtime_identity", lambda: live_ga4.LIVE_RUNTIME_IDENTITY)
+    minted = []
+    adapter = LiveGA4Dev(credentials_factory=lambda **kwargs: minted.append(kwargs))
+    adapter._credentials()
+    assert minted == [{
+        "source_credentials": source,
+        "target_principal": live_ga4.LIVE_READER_IDENTITY,
+        "target_scopes": [live_ga4.READ_SCOPE],
+        "lifetime": 900,
+        "quota_project_id": live_ga4.LIVE_PROJECT,
+    }]
+    monkeypatch.setattr(live_ga4, "_runtime_identity", lambda: "fixture@example.invalid")
+    with pytest.raises(LiveGA4Error, match="UnexpectedRuntimeIdentity"):
+        adapter._credentials()
+    monkeypatch.setattr(google.auth, "default", lambda **kwargs: ("local-user", live_ga4.LIVE_PROJECT))
+    with pytest.raises(LiveGA4Error, match="UnexpectedRuntimeIdentity"):
+        adapter._credentials()
+    for name in ("CAMPAIGNRELAY_GA4_QUOTA_PROJECT", "CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT",
+                 "GOOGLE_APPLICATION_CREDENTIALS", "GCE_METADATA_HOST"):
+        with monkeypatch.context() as patch:
+            patch.setenv(name, "unapproved")
+            with pytest.raises(LiveGA4Error, match="InvalidHostedCredentialsConfiguration"):
+                adapter._credentials()
+    assert len(minted) == 1

@@ -26,6 +26,7 @@
 
 - Use signed IAP assertions with service audience, issuer, immutable subject, expiry and a revocation cutoff. The application has a single explicitly bound pilot tenant, app and development environment. Cloud Run outside pilot mode fails closed.
 - Keep fixture mode as the first hosted revision. Enable hosted live mode only after separate authorization and verification of the IAP boundary, credential scope, property and numeric stream. Use keyless workload identity and the existing read-only adapter.
+- The local Stage E candidate pins the allowed Cloud Run service, runtime account, Analytics reader and quota project. It rejects credential file and metadata endpoint overrides, requires Compute Engine-style ADC with the expected project and checks the attached identity through Google metadata before impersonation. It mints 900-second tokens scoped to `analytics.readonly`; fixture revisions retain their separate runtime without GA4 access. [Proposed roles and rollout](STAGE-E.md)
 - Keep the pilot frontend and API on one origin. A browser returning from IAP may navigate to an HTML page with a valid signed assertion. Cross-site API requests remain rejected. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
 
 ## Stage C candidate scan
