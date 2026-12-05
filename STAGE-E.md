@@ -37,7 +37,7 @@ Before the first read, use the GA4 Console to confirm a direct **Viewer** grant 
 
 The operator completed those Console checks on December 5, 2026. Cloud Run traffic was then moved to the approved Stage E revision, with perimeter checks passing on both hostnames. The first signed-in connection and live report acceptance are tracked in [STATUS.md](STATUS.md#stage-e-controlled-cutover-december-5-2026). Report only statuses, fixture/live labels, and event availability categories in the shared record.
 
-The first hosted read was operator-confirmed at 15:53:51 EST on December 5, 2026. Readiness and the read-only connection passed, and the approved DEV stream had observed evidence. The connection used a 30-completed-day window. The remaining authenticated dashboard and security checks are listed in the [first-read record](STATUS.md#stage-e-first-authenticated-read-december-5-2026).
+The first hosted read was operator-confirmed at 15:53:51 EST on December 5, 2026. Readiness and the read-only connection passed, and the approved DEV stream had observed evidence. The connection used a 30-completed-day window. The operator subsequently passed all ten functional browser checks across reporting windows, feature analytics and ordered funnels. The remaining security checks are listed in the [acceptance record](STATUS.md#stage-e-first-authenticated-read-december-5-2026).
 
 ## Implementation and validation
 

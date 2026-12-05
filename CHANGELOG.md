@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the operator-confirmed Stage E functional pass for all five reporting windows, four feature groups and ordered funnels.
+
 - Recorded the operator-confirmed first hosted read-only BrushBeats DEV connection and the remaining authenticated Stage E acceptance checks.
 
 - Recorded the DEV-only Analytics Viewer and stream checks, then moved the private pilot to the approved Stage E revision for its controlled authenticated smoke test.
