@@ -66,6 +66,12 @@ The shared readiness workflow combines typed GA4, Ads and optional Search Consol
 
 Sources can be unconnected, stale, incomplete, insufficient or scope-incompatible. Only compatible date windows, normalized landing pages and device categories are compared. The unrelated profile has no Search Console connection. No real customer identifiers, email addresses or credentials are seeded.
 
+## Browser application settings
+
+Open **Applications** and edit an existing app or select **New application**. **Save application** keeps the settings open and shows when the app was last saved in America/Toronto. **Cancel** restores the saved version and confirms before discarding unsaved edits. Older apps keep their saved settings and show no save date until their first save in this version.
+
+Each environment has a **GA4 connection · simulated** panel. Select **Discover demo properties**, choose a fictional property and stream, and select **Test connection**. The demo shows read-only status, the last successful test and a simulated authorization that expires after 24 hours. The development sandbox has an unavailable stream for testing the failure state. Save the application to retain the bindings and test results across reloads. These controls run entirely in the browser with fictional data.
+
 ## Build identification and deployment
 
 Generate the local static artifact with `python scripts/build_site.py local` and serve `dist/`. The static artifact offers **Version history**, while FastAPI provides `/history` and `/api/build`. See [DEPLOYMENT.md](DEPLOYMENT.md) for Pages settings and the proposed authenticated Cloud Run configuration.

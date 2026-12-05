@@ -2,6 +2,10 @@
 
 ## v0.5.0 — development
 
+- Keep application settings open after save, with app-specific confirmation and a Toronto timestamp. Mark dirty drafts and confirm before discarding them.
+- Added per-environment simulated GA4 discovery, property/stream selection, read-only tests, and saved success, failure and expiry status. Existing browser applications migrate in place.
+- Documented the Windows PowerShell workflow for the existing synthetic Cloud Run pilot, from approved project setup through rollback.
+
 - Defined private Google Ads account bindings and per-application campaign mappings, environment isolation, future read-only discovery, and simulation boundaries.
 - Verified the v0.4.0 public build metadata and visible header before recording the production release.
 

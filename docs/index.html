@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>CampaignRelay — Growth workspace</title>
 <style>
 :root{--ink:#14293e;--muted:#526779;--line:#dbe4eb;--paper:#fff;--bg:#f4f7fa;--accent:#087d70;--nav:#122b40}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #db9a24;outline-offset:3px}header{background:var(--nav);color:white;padding:18px max(20px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;letter-spacing:-.6px}.brand b{color:#66e1ca}.small{font-size:13px;color:var(--muted)}header .small{color:#c9d8e4}.pill{display:inline-block;border-radius:30px;background:#e4f5f0;color:#075f56;padding:4px 10px;font-size:12px;font-weight:700}.demo{background:#fef0cd;color:#79500a}.shell{max-width:1160px;margin:auto;padding:24px 20px 48px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(27px,4vw,40px);letter-spacing:-1.3px;line-height:1.12;margin:8px 0}h2{font-size:23px;letter-spacing:-.5px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p{margin:6px 0 14px}nav{display:flex;gap:5px;overflow:auto;border-bottom:1px solid var(--line);margin:24px 0 20px}nav button{white-space:nowrap;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding:12px 14px;font-weight:650}nav button[aria-current=page]{border-color:var(--accent);color:var(--accent)}.notice{border:1px solid #ead7a6;background:#fff9e9;border-radius:10px;padding:12px 16px;color:#704e17;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}.wide{grid-column:1/-1}.metric{font-size:32px;font-weight:800;letter-spacing:-1px;margin:5px 0}.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-top:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.bar{height:12px;background:#e8eff3;border-radius:4px;overflow:hidden;margin:5px 0 14px}.bar i{display:block;height:100%;background:#138779;border-radius:4px}.primary,.secondary{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:9px 14px;font-weight:700}.secondary{background:white;color:var(--accent)}.primary:disabled{opacity:.5;cursor:not-allowed}label{display:block;font-weight:650;font-size:14px;margin:10px 0 4px}input,select{border:1px solid #aabdc9;border-radius:8px;padding:9px 10px;max-width:100%;background:white;color:var(--ink)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.fields input,.fields select{width:100%}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;min-width:420px}th,td{padding:11px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;text-transform:uppercase;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3f6;padding:14px;border-radius:8px;font:13px/1.6 ui-monospace,monospace}a{color:var(--accent)}footer{border-top:1px solid var(--line);padding-top:20px;margin-top:30px;color:var(--muted);font-size:13px}.status{min-height:24px;color:var(--accent);font-weight:600}.hidden,[hidden]{display:none!important}.planprice{font-size:30px;font-weight:800}.muted{color:var(--muted)}@media(max-width:650px){.two{grid-template-columns:1fr}.shell{padding:16px 12px 32px}.card{padding:15px}nav button{padding:10px}.intro{align-items:start}header{padding:14px 16px}}
-.app-list{display:grid;gap:8px}.app-item{border:1px solid var(--line);border-radius:10px;padding:12px}.app-item .row{align-items:start}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.subhead{margin:20px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.ga-connection{min-width:0;margin-block:1rem}.ga-connection select{display:block;width:100%}.app-list{display:grid;gap:8px}.app-item{border:1px solid var(--line);border-radius:10px;padding:12px}.app-item .row{align-items:start}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.subhead{margin:20px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
 </style></head><body>
 <!-- BUILD HEADER START -->
 <aside aria-label="Build identification" style="padding:.6rem 1rem">CampaignRelay frontend · UNKNOWN · Version UNKNOWN · Branch UNKNOWN · Commit UNKNOWN · Build time UNKNOWN · <strong>DEMO DATA</strong></aside>
@@ -14,7 +14,24 @@
 <section id="overview"><div class="grid" id="metrics"></div><div class="two"><article class="card"><h2>Adoption funnel</h2><p class="small">Simulated unique users · illustrative seven-day cohort</p><div id="funnel"></div></article><article class="card"><span class="pill">Rule-based demo</span><h2>Next best action</h2><p id="recommend"></p><button class="primary" id="goEvents">Investigate event tracking</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Plan your first experiment</h3><p>Optimize for meaningful usage, not just visits.</p><button class="secondary" id="goCampaign">Open campaign planner</button></article></div></section>
 <section id="events" hidden><article class="card"><h2>Event diagnostics</h2><p class="muted">Illustrative event counts, expected signals and missing instrumentation. A zero count is a signal to investigate, not proof of a defect.</p><div class="table-wrap"><table><thead><tr><th>Event</th><th>Count</th><th>Demo status</th></tr></thead><tbody id="eventRows"></tbody></table></div></article><article class="card" style="margin-top:14px"><h2>Developer handoff</h2><p>Copy a generated diagnostic prompt into Codex or another coding agent. This does not change your application.</p><pre id="prompt"></pre><button class="primary" id="copyPrompt">Copy prompt</button><p class="status" id="copyStatus" role="status"></p></article></section>
 <section id="campaign" hidden><article class="card"><h2>Plan a Google Search experiment</h2><p class="muted">Create a local simulation only. Assumed cost per click and conversion rate are editable, not Google forecasts.</p><form id="campaignForm"><div class="fields"><div><label for="budget">Total budget (CAD)</label><input id="budget" type="number" min="1" max="10000" step="0.01" value="50" required></div><div><label for="days">Duration (days)</label><input id="days" type="number" min="1" max="90" step="1" value="7" required></div><div><label for="cpc">Assumed CPC (CAD)</label><input id="cpc" type="number" min="0.01" max="1000" step="0.01" value="0.75" required></div><div><label for="rate">Assumed conversion rate (%)</label><input id="rate" type="number" min="0" max="100" step="0.1" value="5" required></div></div><label for="goal">Conversion goal</label><select id="goal"></select><p id="adIdea" class="muted"></p><button class="primary" type="submit">Generate simulation</button></form></article><article class="card" style="margin-top:14px" id="campaignResult" hidden><div class="row"><h2>Campaign preview</h2><span class="pill demo" id="planStatus">Draft</span></div><div class="grid" id="forecast"></div><p id="planDetail" class="muted"></p><button class="primary" id="approve">Approve simulation</button> <button class="secondary" id="resetPlan">Clear draft</button><p class="status" id="approvalStatus" role="status"></p></article></section>
-<section id="applications" hidden><div class="two"><article class="card"><div class="row"><h2>Your applications</h2><button class="primary" id="newApp">Add application</button></div><p class="small">Settings are saved only in this browser for this demonstration.</p><div id="appList" class="app-list"></div></article><article class="card"><h2 id="appFormTitle">Add an application</h2><form id="appForm" novalidate><input id="appId" type="hidden"><div class="fields"><div><label for="appName">Application name</label><input id="appName" required maxlength="120"></div><div><label for="appType">Application type</label><select id="appType"><option value="web_app">Web app</option><option value="saas">SaaS</option><option value="mobile_app">Mobile app</option><option value="business_website">Business website</option></select></div></div><label for="appDescription">Description</label><input id="appDescription" maxlength="1000"><h3 class="subhead">Production configuration</h3><div class="fields"><div><label for="prodUrl">Website URL</label><input id="prodUrl" type="url" required></div><div><label for="prodGa">Demo GA4 property ID</label><input id="prodGa" inputmode="numeric"></div><div><label for="prodAds">Demo Google Ads customer ID (optional)</label><input id="prodAds" inputmode="numeric"></div></div><h3 class="subhead">Development configuration</h3><div class="fields"><div><label for="devUrl">Website URL (optional)</label><input id="devUrl" type="url"></div><div><label for="devGa">Demo GA4 property ID</label><input id="devGa" inputmode="numeric"></div><div><label for="devAds">Demo Google Ads customer ID (optional)</label><input id="devAds" inputmode="numeric"></div></div><h3 class="subhead">Business goals</h3><div class="fields"><div><label for="objective">Business objective</label><input id="objective"></div><div><label for="conversion">Primary conversion goal</label><input id="conversion"></div><div><label for="monthlyBudget">Monthly advertising budget (CAD)</label><input id="monthlyBudget" type="number" min="0" step="0.01"></div><div><label for="timeZone">Time zone</label><input id="timeZone" placeholder="America/Toronto" required></div><div><label for="currency">Currency</label><select id="currency"><option>CAD</option><option>USD</option><option>EUR</option><option>GBP</option></select></div></div><div class="form-actions"><button class="primary" type="submit">Save application</button><button class="secondary" type="button" id="cancelApp">Clear form</button><button class="secondary" type="button" id="deleteApp">Remove application</button></div><p class="status" id="appStatus" role="status"></p></form></article></div><div class="notice"><strong>Demo storage:</strong> Application settings are stored only in browser localStorage. This is not a production customer database. Do not enter OAuth credentials, API keys, access tokens, or other secrets.</div></section><section id="integrations" hidden><h2>Connect your growth stack</h2><div class="grid"><article class="card"><h3>Google Analytics 4</h3><span class="pill demo">Not connected</span><p>Read-only reporting, custom event diagnostics and environment monitoring.</p><p class="small">Next: verified OAuth and server-side property authorization.</p></article><article class="card"><h3>Google Ads</h3><span class="pill demo">Not connected</span><p>Campaign planning, performance monitoring and explicit approval gates.</p><p class="small">Next: API access, policy review and customer authorization.</p></article><article class="card"><h3>Codex / MCP</h3><span class="pill demo">Not connected</span><p>Turn diagnostics into implementation prompts. Reuse existing connectors behind a hosted service.</p><button class="secondary" id="integrationPrompt">Try prompt handoff</button></article><article class="card"><h3>Stripe</h3><span class="pill demo">Not connected</span><p>Subscription checkout and entitlement enforcement require a secure backend.</p></article></div></section>
+<section id="applications" hidden><div class="two"><article class="card"><div class="row"><h2>Your applications</h2><button class="primary" id="newApp">New application</button></div><p class="small">Settings are saved only in this browser for this demonstration.</p><div id="appList" class="app-list"></div></article><article class="card"><h2 id="appFormTitle">Application settings</h2>
+<p class="small"><span id="lastSaved">Last saved: Not recorded</span> · <strong id="appDirty" aria-live="polite">No unsaved changes</strong></p><form id="appForm" novalidate><input id="appId" type="hidden"><div class="fields"><div><label for="appName">Application name</label><input id="appName" required maxlength="120"></div><div><label for="appType">Application type</label><select id="appType"><option value="web_app">Web app</option><option value="saas">SaaS</option><option value="mobile_app">Mobile app</option><option value="business_website">Business website</option></select></div></div><label for="appDescription">Description</label><input id="appDescription" maxlength="1000"><h3 class="subhead">Production configuration</h3><div class="fields"><div><label for="prodUrl">Website URL</label><input id="prodUrl" type="url" required></div><div><label for="prodGa">Demo GA4 property ID</label><input id="prodGa" inputmode="numeric" aria-describedby="prodGaHelp"><p class="small" id="prodGaHelp">A numeric ID for the GA4 property that contains the data streams. Use a fictional ID or select a property below.</p></div><div><label for="prodAds">Demo Google Ads customer ID (optional)</label><input id="prodAds" inputmode="numeric" aria-describedby="prodAdsHelp"><p class="small" id="prodAdsHelp">Identifies a Google Ads account, usually in 123-456-7890 format. Use a fictional ID for planning.</p></div></div><div id="prodConnection"></div><h3 class="subhead">Development configuration</h3><div class="fields"><div><label for="devUrl">Website URL (optional)</label><input id="devUrl" type="url"></div><div><label for="devGa">Demo GA4 property ID</label><input id="devGa" inputmode="numeric" aria-describedby="devGaHelp"><p class="small" id="devGaHelp">A numeric ID for the GA4 property that contains the data streams. Use a fictional ID or select a property below.</p></div><div><label for="devAds">Demo Google Ads customer ID (optional)</label><input id="devAds" inputmode="numeric" aria-describedby="devAdsHelp"><p class="small" id="devAdsHelp">Identifies a Google Ads account, usually in 123-456-7890 format. Use a fictional ID for planning.</p></div></div><div id="devConnection"></div><h3 class="subhead">Business goals</h3><div class="fields"><div><label for="objective">Business objective</label><input id="objective"></div><div><label for="conversion">Primary conversion goal</label><input id="conversion"></div><div><label for="monthlyBudget">Monthly advertising budget (CAD)</label><input id="monthlyBudget" type="number" min="0" step="0.01"></div><div><label for="timeZone">Time zone</label><input id="timeZone" placeholder="America/Toronto" required></div><div><label for="currency">Currency</label><select id="currency"><option>CAD</option><option>USD</option><option>EUR</option><option>GBP</option></select></div></div><div class="form-actions"><button class="primary" type="submit">Save application</button><button class="secondary" type="button" id="cancelApp">Cancel</button><button class="secondary" type="button" id="deleteApp">Remove application</button></div><p class="status" id="appStatus" role="status"></p></form></article></div><div class="notice"><strong>Demo storage:</strong> Application settings are stored only in browser localStorage. This is not a production customer database. Do not enter OAuth credentials, API keys, access tokens, or other secrets.</div></section><template id="gaConnectionTemplate">
+  <fieldset class="app-item ga-connection">
+    <legend>GA4 connection · simulated</legend>
+    <p class="small">Read-only simulation. No Google sign-in, discovery, or requests.</p>
+    <button type="button" class="secondary" data-discover>Discover demo properties</button>
+    <p class="small" data-discovery role="status"></p>
+    <div class="fields">
+      <label>Demo property<select data-property></select></label>
+      <label>Demo stream<select data-stream></select></label>
+    </div>
+    <p class="small">A stream ID identifies a data source within the property. The measurement ID (G-…) identifies the web stream in a tracking tag.</p>
+    <p class="small">Stream ID <strong data-stream-id>—</strong> · Measurement ID <strong data-measurement>—</strong></p>
+    <button type="button" class="secondary" data-test>Test connection</button>
+    <p role="status"><strong data-connection-status></strong><span data-failure></span></p>
+    <p class="small">Last successful connection: <span data-last-connection></span><br>Simulated authorization expiry: <span data-expiry></span></p>
+  </fieldset>
+</template><section id="integrations" hidden><h2>Connect your growth stack</h2><div class="grid"><article class="card"><h3>Google Analytics 4</h3><span class="pill demo">Simulated only</span><p>Choose and test separate demo property bindings in application settings.</p><button type="button" class="secondary" id="manageGa4">Manage demo connections</button></article><article class="card"><h3>Google Ads</h3><span class="pill demo">Not connected</span><p>Campaign planning, performance monitoring and explicit approval gates.</p><p class="small">Next: API access, policy review and customer authorization.</p></article><article class="card"><h3>Codex / MCP</h3><span class="pill demo">Not connected</span><p>Turn diagnostics into implementation prompts. Reuse existing connectors behind a hosted service.</p><button class="secondary" id="integrationPrompt">Try prompt handoff</button></article><article class="card"><h3>Stripe</h3><span class="pill demo">Not connected</span><p>Subscription checkout and entitlement enforcement require a secure backend.</p></article></div></section>
 <section id="pricing" hidden><h2>Proposed subscription plans</h2><p class="muted">CAD per month · pricing hypotheses for customer testing. No checkout or subscriptions are active.</p><div class="grid"><article class="card"><h3>Launch</h3><div class="planprice">$0</div><p>One app, basic analytics and weekly summary.</p></article><article class="card"><h3>Builder</h3><div class="planprice">$9.99</div><p>Three apps, daily insights, event diagnostics, dev/prod monitoring.</p></article><article class="card"><h3>Growth</h3><div class="planprice">$24.99</div><p>Five apps, campaign planning, conversion reporting, approval workflow.</p></article><article class="card"><h3>Portfolio</h3><div class="planprice">$49.99</div><p>Multiple app workspaces and consolidated growth reports.</p></article><article class="card"><h3>Agency</h3><div class="planprice">$99.99</div><p>Client workspaces, team permissions and reporting.</p></article></div><p class="small">Advertising spend would be billed separately by the advertising provider. These are proposed features, not current entitlements.</p></section>
 <footer>CampaignRelay prototype · <a href="https://github.com/fitzgr/CampaignRelay">Source repository</a> · No backend, login, or live API calls. Demo settings use browser localStorage only.</footer></main>
 <script src="onboarding.js"></script>
@@ -25,9 +42,210 @@ const appStore=CampaignRelayOnboarding.createStore(window.localStorage);
 function activeApp(){return appStore.get(appStore.selected());}
 function refreshAppChoices(){const current=appStore.selected();byId('workspace').replaceChildren(...appStore.list().map(a=>new Option(a.name,a.id)));byId('workspace').value=current;}
 function envConfig(app=activeApp()){return app.environments[byId('env').value==='dev'?'development':'production'];}
-function fillForm(app){byId('appForm').reset();for(const input of providerIdInputs.keys())input.setCustomValidity('');byId('appStatus').textContent='';byId('appId').value=app?.id||'';byId('appFormTitle').textContent=app?'Edit '+app.name:'Add an application';byId('deleteApp').hidden=!app;if(!app)return;byId('appName').value=app.name;byId('appType').value=app.type;byId('appDescription').value=app.description;byId('prodUrl').value=app.environments.production.websiteUrl;byId('prodGa').value=app.environments.production.googleAnalyticsPropertyId;byId('prodAds').value=app.environments.production.googleAdsCustomerId;byId('devUrl').value=app.environments.development.websiteUrl;byId('devGa').value=app.environments.development.googleAnalyticsPropertyId;byId('devAds').value=app.environments.development.googleAdsCustomerId;byId('objective').value=app.businessObjective;byId('conversion').value=app.primaryConversionGoal;byId('monthlyBudget').value=app.monthlyBudgetCAD;byId('timeZone').value=app.timeZone;byId('currency').value=app.currency;}
-function appData(){return {name:byId('appName').value.trim(),type:byId('appType').value,description:byId('appDescription').value.trim(),environments:{production:{websiteUrl:byId('prodUrl').value.trim(),googleAnalyticsPropertyId:byId('prodGa').value.trim(),googleAdsCustomerId:byId('prodAds').value.trim()},development:{websiteUrl:byId('devUrl').value.trim(),googleAnalyticsPropertyId:byId('devGa').value.trim(),googleAdsCustomerId:byId('devAds').value.trim()}},businessObjective:byId('objective').value.trim(),primaryConversionGoal:byId('conversion').value.trim(),monthlyBudgetCAD:Number(byId('monthlyBudget').value||0),timeZone:byId('timeZone').value.trim(),currency:byId('currency').value};}
-function renderApps(){const list=byId('appList');list.replaceChildren();appStore.list().forEach(app=>{const item=document.createElement('article');item.className='app-item';const title=document.createElement('strong');title.textContent=app.name;const description=document.createElement('p');description.className='small';description.textContent=app.description||app.type.replace('_',' ');const actions=document.createElement('div');actions.className='form-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>fillForm(app);const use=document.createElement('button');use.className='secondary';use.textContent='Switch to app';use.onclick=()=>{appStore.select(app.id);refreshAppChoices();render();};actions.append(edit,use);item.append(title,description,actions);list.append(item);});}
+const { discoverProperties, simulatedTest, connectionState, formatToronto } = CampaignRelayOnboarding;
+const form = byId('appForm');
+const settingsFields = {
+  name: 'appName', type: 'appType', description: 'appDescription', businessObjective: 'objective',
+  primaryConversionGoal: 'conversion', monthlyBudgetCAD: 'monthlyBudget',
+  timeZone: 'timeZone', currency: 'currency'
+};
+const environmentFields = [
+  { name: 'production', label: 'Production', prefix: 'prod' },
+  { name: 'development', label: 'Development', prefix: 'dev' }
+];
+let baseline = '';
+let currentTab = '';
+let dirty = false;
+
+function createConnection({ name, label, prefix }) {
+  const panel = byId('gaConnectionTemplate').content.firstElementChild.cloneNode(true);
+  panel.querySelector('legend').textContent = label + ' GA4 connection · simulated';
+  byId(prefix + 'Connection').append(panel);
+  const field = key => panel.querySelector('[data-' + key + ']');
+  const propertyInput = byId(prefix + 'Ga');
+  const propertySelect = field('property');
+  const streamSelect = field('stream');
+  const catalog = discoverProperties(name);
+  let streamId = '';
+  let measurementId = '';
+  let test = null;
+  let discovered = false;
+
+  function value() {
+    return {
+      websiteUrl: byId(prefix + 'Url').value.trim(),
+      googleAdsCustomerId: byId(prefix + 'Ads').value.trim(),
+      googleAnalyticsPropertyId: propertyInput.value.trim(),
+      googleAnalyticsStreamId: streamId,
+      googleAnalyticsMeasurementId: measurementId,
+      ga4Connection: test
+    };
+  }
+
+  function render() {
+    const propertyId = propertyInput.value.trim();
+    const selectedProperty = catalog.find(property => property.id === propertyId);
+    const available = discovered ? catalog : catalog.filter(property => property.id === propertyId);
+    propertySelect.replaceChildren(new Option(
+      propertyId && !selectedProperty ? 'Saved or manually entered property' : 'Select a demo property', ''
+    ), ...available.map(property => new Option(property.label + ' (' + property.id + ')', property.id)));
+    propertySelect.value = selectedProperty ? propertyId : '';
+    const streams = selectedProperty?.streams || [];
+    streamSelect.replaceChildren(new Option('Select a demo stream', ''), ...streams.map(
+      stream => new Option(stream.label + ' (' + stream.id + ')', stream.id)
+    ));
+    streamSelect.value = streams.some(stream => stream.id === streamId) ? streamId : '';
+    streamSelect.disabled = !streams.length;
+    field('stream-id').textContent = streamId || '—';
+    field('measurement').textContent = measurementId || '—';
+    const status = connectionState(value());
+    field('connection-status').textContent = label + ': ' + status.label;
+    field('failure').textContent = status.detail ? ' · ' + status.detail : '';
+    field('last-connection').textContent = formatToronto(status.lastSuccessfulAt);
+    field('expiry').textContent = formatToronto(status.expiresAt);
+  }
+
+  function changeProperty() {
+    streamId = '';
+    measurementId = '';
+    test = null;
+    propertyInput.setCustomValidity('');
+    render();
+    syncDirty();
+  }
+
+  propertyInput.addEventListener('input', changeProperty);
+  propertySelect.addEventListener('change', () => {
+    propertyInput.value = propertySelect.value;
+    changeProperty();
+  });
+  streamSelect.addEventListener('change', () => {
+    const stream = catalog.find(property => property.id === propertyInput.value.trim())
+      ?.streams.find(item => item.id === streamSelect.value);
+    streamId = stream?.id || '';
+    measurementId = stream?.measurementId || '';
+    test = null;
+    render();
+    syncDirty();
+  });
+  field('discover').addEventListener('click', () => {
+    discovered = true;
+    field('discovery').textContent = catalog.length + ' fictional properties found for ' + label.toLowerCase() + '.';
+    render();
+  });
+  field('test').addEventListener('click', () => {
+    test = simulatedTest(name, value());
+    render();
+    syncDirty();
+  });
+
+  return {
+    name, label, value,
+    reset(config) {
+      byId(prefix + 'Url').value = config?.websiteUrl || '';
+      byId(prefix + 'Ads').value = config?.googleAdsCustomerId || '';
+      propertyInput.value = config?.googleAnalyticsPropertyId || '';
+      streamId = config?.googleAnalyticsStreamId || '';
+      measurementId = config?.googleAnalyticsMeasurementId || '';
+      test = config?.ga4Connection || null;
+      discovered = false;
+      field('discovery').textContent = '';
+      render();
+    },
+    render
+  };
+}
+
+const connections = environmentFields.map(createConnection);
+const providerIdInputs = new Map(
+  environmentFields.flatMap(({ prefix, label }) => [
+    [byId(prefix + 'Ga'), { field: 'googleAnalyticsPropertyId', label }],
+    [byId(prefix + 'Ads'), { field: 'googleAdsCustomerId', label }]
+  ])
+);
+
+function appData() {
+  const settings = Object.fromEntries(Object.entries(settingsFields).map(
+    ([key, id]) => [key, byId(id).value.trim()]
+  ));
+  settings.monthlyBudgetCAD = Number(settings.monthlyBudgetCAD || 0);
+  settings.environments = Object.fromEntries(connections.map(connection => [connection.name, connection.value()]));
+  return settings;
+}
+
+function warnBeforeUnload(event) {
+  event.preventDefault();
+  event.returnValue = '';
+}
+
+function syncDirty() {
+  const hasChanges = JSON.stringify(appData()) !== baseline;
+  if (hasChanges && !dirty) byId('appStatus').textContent = '';
+  dirty = hasChanges;
+  byId('appDirty').textContent = dirty ? 'Unsaved changes' : 'No unsaved changes';
+  if (dirty) window.addEventListener('beforeunload', warnBeforeUnload);
+  else window.removeEventListener('beforeunload', warnBeforeUnload);
+}
+
+function canDiscard() {
+  return !dirty || window.confirm('Discard unsaved application changes?');
+}
+
+function fillForm(app) {
+  form.reset();
+  for (const input of providerIdInputs.keys()) input.setCustomValidity('');
+  byId('appStatus').textContent = '';
+  byId('appId').value = app?.id || '';
+  byId('appFormTitle').textContent = app ? 'Edit ' + app.name : 'New application';
+  byId('deleteApp').hidden = !app;
+  byId('lastSaved').textContent = 'Last saved: ' + formatToronto(app?.lastSavedAt);
+  if (app) {
+    for (const [key, id] of Object.entries(settingsFields)) byId(id).value = app[key];
+  } else {
+    byId('timeZone').value = 'America/Toronto';
+  }
+  for (const connection of connections) connection.reset(app?.environments[connection.name]);
+  baseline = JSON.stringify(appData());
+  syncDirty();
+}
+
+function renderApps() {
+  const list = byId('appList');
+  list.replaceChildren();
+  for (const app of appStore.list()) {
+    const item = document.createElement('article');
+    item.className = 'app-item';
+    const title = document.createElement('strong');
+    title.textContent = app.name;
+    const description = document.createElement('p');
+    description.className = 'small';
+    description.textContent = app.description || app.type.replace('_', ' ');
+    const actions = document.createElement('div');
+    actions.className = 'form-actions';
+    const edit = document.createElement('button');
+    edit.className = 'secondary';
+    edit.textContent = 'Edit';
+    edit.onclick = () => { if (canDiscard()) fillForm(app); };
+    const use = document.createElement('button');
+    use.className = 'secondary';
+    use.textContent = 'Switch to app';
+    use.onclick = () => switchApp(app.id);
+    actions.append(edit, use);
+    item.append(title, description, actions);
+    list.append(item);
+  }
+}
+
+function switchApp(id) {
+  if (!canDiscard()) {
+    refreshAppChoices();
+    return;
+  }
+  appStore.select(id);
+  refreshAppChoices();
+  fillForm(activeApp());
+  render();
+}
 const datasets={
  brush:{name:'BrushBeats',domain:'brushbeats.ca',steps:['Visited app','Configured teeth','Selected music','Started brushing','Completed brushing','Returned another day'],prod:[1000,620,450,350,280,120],dev:[60,48,40,33,24,10],events:['page_view','teeth_configured','music_selected','brushing_started','brushing_completed','return_visit'],extra:['flossing_completed','video_complete'],goals:['brushing_completed','return_visit'],idea:'Example theme: music-guided toothbrushing. Use a landing page relevant to the search intent.'},
  sample:{name:'Sample SaaS',domain:'example.test',steps:['Visited app','Started onboarding','Created account','Started core task','Completed core task','Returned another day'],prod:[800,480,320,240,180,80],dev:[40,35,30,24,20,7],events:['page_view','onboarding_started','sign_up','task_started','task_completed','return_visit'],extra:['subscription_started','tutorial_complete'],goals:['task_completed','sign_up'],idea:'Example theme: help users complete their first task. Use a landing page relevant to the search intent.'}
@@ -35,7 +253,23 @@ const datasets={
 const money=n=>n.toLocaleString('en-CA',{style:'currency',currency:'CAD'});
 let plan=null;
 function selected(){const profile=activeApp().demoProfile,app=datasets[profile],env=byId('env').value==='dev'?'dev':'prod';return {app,env,counts:app[env]};}
-function openTab(tab){if(!['overview','events','campaign','applications','integrations','pricing'].includes(tab))return;document.querySelectorAll('main > section[id]').forEach(s=>s.hidden=s.id!==tab);document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});}
+function openTab(tab) {
+  if (!['overview', 'events', 'campaign', 'applications', 'integrations', 'pricing'].includes(tab)) return;
+  if (currentTab === 'applications' && tab !== currentTab) {
+    if (!canDiscard()) return;
+    if (dirty) fillForm(activeApp());
+  }
+  currentTab = tab;
+  document.querySelectorAll('main > section[id]').forEach(section => { section.hidden = section.id !== tab; });
+  document.querySelectorAll('nav button').forEach(button => {
+    if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  if (tab === 'applications') {
+    renderApps();
+    for (const connection of connections) connection.render();
+  }
+}
 function clearPlan(){plan=null;byId('campaignResult').hidden=true;byId('approvalStatus').textContent='';}
 function render(){const {app,env,counts:c}=selected();const configured=activeApp(),configuration=envConfig(configured);const drop=Math.round((1-c[1]/c[0])*100);byId('appSummary').textContent=configured.name+' · '+(env==='dev'?'Development':'Production')+' · '+(configuration.websiteUrl||'No website configured')+' · Synthetic demonstration data';byId('metrics').innerHTML=[['Visitors',c[0]],['Core completions',c[4]],['Visitor → completion',Math.round(c[4]/c[0]*100)+'%'],['Returning users',c[5]]].map(([label,value])=>'<article class="card"><div class="small">'+label+'</div><div class="metric">'+value.toLocaleString('en-CA')+'</div><div class="small">Simulated · 7 days</div></article>').join('');
 byId('funnel').innerHTML=app.steps.map((name,i)=>'<div class="row"><span>'+name+'</span><strong>'+c[i]+' · '+Math.round(c[i]/c[0]*100)+'%</strong></div><div class="bar"><i style="width:'+c[i]/c[0]*100+'%"></i></div>').join('');
@@ -45,42 +279,90 @@ byId('eventRows').innerHTML=rows.map(([name,n])=>'<tr><td><code>'+name+'</code><
 byId('prompt').textContent='Inspect '+app.name+' ('+env+'). These are synthetic CampaignRelay test observations, not real telemetry. Verify GA4 property and stream routing, event names, consent, environment tagging, and collection latency. Check '+app.extra.join(' and ')+'. Reproduce in the correct environment, add regression tests if needed, and report evidence before modifying tracking. Do not deploy to production without approval.';
 byId('goal').replaceChildren(...app.goals.map(goal=>new Option(goal,goal)));byId('adIdea').textContent=app.idea;clearPlan();}
 function forecast(budget,days,cpc,rate){return {daily:budget/days,clicks:budget/cpc,conversions:budget/cpc*rate/100};}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{openTab(b.dataset.tab);if(b.dataset.tab==='applications'){renderApps();fillForm();}}));
-refreshAppChoices();byId('workspace').value=appStore.selected();byId('env').value=appStore.environment()==='development'?'dev':'prod';
-byId('workspace').addEventListener('change',()=>{appStore.select(byId('workspace').value);render();});byId('env').addEventListener('change',()=>{appStore.setEnvironment(byId('env').value==='dev'?'development':'production');render();});
-const providerIdInputs = new Map([
-  [byId('prodGa'), 'googleAnalyticsPropertyId'],
-  [byId('prodAds'), 'googleAdsCustomerId'],
-  [byId('devGa'), 'googleAnalyticsPropertyId'],
-  [byId('devAds'), 'googleAdsCustomerId']
-]);
-for (const input of providerIdInputs.keys()) {
-  input.addEventListener('input', () => {
-    input.setCustomValidity('');
-    byId('appStatus').textContent = '';
-  });
-}
-function validateProviderIdFields(form) {
-  let firstInvalid;
-  for (const [input, field] of providerIdInputs) {
+document.querySelectorAll('nav button').forEach(button => {
+  button.addEventListener('click', () => openTab(button.dataset.tab));
+});
+refreshAppChoices();
+byId('env').value = appStore.environment() === 'development' ? 'dev' : 'prod';
+byId('workspace').addEventListener('change', () => switchApp(byId('workspace').value));
+byId('env').addEventListener('change', () => {
+  appStore.setEnvironment(byId('env').value === 'dev' ? 'development' : 'production');
+  render();
+});
+form.addEventListener('input', event => {
+  if (providerIdInputs.has(event.target)) event.target.setCustomValidity('');
+  byId('appStatus').textContent = '';
+  syncDirty();
+});
+form.addEventListener('change', syncDirty);
+
+function validateProviderIdFields() {
+  let firstError = '';
+  for (const [input, { field, label }] of providerIdInputs) {
     const message = CampaignRelayOnboarding.providerIdError(field, input.value.trim());
     input.setCustomValidity(message);
-    if (message && !firstInvalid) firstInvalid = { input, message };
+    if (message && !firstError) firstError = label + ': ' + message;
   }
-  if (firstInvalid) {
-    const environment = firstInvalid.input.id.startsWith('prod') ? 'Production' : 'Development';
-    byId('appStatus').textContent = environment + ': ' + firstInvalid.message;
-  }
+  byId('appStatus').textContent = firstError;
   return form.reportValidity();
 }
-byId('newApp').onclick=()=>fillForm();byId('cancelApp').onclick=()=>fillForm();
-byId('appForm').addEventListener('submit',e=>{e.preventDefault();if(!validateProviderIdFields(e.currentTarget))return;try{Intl.DateTimeFormat('en',{timeZone:byId('timeZone').value}).format();const id=byId('appId').value;if(id)appStore.update(id,appData());else{const added=appStore.add(appData());appStore.select(added.id);}refreshAppChoices();renderApps();render();fillForm();byId('appStatus').textContent='Application saved in this browser.';}catch(error){byId('appStatus').textContent=error.message||'Check the time zone and application details.';}});
-byId('deleteApp').onclick=()=>{const id=byId('appId').value;if(!id)return;if(!window.confirm('Remove this application from this browser?'))return;try{appStore.remove(id);refreshAppChoices();renderApps();render();fillForm();byId('appStatus').textContent='Application removed from this browser.';}catch(error){byId('appStatus').textContent=error.message;}};
+
+byId('newApp').onclick = () => {
+  if (!canDiscard()) return;
+  fillForm();
+  byId('appName').focus();
+};
+byId('cancelApp').onclick = () => {
+  if (!canDiscard()) return;
+  fillForm(byId('appId').value ? appStore.get(byId('appId').value) : activeApp());
+};
+byId('manageGa4').onclick = () => openTab('applications');
+window.addEventListener('focus', () => {
+  if (currentTab === 'applications') for (const connection of connections) connection.render();
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (!validateProviderIdFields()) return;
+  try {
+    Intl.DateTimeFormat('en', { timeZone: byId('timeZone').value }).format();
+    const id = byId('appId').value;
+    const saved = id ? appStore.update(id, appData()) : appStore.add(appData());
+    if (!id) appStore.select(saved.id);
+    refreshAppChoices();
+    renderApps();
+    render();
+    fillForm(saved);
+    byId('appStatus').textContent = saved.name + ' saved in this browser.';
+  } catch (error) {
+    byId('appStatus').textContent = error.message || 'Check the time zone and application details.';
+  }
+});
+byId('deleteApp').onclick = () => {
+  const id = byId('appId').value;
+  if (!id) return;
+  const action = dirty
+    ? 'Discard unsaved changes and remove this application from this browser?'
+    : 'Remove this application from this browser?';
+  if (!window.confirm(action)) return;
+  try {
+    appStore.remove(id);
+    refreshAppChoices();
+    renderApps();
+    render();
+    const app = activeApp();
+    fillForm(app);
+    byId('appStatus').textContent = 'Application removed from this browser.';
+  } catch (error) {
+    byId('appStatus').textContent = error.message;
+  }
+};
 byId('goEvents').onclick=byId('integrationPrompt').onclick=()=>openTab('events');byId('goCampaign').onclick=()=>openTab('campaign');
 byId('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(byId('prompt').textContent);byId('copyStatus').textContent='Prompt copied.';}catch{byId('copyStatus').textContent='Clipboard unavailable. Select the prompt text and copy it manually.';}};
 byId('campaignForm').addEventListener('input',clearPlan);
 byId('campaignForm').addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;const [budget,days,cpc,rate]=['budget','days','cpc','rate'].map(id=>Number(byId(id).value));if(![budget,days,cpc,rate].every(Number.isFinite)||budget<=0||days<=0||cpc<=0||rate<0||rate>100)return;const f=forecast(budget,days,cpc,rate);plan={...f,budget,days,goal:byId('goal').value,approved:false};byId('forecast').innerHTML=[['Daily budget',money(f.daily)],['Estimated clicks',Math.round(f.clicks)],['Expected conversions',f.conversions.toFixed(1)]].map(([k,v])=>'<div><div class="small">'+k+'</div><div class="metric">'+v+'</div></div>').join('');byId('planDetail').textContent=money(budget)+' total over '+days+' days · goal: '+plan.goal+' · illustrative arithmetic, no guarantee. Actual spend: $0.';byId('planStatus').textContent='Draft';byId('approve').disabled=false;byId('approvalStatus').textContent='';byId('campaignResult').hidden=false;});
 byId('approve').onclick=()=>{if(!plan||plan.approved)return;plan.approved=true;byId('planStatus').textContent='Simulation approved';byId('approve').disabled=true;byId('approvalStatus').textContent='Local simulation approved. Nothing was sent to Google. Actual spend: $0.';};
 byId('resetPlan').onclick=clearPlan;
+fillForm(activeApp());
 openTab('overview');render();
 </script></body></html>

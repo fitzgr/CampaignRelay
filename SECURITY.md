@@ -3,7 +3,7 @@
 ## SaaS demonstration prototype
 
 - `docs/index.html` is public, static, synthetic UI. It has no backend, login, customer data storage, provider credentials, billing, or real campaign operations.
-- Its approval and campaign-planning flows are local demonstrations, not authorization controls.
+- Its campaign approval, mock GA4 discovery and connection-test flows are local demonstrations, not authorization controls. They do not issue Google requests or authorize the separate FastAPI connector.
 - Never place secrets, tokens, customer data, or private provider payloads in this public repository or browser code.
 
 ## Desktop/local app

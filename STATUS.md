@@ -9,7 +9,7 @@
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
 | v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
 | v0.4 build transparency | Production Pages deployment and visible build identity verified | `main` at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` |
-| v0.5 | Google Ads architecture documented. Runtime remains synthetic for Ads. | `develop` |
+| v0.5 | App settings and simulated GA4 connection management implemented. Windows Cloud Run runbook prepared. | `develop` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
@@ -66,6 +66,12 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Local build reports v0.4.0-dev. The Cloudflare Pages development project was reconnected to GitHub and configured with the build command, `dist` output and `SKIP_DEPENDENCY_INSTALL=true` as documented in [DEPLOYMENT.md](DEPLOYMENT.md). Grant reported successful deployment and acceptance testing. The production Pages migration is complete.
 - The local browser passed the frontend and backend header, exact SHA, history, onboarding and campaign simulation checks. Read-only BrushBeats Dev smoke tests passed for the connection, all reporting windows, ordered funnels and Realtime.
 - The OCI image and startup/health CI job are prepared. The Cloud Run pilot has not been provisioned. The pilot proposal and cost model are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## v0.5 functional validation
+
+- Browser-local application settings retain the editor on save and report per-app save time in Toronto. Chrome covered draft warnings, cancel, new app creation and safe migration.
+- Separate simulated GA4 bindings retain saved status and show read-only success, failure and expiry. Chrome tested each state and observed only local requests. The desktop live adapter and advertising simulation remain separate.
+- The PowerShell deployment runbook was syntax-checked on Windows and is ready for review. No Cloud Run resources or billing were enabled. [Deployment runbook](DEPLOYMENT.md)
 
 ## Development synchronization
 

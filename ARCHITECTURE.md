@@ -50,6 +50,12 @@ Prefer Cloud Run for an invited BrushBeats pilot because its runtime can use Goo
 
 The pilot image combines the generated static frontend with FastAPI at one origin. The build generator validates source checkout and deployment inputs, and each component serves its own immutable metadata. The single-tenant pilot verifies IAP assertions and checks the workspace/environment route before the provider adapter validates property and stream. The initial hosted configuration defaults to fixtures. See [DEPLOYMENT.md](DEPLOYMENT.md) for rollout, cost and rollback.
 
+## v0.5 browser application settings and GA4 simulation
+
+The browser store extends the existing application records in place. Legacy settings and the selected app/environment are preserved, and missing save timestamps and connection evidence remain blank. Saving commits the draft and its timestamp. Until saved, edits and simulated test results are kept in memory. A confirmation guards navigation that would discard the draft.
+
+The GA4 manager uses separate, fictional catalogs for development and production. Each selected stream belongs to a property and has its own stream and measurement IDs. Simulated test evidence is scoped to that binding, persisted only with an application save, and invalidated when the binding changes. A successful test has a 24-hour simulated expiry. The browser has no provider endpoints, credentials, OAuth or real discovery. The existing local FastAPI connector and its separately authorized BrushBeats DEV binding are independent.
+
 ## v0.5 Google Ads design
 
 CampaignRelay models an authorized account connection separately from the applications that use it. v0.5 documents the design and retains the synthetic simulator and fixture provider.

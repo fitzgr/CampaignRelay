@@ -29,7 +29,10 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Record the exact builds on the development site and continue maintaining the approved production release ledger.
 - After approval, verify the synthetic Cloud Run pilot with an invited identity before any hosted GA4 read. [Deployment proposal](DEPLOYMENT.md)
 
-## v0.5 — private Google Ads account architecture
+## v0.5 — onboarding, simulated GA4 and hosted-pilot preparation
+
+- Preserve app settings after saves and prompt before losing a dirty draft. Simulated GA4 supports independent development and production bindings and status.
+- The PowerShell Cloud Run runbook is ready for review. Cloud project, billing and deployment remain pending approval. [Deployment runbook](DEPLOYMENT.md)
 
 - Design shared, environment-bound account connections and app-specific campaign mappings. Keep private account IDs out of the public repository and browser storage.
 - Preserve local simulation. Google Ads account discovery, provider access and spending require separate approval. [Architecture](ARCHITECTURE.md)
