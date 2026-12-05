@@ -37,6 +37,8 @@ Before the first read, use the GA4 Console to confirm a direct **Viewer** grant 
 
 The operator completed those Console checks on December 5, 2026. Cloud Run traffic was then moved to the approved Stage E revision, with perimeter checks passing on both hostnames. The first signed-in connection and live report acceptance are tracked in [STATUS.md](STATUS.md#stage-e-controlled-cutover-december-5-2026). Report only statuses, fixture/live labels, and event availability categories in the shared record.
 
+The first hosted read was operator-confirmed at 15:53:51 EST on December 5, 2026. Readiness and the read-only connection passed, and the approved DEV stream had observed evidence. The connection used a 30-completed-day window. The remaining authenticated dashboard and security checks are listed in the [first-read record](STATUS.md#stage-e-first-authenticated-read-december-5-2026).
+
 ## Implementation and validation
 
 1. **Prepare locally.** Reuse the existing FastAPI adapter and official GA4 clients. Add an explicit hosted configuration check for the expected runtime identity, approved impersonation target and intended quota project. Keep the default fixture mode, exact verified DEV/develop build requirement and both operator-controlled live switches. Use the server-side BrushBeats Development binding only: property `567114852`, stream `16472964422`, measurement ID `G-GH6EXCTYL4`, America/Toronto. The GA4 role is property-wide, so every query must apply the stream restriction and validate returned stream evidence where the API returns it. Verify that the ordered funnel retains its supported stream filter, and return an unavailable state if filtering cannot be enforced.

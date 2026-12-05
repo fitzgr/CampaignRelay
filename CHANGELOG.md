@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the operator-confirmed first hosted read-only BrushBeats DEV connection and the remaining authenticated Stage E acceptance checks.
+
 - Recorded the DEV-only Analytics Viewer and stream checks, then moved the private pilot to the approved Stage E revision for its controlled authenticated smoke test.
 
 - Recorded formal Stage D acceptance and staged the approved Stage E image on a keyless, zero-traffic Cloud Run revision. The styled fixture remains the active revision and rollback target pending DEV-only GA4 permission verification.
