@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Deployed the approved styled fixture digest, verified the original revision rollback and restored traffic to the styled revision. Recorded the hosted IAP expiry test and reaffirmed the January security review deadline.
+
 - Styled the hosted analytics dashboard with responsive layouts, active reporting-window controls, and a prominent fixture and connection status.
 - Recorded authenticated hosted scope and cross-site checks and applied a narrow Cloud Logging exclusion for pilot request URLs containing query strings.
 

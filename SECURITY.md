@@ -53,6 +53,8 @@ Trivy reports no Debian 13 fixes for these remaining findings. This reachability
 
 On December 5, 2026, the pilot operator accepted the 47 residual HIGH findings for the single-user fixture pilot at source revision `d81836bba0d3200ce7fa76f04b12bb69138e57af` and local image ID `sha256:0d849d3783550335344b62214ff16704564befc72e890f644d439966a22994c9`. Reassess that exact image by January 4, 2027, when patch status changes, and before any live analytics. The acceptance is limited to this image and fixture mode. Any new HIGH or CRITICAL finding, newly available fix, or candidate identity change requires renewed review before deployment. [Exact digest reassessment](DEPLOYMENT.md#reassess-the-deployed-image)
 
+The operator separately approved the styled fixture image from `2aba217ce7ad881279f011b333cd41cb9c0f9850` with image index `sha256:6870652d98d2fabe71eac90247d47315970b414918b5e2be395b9bb9ccd66a85`. The fresh pre-upload Trivy 0.77.0 scan (database updated December 5 at 19:07 UTC) matched all 47 accepted HIGH package findings across 11 advisories, with zero critical, new high or fixable high findings. The Debian 13 tracker still listed no available fixes. This acceptance applies to the exact styled fixture image only. Keep the January 4, 2027 deadline for both images and reassess sooner if patches or relevant advisories change.
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.
