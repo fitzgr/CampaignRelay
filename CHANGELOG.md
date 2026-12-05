@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.0 — development
+
+- Added exact Git build identity, deployment channel, Toronto timestamps, copyable commit IDs and separate development and release histories.
+- Added Cloudflare Pages and GitHub Pages build workflows and independent frontend/backend identities for the pilot image.
+- Prepared a synthetic-by-default Cloud Run pilot with IAP verification, scoped access, expiry and revocation checks, redacted audit logging, request limits and health probes.
+- Added reminder diagnostics alongside the existing development-only BrushBeats integration.
+
 ## v0.3.0 — local development
 
 - Added authenticated local analytics with a read-only connection probe, daily, seven-day and thirty-day reporting, configurable goals and ordered funnels, and Realtime diagnostics.

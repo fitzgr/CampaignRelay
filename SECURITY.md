@@ -22,6 +22,12 @@
 - The CLI disables access logs. Live responses prohibit caching, and provider failures expose only sanitized categories. CampaignRelay does not persist analytics payloads or store ADC or impersonated tokens.
 - Host the public synthetic interface separately. Local Basic authentication is scoped to the loopback development workflow. Hosted access requires the identity and tenant controls in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## v0.4 hosted pilot controls
+
+- Use signed IAP assertions with service audience, issuer, immutable subject, expiry and a revocation cutoff. The application has a single explicitly bound pilot tenant, app and development environment. Cloud Run outside pilot mode fails closed.
+- Keep fixture mode as the first hosted revision. Enable hosted live mode only after separate authorization and verification of the IAP boundary, credential scope, property and numeric stream. Use keyless workload identity and the existing read-only adapter.
+- Keep the pilot frontend and API on one origin. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
+
 ## Future SaaS work
 
 Before customer data or real provider connections are introduced, define and review authentication, tenant isolation, server-side authorization, secret storage, retention/deletion, audit, rate limits, and incident response. A UI-only confirmation is not a security boundary. Financial actions require explicit authorization, server-side precondition checks, bounded previews, replay protection, and post-action verification.

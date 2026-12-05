@@ -19,3 +19,32 @@ jobs:
       - run: python -m mypy src
       - run: python -m pytest
       - run: node --test tests/onboarding.test.cjs
+
+
+  container:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build pilot artifacts from the checked-out revision
+        env:
+          CAMPAIGNRELAY_BUILD_BRANCH: ${{ github.ref_name }}
+          CAMPAIGNRELAY_BUILD_SHA: ${{ github.sha }}
+        run: python scripts/build_site.py pilot --require-verified
+      - run: docker build -t campaignrelay-ci .
+      - name: Smoke-test the pilot container
+        run: |
+          docker run -d --rm --name campaignrelay-ci -p 127.0.0.1:8080:8080 \
+            -e CAMPAIGNRELAY_IAP_AUDIENCE=/projects/123/locations/us-central1/services/campaignrelay-ci \
+            -e CAMPAIGNRELAY_IAP_SUBJECT=accounts.google.com:123 campaignrelay-ci
+          trap 'docker logs campaignrelay-ci; docker stop campaignrelay-ci' EXIT
+          curl -fsS --retry 12 --retry-connrefused http://127.0.0.1:8080/health
+          curl -fsS http://127.0.0.1:8080/ready
+          curl -fsS http://127.0.0.1:8080/api/build | python -c 'import json,os,sys; data=json.load(sys.stdin); assert all(v["commit"] == os.environ["GITHUB_SHA"] for v in data.values())'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/analytics)" = 401

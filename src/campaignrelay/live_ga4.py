@@ -108,7 +108,7 @@ class LiveGA4Dev:
                         ),
                     ) for event in steps
                 ]),
-            ), timeout=10)
+            ), timeout=10, retry=None)
             table = response.funnel_table
             if not table.rows:
                 return {}
@@ -149,7 +149,7 @@ class LiveGA4Dev:
                 dimensions=[Dimension(name="streamId")],
                 metrics=[Metric(name=name) for name in metric_names],
                 dimension_filter=stream_filter, keep_empty_rows=True, limit=2,
-            ), timeout=10)
+            ), timeout=10, retry=None)
             rows = list(totals.rows)
             if len(rows) > 1 or any(row.dimension_values[0].value != stream_id for row in rows):
                 raise LiveGA4Error("api_error", "UnexpectedStream")
@@ -171,7 +171,7 @@ class LiveGA4Dev:
                 dimensions=[Dimension(name="streamId"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")], dimension_filter=stream_filter,
                 keep_empty_rows=True, limit=10000,
-            ), timeout=10)
+            ), timeout=10, retry=None)
             counts: dict[str, int] = {}
             for row in events.rows:
                 if row.dimension_values[0].value != stream_id:
@@ -209,7 +209,7 @@ class LiveGA4Dev:
                 dimension_filter=_stream_filter(DEV_STREAM_ID),
                 limit=10000,
             )
-            response = client.run_report(request=request)
+            response = client.run_report(request=request, timeout=10, retry=None)
         except LiveGA4Error:
             raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
@@ -274,7 +274,7 @@ class LiveGA4Dev:
                 dimension_filter=_stream_filter(stream_id),
                 limit=10000,
             )
-            response = client.run_realtime_report(request=request)
+            response = client.run_realtime_report(request=request, timeout=10, retry=None)
         except LiveGA4Error:
             raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
@@ -353,7 +353,7 @@ class LiveGA4Dev:
                 dimension_filter=_stream_filter(stream_id),
                 limit=10000,
             )
-            response = client.run_report(request=request)
+            response = client.run_report(request=request, timeout=10, retry=None)
         except LiveGA4Error:
             raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:

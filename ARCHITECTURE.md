@@ -46,6 +46,10 @@ Prefer Cloud Run for an invited BrushBeats pilot because its runtime can use Goo
 - Record access decisions, action type, opaque actor/app IDs, timing and result category. Redact credentials, query payloads and provider rows. Proposed pilot retention is 30 days for audit logs and zero days for raw provider responses. Test expiration, deletion and account revocation.
 - Before enabling live data, test with mock identities and providers for anonymous access, wrong tenant, altered property/stream IDs, production isolation, expired/revoked sessions, log redaction and retention. Verify origin restrictions, authorization, rate limits and rollback using a synthetic staging deployment.
 
+## v0.4 implementation
+
+The pilot image combines the generated static frontend with FastAPI at one origin. The build generator validates source checkout and deployment inputs, and each component serves its own immutable metadata. The single-tenant pilot verifies IAP assertions and checks the workspace/environment route before the provider adapter validates property and stream. The initial hosted configuration defaults to fixtures. See [DEPLOYMENT.md](DEPLOYMENT.md) for rollout, cost and rollback.
+
 ## MCP and provider status
 
 CampaignRelay is not itself an MCP server and the static SaaS prototype has no MCP integration. The desktop app currently connects to GA4 using the official Data API client directly; it does not call an MCP server at runtime. The separately maintained Google Analytics MCP connector is a development/reference integration and is not bundled as an application dependency. Codex may use connected GA4 MCP tools for authorized read-only diagnostics, but those tool calls are not part of the shipped app.

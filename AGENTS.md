@@ -21,6 +21,13 @@ GitHub is the shared source of truth. Local-only work is not visible to ChatGPT.
 - Keep production and development independently configurable. Record tested commit SHAs and rollback targets before releases. Do not claim deployment without verification.
 - End every development session with a synchronization report stating branch, local and remote SHAs, worktree status, tests, blockers, and deployment status/URL when relevant.
 
+## Build identification and release histories
+
+- Keep the visible build header on application pages. Show version, deployment channel, branch, exact commit link and copyable SHA, Toronto build time, and current analytics source. Keep the channel separate from the selected application's environment. Hosted frontend and backend identities are separate.
+- Generate hosted metadata from the exact clean checkout and provider-supplied revision. Use UNKNOWN when provenance cannot be verified. Label dirty local builds. Never fetch GitHub HEAD to identify a deployment.
+- Keep development commit history and approved production releases separate. Update the changelog for development work and update `releases.json` only with verified, approved production releases. Verify the public build and retain the known-good rollback revision before recording release completion.
+- Preserve synthetic public Pages builds. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for metadata generation and keep the hosted pilot behind authenticated access.
+
 ## Project scope
 
 - The v0.1.0 SaaS prototype and v0.2 application onboarding are complete; Grant approved v0.2 promotion. Read STATUS.md for the current release and next steps. Do not start a new version's feature work without Grant's direction.

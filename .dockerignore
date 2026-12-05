@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!pyproject.toml
+!src/
+!src/campaignrelay/
+!src/campaignrelay/*.py
+!src/campaignrelay/fixtures/
+!src/campaignrelay/fixtures/*.json
+!dist/
+!dist/index.html
+!dist/onboarding.js
+!dist/history.html
+!dist/build.json
+!dist/backend.json
+!dist/history.json

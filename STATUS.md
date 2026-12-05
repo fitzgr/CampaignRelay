@@ -57,6 +57,12 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 - On 2026-12-05, ran the read-only smoke test from `f0a110500ea5706356e7f824dd70fb1b685eea99` using the existing impersonation configuration. The connection probe confirmed the bound stream. Daily, seven-day and thirty-day reports returned live data with the ordered funnel available, and the Realtime request succeeded. The API rejected unauthenticated requests, production scope and a different stream before provider access. No analytics rows or credentials were retained in the repository.
 - The hosted backend design is documented in [ARCHITECTURE.md](ARCHITECTURE.md). No live backend was provisioned.
 
+## v0.4 build transparency and hosted pilot
+
+- Local build reports v0.4.0-dev. The Cloudflare Pages development project needs the build command and output directory in [DEPLOYMENT.md](DEPLOYMENT.md) for verified deployed metadata. The production workflow requires release approval and an explicit Pages migration.
+- The local browser passed the frontend and backend header, exact SHA, history, onboarding and campaign simulation checks. Read-only BrushBeats Dev smoke tests passed for the connection, all reporting windows, ordered funnels and Realtime.
+- The OCI image and startup/health CI job are prepared. The Cloud Run pilot has not been provisioned. The pilot proposal and cost model are in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.3 secure, read-only analytics integration, retaining fixture defaults.

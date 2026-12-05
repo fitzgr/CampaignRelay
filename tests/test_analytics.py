@@ -34,7 +34,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                             fail=False, fail_funnel=False, empty=False, limited=False)
 
     class Provider:
-        def run_report(self, *, request: beta.RunReportRequest, timeout: int) -> beta.RunReportResponse:
+        def run_report(self, *, request: beta.RunReportRequest, timeout: int, **options: object) -> beta.RunReportResponse:
             state.calls.append(request)
             if state.fail:
                 raise RuntimeError("private provider response")
@@ -52,7 +52,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
             )
 
         def run_funnel_report(self, *, request: alpha.RunFunnelReportRequest,
-                              timeout: int) -> alpha.RunFunnelReportResponse:
+                              timeout: int, **options: object) -> alpha.RunFunnelReportResponse:
             state.calls.append(request)
             if state.fail_funnel:
                 raise RuntimeError("funnel provider unavailable")
@@ -67,7 +67,7 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                 ],
             })
 
-        def run_realtime_report(self, *, request: beta.RunRealtimeReportRequest) -> beta.RunRealtimeReportResponse:
+        def run_realtime_report(self, *, request: beta.RunRealtimeReportRequest, **options: object) -> beta.RunRealtimeReportResponse:
             state.calls.append(request)
             return beta.RunRealtimeReportResponse(
                 rows=[row(["flossing_completed", state.stream, "BrushBeats Dev Web"], ["3"])],

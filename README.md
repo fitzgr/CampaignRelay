@@ -66,6 +66,10 @@ The shared readiness workflow combines typed GA4, Ads and optional Search Consol
 
 Sources can be unconnected, stale, incomplete, insufficient or scope-incompatible. Only compatible date windows, normalized landing pages and device categories are compared. The unrelated profile has no Search Console connection. No real customer identifiers, email addresses or credentials are seeded.
 
+## Build identification and deployment
+
+Generate the local static artifact with `python scripts/build_site.py local` and serve `dist/`. The static artifact offers **Version history**, while FastAPI provides `/history` and `/api/build`. See [DEPLOYMENT.md](DEPLOYMENT.md) for Pages settings and the proposed authenticated Cloud Run configuration.
+
 ## Architecture and operations
 
 - [Architecture decision record](docs/architecture.md) records boundaries, source semantics and integration sequence.

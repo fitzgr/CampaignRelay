@@ -38,11 +38,11 @@ def test_live_adapter_uses_readonly_scope_and_exact_dev_query(monkeypatch: pytes
         def __init__(self, **kwargs: object) -> None:
             captured["client"] = kwargs
 
-        def run_report(self, *, request: object) -> SimpleNamespace:
+        def run_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["request"] = request
             return SimpleNamespace(rows=[_row("brushing_started", 2), _row("brushing_completed", 99, "Wrong stream"), _row("other", 5)])
 
-        def run_realtime_report(self, *, request: object) -> SimpleNamespace:
+        def run_realtime_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["realtime_request"] = request
             return SimpleNamespace(rows=[SimpleNamespace(
                 dimension_values=[SimpleNamespace(value="brushing_started"),
@@ -116,7 +116,7 @@ def test_live_report_api_failure_is_not_replaced_with_fixture_counts(monkeypatch
         def __init__(self, **kwargs: object) -> None:
             pass
 
-        def run_report(self, *, request: object) -> None:
+        def run_report(self, *, request: object, **options: object) -> None:
             raise RuntimeError("private provider response must not be logged")
 
     adapter = LiveGA4Dev(client_factory=FailingClient, credentials_factory=lambda **kwargs: "readonly")
@@ -158,7 +158,7 @@ def test_historical_brushing_query_uses_exact_dates_stream_filter_and_missing_st
         def __init__(self, **kwargs: object) -> None:
             pass
 
-        def run_report(self, *, request: object) -> SimpleNamespace:
+        def run_report(self, *, request: object, **options: object) -> SimpleNamespace:
             captured["request"] = request
             return SimpleNamespace(rows=[
                 row("20261104", "brushing_started", "0"),

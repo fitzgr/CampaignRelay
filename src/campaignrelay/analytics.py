@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
+from campaignrelay.build_ui import page_header, pilot_runtime
 from campaignrelay.live_ga4 import DEV_PROPERTY_ID, DEV_STREAM_ID, EVENT_NAMES, LiveGA4Dev, LiveGA4Error
 
 router = APIRouter()
@@ -31,7 +32,8 @@ LATENCY = (
     "GA4 standard reports can change as processing completes, typically within 24–48 hours. "
     "The fetch timestamp is when CampaignRelay read GA4, not when GA4 finished processing."
 )
-TRACKED_EVENTS = (*EVENT_NAMES, "video_progress", "video_complete")
+TRACKED_EVENTS = (*EVENT_NAMES, "video_progress", "video_complete",
+                  "reminder_scheduled", "reminder_sent", "reminder_opened")
 
 
 def analytics_mode() -> str:
@@ -66,6 +68,14 @@ def _configured_events(variable: str, default: str) -> tuple[str, ...]:
     ):
         raise HTTPException(503, "The server analytics event configuration is invalid")
     return names
+
+
+def tracked_events() -> tuple[str, ...]:
+    value = os.getenv("CAMPAIGNRELAY_GA4_EXTRA_EVENTS")
+    if not value:
+        return TRACKED_EVENTS
+    extra = _configured_events("CAMPAIGNRELAY_GA4_EXTRA_EVENTS", "")
+    return tuple(dict.fromkeys((*TRACKED_EVENTS, *extra)))
 
 
 def _disconnected(reason: str) -> dict[str, Any]:
@@ -137,7 +147,7 @@ def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
         "state": "LIVE GA4", "environment": environment, "property_id": property_id,
         "stream_id": stream_id, **report,
         "data_status": "available" if report["metrics"] is not None else "no_rows",
-        "events": [_event(name, counts, limited) for name in TRACKED_EVENTS],
+        "events": [_event(name, counts, limited) for name in tracked_events()],
         "goals": [_event(name, counts, limited) for name in goals],
         "funnel": [_event(name, funnel, funnel_unavailable) for name in steps],
         "funnel_status": "unavailable" if funnel_unavailable else "available",
@@ -164,7 +174,7 @@ def realtime(workspace: str, environment: str, property_id: str = DEV_PROPERTY_I
     return {
         "state": "LIVE GA4", "environment": environment, "window": report["window"],
         "fetched_at": report["fetched_at"],
-        "events": [_event(name, counts) for name in TRACKED_EVENTS],
+        "events": [_event(name, counts) for name in tracked_events()],
         "note": "Realtime covers the last 30 minutes. A missing row does not establish zero activity.",
     }
 
@@ -204,14 +214,17 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
             + f"<p>{escape(report['funnel_note'])}</p>"
         )
     elif state == "DEMO DATA":
-        body += "<p><a href='/'>Open the synthetic readiness dashboard</a></p>"
+        destination = "/demo/" if pilot_runtime() else "/"
+        body += f"<p><a href='{destination}'>Open the synthetic dashboard</a></p>"
     else:
         body += f"<p>Analytics unavailable ({escape(report['reason'])}).</p>"
 
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-        "<title>CampaignRelay analytics</title></head><body><main>"
+        "<title>CampaignRelay analytics</title></head><body>"
+        + page_header(state, frontend=True)
+        + "<main>"
         "<h1>CampaignRelay analytics</h1><nav><a href='?days=1'>Daily</a> · "
         "<a href='?days=7'>7 days</a> · <a href='?days=30'>30 days</a></nav>"
         + body + f"<p><a href='{base}/connection'>Test GA4 connection</a> · "

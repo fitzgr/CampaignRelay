@@ -24,6 +24,11 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - The authorized BrushBeats Dev smoke test passed for the connection, standard reports, ordered funnel and Realtime. See [STATUS.md](STATUS.md) for the verified revision.
 - Validate hosted controls with mocked identity and GA4 before serving live analytics. See the hosting plan in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## v0.4 — build transparency and hosted pilot preparation
+
+- Record the exact builds on the development site and continue maintaining the approved production release ledger.
+- After approval, verify the synthetic Cloud Run pilot with an invited identity before any hosted GA4 read. [Deployment proposal](DEPLOYMENT.md)
+
 ## Hosted pilot follow-up
 
 - Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.
