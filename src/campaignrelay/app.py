@@ -1,12 +1,15 @@
-"""HTTP interface; all identities are fixed fixture identities."""
+"""Local HTTP interface for fixture and authenticated development analytics."""
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 import os
 from typing import Any
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import HTMLResponse, JSONResponse
+
+from campaignrelay.analytics import analytics_mode as _mode, authenticated, router as analytics_router
 
 from campaignrelay.workflow import DateWindow, validate_report_access
 from campaignrelay.providers import select_analytics_provider
@@ -14,20 +17,36 @@ from campaignrelay.live_ga4 import (
     DEV_PROPERTY_ID, REPORT_DATE, _toronto_time, build_brushing_activity_report,
 )
 
-app = FastAPI(title="CampaignRelay", version="0.1.0")
+app = FastAPI(title="CampaignRelay", version="0.3.0.dev0")
+app.include_router(analytics_router)
+
+
+@app.middleware("http")
+async def protect_live_reports(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
+    try:
+        mode = _mode()
+    except HTTPException as exc:
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+    if mode == "fixture" or request.url.path == "/health":
+        return await call_next(request)
+    if not authenticated(request.headers.get("Authorization", "")):
+        response: Response = JSONResponse(
+            {"detail": "Local analytics authentication required"},
+            status_code=401,
+            headers={"WWW-Authenticate": 'Basic realm="CampaignRelay local analytics"'},
+        )
+    else:
+        response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
     mode = _mode()
     return {"status": "ok", "mode": "live_ga4_dev" if mode == "live" else "synthetic_fixture"}
-
-
-def _mode() -> str:
-    mode = os.environ.get("CAMPAIGNRELAY_GA4_MODE", "fixture").strip().lower()
-    if mode not in {"fixture", "live"}:
-        raise RuntimeError("CAMPAIGNRELAY_GA4_MODE must be fixture or live")
-    return mode
 
 
 def _report(workspace: str, *, environment: str | None = None,

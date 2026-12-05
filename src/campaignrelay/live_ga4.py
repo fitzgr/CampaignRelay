@@ -11,6 +11,8 @@ from google.auth import impersonated_credentials
 from google.auth.exceptions import DefaultCredentialsError, RefreshError
 from google.api_core.exceptions import Unauthenticated
 from google.analytics.data import BetaAnalyticsDataClient
+from google.analytics.data_v1alpha import AlphaAnalyticsDataClient
+from google.analytics.data_v1alpha import types as alpha
 from google.analytics.data_v1beta.types import (
     DateRange, Dimension, Filter, FilterExpression, MinuteRange, Metric,
     RunRealtimeReportRequest, RunReportRequest,
@@ -52,13 +54,142 @@ class LiveGA4Error(Exception):
         self.error_class = error_class
 
 
+def _stream_filter(stream_id: str) -> FilterExpression:
+    return FilterExpression(filter=Filter(
+        field_name="streamId",
+        string_filter=Filter.StringFilter(
+            match_type=Filter.StringFilter.MatchType.EXACT, value=stream_id,
+        ),
+    ))
+
+
 class LiveGA4Dev:
     def __init__(self, *, client_factory: Callable[..., Any] | None = None,
                  credentials_factory: Callable[..., Any] | None = None,
+                 funnel_client_factory: Callable[..., Any] | None = None,
                  clock: Callable[[], datetime] | None = None) -> None:
         self._client_factory = client_factory or BetaAnalyticsDataClient
+        self._funnel_client_factory = funnel_client_factory or AlphaAnalyticsDataClient
         self._credentials_factory = credentials_factory or impersonated_credentials.Credentials
         self._clock = clock or (lambda: datetime.now(timezone.utc))
+
+    def _credentials(self) -> Any:
+        target = os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
+        if not target:
+            raise LiveGA4Error("authentication_error", "MissingImpersonationTarget")
+        source, _ = google.auth.default(scopes=[SOURCE_SCOPE])
+        return self._credentials_factory(
+            source_credentials=source, target_principal=target,
+            target_scopes=[READ_SCOPE], lifetime=3600,
+        )
+
+    def _client(self) -> Any:
+        return self._client_factory(credentials=self._credentials())
+
+    def fetch_funnel(self, *, start: str, end: str, steps: tuple[str, ...]) -> dict[str, int]:
+        """Run a closed funnel of ordered GA4 events scoped to the same web stream."""
+        stream_filter = alpha.FilterExpression(filter=alpha.Filter(
+            field_name="streamId",
+            string_filter=alpha.StringFilter(
+                match_type=alpha.StringFilter.MatchType.EXACT, value=DEV_STREAM_ID,
+            ),
+        ))
+        try:
+            client = self._funnel_client_factory(credentials=self._credentials())
+            response = client.run_funnel_report(request=alpha.RunFunnelReportRequest(
+                property=f"properties/{DEV_PROPERTY_ID}",
+                date_ranges=[alpha.DateRange(start_date=start, end_date=end)],
+                dimension_filter=stream_filter,
+                funnel=alpha.Funnel(is_open_funnel=False, steps=[
+                    alpha.FunnelStep(
+                        name=event,
+                        filter_expression=alpha.FunnelFilterExpression(
+                            funnel_event_filter=alpha.FunnelEventFilter(event_name=event),
+                        ),
+                    ) for event in steps
+                ]),
+            ), timeout=10)
+            table = response.funnel_table
+            if not table.rows:
+                return {}
+            step_column = [header.name for header in table.dimension_headers].index("funnelStepName")
+            user_column = [header.name for header in table.metric_headers].index("activeUsers")
+            values = {
+                row.dimension_values[step_column].value: int(row.metric_values[user_column].value)
+                for row in table.rows
+            }
+            return {
+                event: values[label] for index, event in enumerate(steps, 1)
+                if (label := f"{index}. {event}") in values
+            }
+        except LiveGA4Error:
+            raise
+        except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
+            raise LiveGA4Error("authentication_error", type(exc).__name__) from None
+        except Exception as exc:
+            raise LiveGA4Error("api_error", type(exc).__name__) from None
+
+    def fetch_dashboard(self, *, days: int, property_id: str, stream_id: str,
+                        connection_only: bool = False) -> dict[str, Any]:
+        if (property_id, stream_id) != (DEV_PROPERTY_ID, DEV_STREAM_ID):
+            raise ValueError("Only the authorized BrushBeats development property and stream are allowed")
+        if days not in (1, 7, 30):
+            raise ValueError("Reporting window must be 1, 7 or 30 days")
+
+        fetched_at = self._clock().astimezone(timezone.utc)
+        end = fetched_at.astimezone(ZoneInfo("America/Toronto")).date() - timedelta(days=1)
+        start = end - timedelta(days=days - 1)
+        date_range = DateRange(start_date=start.isoformat(), end_date=end.isoformat())
+        stream_filter = _stream_filter(stream_id)
+        metric_names = ("activeUsers", "sessions", "screenPageViews", "eventCount")
+        try:
+            client = self._client()
+            totals = client.run_report(request=RunReportRequest(
+                property=f"properties/{property_id}", date_ranges=[date_range],
+                dimensions=[Dimension(name="streamId")],
+                metrics=[Metric(name=name) for name in metric_names],
+                dimension_filter=stream_filter, keep_empty_rows=True, limit=2,
+            ), timeout=10)
+            rows = list(totals.rows)
+            if len(rows) > 1 or any(row.dimension_values[0].value != stream_id for row in rows):
+                raise LiveGA4Error("api_error", "UnexpectedStream")
+            metrics = ({
+                name: int(value.value)
+                for name, value in zip(metric_names, rows[0].metric_values, strict=True)
+            } if rows else None)
+            result: dict[str, Any] = {
+                "fetched_at": fetched_at.isoformat(),
+                "window": {"start": start.isoformat(), "end": end.isoformat(), "days": days},
+                "stream_evidence": "observed" if rows else "no_rows",
+                "metrics": metrics,
+            }
+            if connection_only:
+                return {key: value for key, value in result.items() if key != "metrics"}
+
+            events = client.run_report(request=RunReportRequest(
+                property=f"properties/{property_id}", date_ranges=[date_range],
+                dimensions=[Dimension(name="streamId"), Dimension(name="eventName")],
+                metrics=[Metric(name="eventCount")], dimension_filter=stream_filter,
+                keep_empty_rows=True, limit=10000,
+            ), timeout=10)
+            counts: dict[str, int] = {}
+            for row in events.rows:
+                if row.dimension_values[0].value != stream_id:
+                    raise LiveGA4Error("api_error", "UnexpectedStream")
+                counts[row.dimension_values[1].value] = int(row.metric_values[0].value)
+            metadata = events.metadata
+            result["event_coverage_limited"] = bool(
+                metadata.subject_to_thresholding or metadata.data_loss_from_other_row
+                or events.row_count > len(events.rows)
+            )
+            result["counts"] = counts
+            return result
+        except LiveGA4Error:
+            raise
+        except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
+            raise LiveGA4Error("authentication_error", type(exc).__name__) from None
+        except Exception as exc:
+            raise LiveGA4Error("api_error", type(exc).__name__) from None
 
     def fetch(self, *, property_id: str = DEV_PROPERTY_ID, start_date: date = REPORT_DATE,
               end_date: date = REPORT_DATE) -> dict[str, Any]:
@@ -68,26 +199,19 @@ class LiveGA4Dev:
             raise ValueError("This live report is restricted to 2026-12-04")
 
         fetched_at = self._clock().astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-        target = os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
-        if not target:
-            raise LiveGA4Error("authentication_error", "MissingImpersonationTarget")
         try:
-            source_credentials, _ = google.auth.default(scopes=[SOURCE_SCOPE])
-            credentials = self._credentials_factory(
-                source_credentials=source_credentials,
-                target_principal=target,
-                target_scopes=[READ_SCOPE],
-                lifetime=3600,
-            )
-            client = self._client_factory(credentials=credentials)
+            client = self._client()
             request = RunReportRequest(
                 property=f"properties/{DEV_PROPERTY_ID}",
                 date_ranges=[DateRange(start_date=REPORT_DATE.isoformat(), end_date=REPORT_DATE.isoformat())],
                 dimensions=[Dimension(name="eventName"), Dimension(name="streamName")],
                 metrics=[Metric(name="eventCount")],
+                dimension_filter=_stream_filter(DEV_STREAM_ID),
                 limit=10000,
             )
             response = client.run_report(request=request)
+        except LiveGA4Error:
+            raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
             raise LiveGA4Error("authentication_error", type(exc).__name__) from None
         except Exception as exc:
@@ -137,18 +261,8 @@ class LiveGA4Dev:
         if stream_id != DEV_STREAM_ID:
             raise ValueError("Realtime GA4 is restricted to the verified BrushBeats Dev Web stream")
 
-        target = os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
-        if not target:
-            raise LiveGA4Error("authentication_error", "MissingImpersonationTarget")
         try:
-            source_credentials, _ = google.auth.default(scopes=[SOURCE_SCOPE])
-            credentials = self._credentials_factory(
-                source_credentials=source_credentials,
-                target_principal=target,
-                target_scopes=[READ_SCOPE],
-                lifetime=3600,
-            )
-            client = self._client_factory(credentials=credentials)
+            client = self._client()
             request = RunRealtimeReportRequest(
                 property=f"properties/{DEV_PROPERTY_ID}",
                 dimensions=[
@@ -157,17 +271,12 @@ class LiveGA4Dev:
                 ],
                 metrics=[Metric(name="eventCount")],
                 minute_ranges=[MinuteRange(start_minutes_ago=29, end_minutes_ago=0)],
-                dimension_filter=FilterExpression(
-                    filter=Filter(
-                        field_name="streamId",
-                        string_filter=Filter.StringFilter(
-                            match_type=Filter.StringFilter.MatchType.EXACT, value=DEV_STREAM_ID,
-                        ),
-                    ),
-                ),
+                dimension_filter=_stream_filter(stream_id),
                 limit=10000,
             )
             response = client.run_realtime_report(request=request)
+        except LiveGA4Error:
+            raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
             raise LiveGA4Error("authentication_error", type(exc).__name__) from None
         except Exception as exc:
@@ -176,6 +285,8 @@ class LiveGA4Dev:
         try:
             events: list[dict[str, Any]] = []
             for row in response.rows:
+                if row.dimension_values[1].value != stream_id:
+                    raise LiveGA4Error("api_error", "UnexpectedStream")
                 events.append({
                     "event_name": row.dimension_values[0].value,
                     "stream_id": row.dimension_values[1].value,
@@ -232,34 +343,19 @@ class LiveGA4Dev:
         if (end_date - start_date).days >= 90:
             raise ValueError("Historical activity is limited to 90 days")
 
-        target = os.getenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "").strip()
-        if not target:
-            raise LiveGA4Error("authentication_error", "MissingImpersonationTarget")
         try:
-            source_credentials, _ = google.auth.default(scopes=[SOURCE_SCOPE])
-            credentials = self._credentials_factory(
-                source_credentials=source_credentials,
-                target_principal=target,
-                target_scopes=[READ_SCOPE],
-                lifetime=3600,
-            )
-            client = self._client_factory(credentials=credentials)
+            client = self._client()
             request = RunReportRequest(
                 property=f"properties/{DEV_PROPERTY_ID}",
                 date_ranges=[DateRange(start_date=start_date.isoformat(), end_date=end_date.isoformat())],
                 dimensions=[Dimension(name="date"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")],
-                dimension_filter=FilterExpression(
-                    filter=Filter(
-                        field_name="streamId",
-                        string_filter=Filter.StringFilter(
-                            match_type=Filter.StringFilter.MatchType.EXACT, value=DEV_STREAM_ID,
-                        ),
-                    ),
-                ),
+                dimension_filter=_stream_filter(stream_id),
                 limit=10000,
             )
             response = client.run_report(request=request)
+        except LiveGA4Error:
+            raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
             raise LiveGA4Error("authentication_error", type(exc).__name__) from None
         except Exception as exc:

@@ -35,7 +35,17 @@ python -m pytest
 
 The default report is visibly synthetic. BrushBeats has a CAD $100 planning limit which is not a spending recommendation or authorization. Spend and attributed conversions are fixture observations only. Event mappings are configurable per workspace in `src/campaignrelay/fixtures/workspaces.json`. Brushing events are not provider-verified in fixture mode; the profile is intentionally incomplete.
 
-## Opt-in live GA4 development report
+## Local analytics dashboard (v0.3)
+
+Run the default fixture process and open `http://127.0.0.1:8000/analytics` to see the DEMO DATA state. The readiness report remains at `/`.
+
+For an authorized live test, supply a generated ASCII password of at least 32 characters to the server process as `CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD`. Start live mode using the command below with the existing read-only impersonation target and ADC. Open `/analytics` and enter username `brushbeats` and the local password in the browser prompt.
+
+- Daily, seven-day and thirty-day windows end on the last completed day in Toronto. The fetch timestamp and GA4 processing caveat appear alongside the results.
+- Use `CAMPAIGNRELAY_GA4_GOALS` and `CAMPAIGNRELAY_GA4_FUNNEL` for comma-separated GA4 event names. Funnels measure active users in ordered steps through the GA4 v1alpha Data API. Goals count the configured events without changing GA4 key events.
+- The dashboard links to read-only connection and Realtime endpoints. A successful connection probe confirms property access. It confirms stream activity only if GA4 returns a row for the bound stream.
+
+## Legacy live GA4 development reports
 
 Live mode is fixed to BrushBeats Dev property `567114852`, stream `BrushBeats Dev Web` (stream ID `16472964422`, Measurement ID `G-GH6EXCTYL4`), and the December 4, 2026 daily report. It preserves the daily `eventName`/`streamName` report and adds a separate GA4 Realtime report for minute 29 through minute 0. Daily HTML and JSON retain every returned row for the verified stream, and separately identify missing brushing/flossing start and completion rows. Realtime requests `eventName`, `streamId`, and `streamName` with `eventCount`, filtered to the verified stream ID and unfiltered by event name; all returned events are listed, with brushing and flossing events highlighted. The page and JSON distinguish an empty stream, missing feature-event rows, and API/authentication failures. They contain no fixture GA4 fallback. Live mode does not show synthetic Ads or Search Console counts.
 

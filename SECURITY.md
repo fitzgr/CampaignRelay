@@ -15,6 +15,13 @@
 - Keep credential values in local environment/configuration outside Git. Do not print them, commit them, or include them in logs or test output.
 - Sanitize API errors. Do not log raw provider rows, tokens, or user/session-level data.
 
+## v0.3 local analytics
+
+- In live mode, all reporting routes require a local HTTP Basic credential. The username is `brushbeats` and the process must receive a high-entropy ASCII password of at least 32 characters through `CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD`. The supported CLI binds live mode to loopback and ignores forwarded proxy headers. This credential belongs to the local process and browser prompt only.
+- The server binds the local identity to the BrushBeats workspace, development environment, property `567114852` and stream `16472964422`. Report URLs can confirm this binding but cannot change it. Core, Realtime and funnel requests use the numeric stream filter.
+- The CLI disables access logs. Live responses prohibit caching, and provider failures expose only sanitized categories. CampaignRelay does not persist analytics payloads or store ADC or impersonated tokens.
+- Host the public synthetic interface separately. Local Basic authentication is scoped to the loopback development workflow. Hosted access requires the identity and tenant controls in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Future SaaS work
 
 Before customer data or real provider connections are introduced, define and review authentication, tenant isolation, server-side authorization, secret storage, retention/deletion, audit, rate limits, and incident response. A UI-only confirmation is not a security boundary. Financial actions require explicit authorization, server-side precondition checks, bounded previews, replay protection, and post-action verification.

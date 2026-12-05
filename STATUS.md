@@ -6,7 +6,10 @@
 |---|---|---|
 | SaaS v0.1.0 | Complete; public Pages site reported deployed and smoke-tested by Grant | `main`, release commit `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` |
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
-| v0.2 application onboarding | Implemented and validated; Grant approved production promotion | `develop` |
+| v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
+| v0.3 secure live analytics | Local implementation tested with mock GA4 providers | `develop` |
+
+The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
 The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; Grant reported that initial hosted testing worked; blank provider IDs were expected. Do not promote `develop` to `main` without Grant's approval.
 
@@ -46,6 +49,12 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 - Validation passed on the local development preview at http://127.0.0.1:8090/ using Chrome mouse and keyboard events. Covered rejected GA4 and Ads IDs, preserved settings, a corrected save, reload with malformed storage and a stale selection, and workspace switching with the Development indicator visible.
 - Automated checks passed with 8 Node tests and 18 pytest tests. Ruff and mypy passed. pytest reported the existing Starlette deprecation warning.
 - Subsequently, Grant created the dedicated Cloudflare Pages development project and reported successful deployment. Configuration: branch `develop`, framework None, build command `exit 0`, output directory `docs`, repository root, no environment variables. Production GitHub Pages continues to track `main:/docs`. The initial deployment used the v0.2 development baseline; verify the hosted version and deployment SHA in Cloudflare. This is a static, synthetic preview only; no live analytics or credentials are hosted.
+
+## v0.3 local validation
+
+- Local FastAPI serves an analytics dashboard at `/analytics` with the fixture default, authenticated live reads, and explicit disconnected states. The public Pages sites remain static.
+- Passed 25 Python tests with mocked provider requests, authorization and dashboard coverage, plus 8 Node tests, Ruff and mypy. In Chrome, onboarding loaded and campaign simulation completed at zero spend. The separate live BrushBeats Dev smoke test is pending clarification of the final GA4 restriction.
+- The hosted backend design is documented in [ARCHITECTURE.md](ARCHITECTURE.md). No live backend was provisioned.
 
 ## Development synchronization
 

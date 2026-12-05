@@ -18,7 +18,13 @@
 
 The onboarding review fixes have local automated and Chrome interaction coverage. The separate development preview is hosted at <https://campaignrelay-dev.pages.dev/>. Grant approved v0.2 promotion after initial testing. v0.2 remains a synthetic prototype.
 
-## v0.3 — recommended next steps
+## v0.3 — secure read-only analytics
+
+- Local development supports authenticated BrushBeats Dev reads, reporting windows, goal counts, ordered funnels and Realtime diagnostics. Fixture mode remains the default.
+- Verify the live connection against the authorized development property in a separate smoke test after the GA4 restriction is confirmed.
+- Validate hosted controls with mocked identity and GA4 before serving live analytics. See the hosting plan in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Hosted pilot follow-up
 
 - Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.
 - Validate the application data model and onboarding flow with developers before selecting backend hosting.

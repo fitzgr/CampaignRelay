@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.2.0 — approved release candidate
+## v0.3.0 — local development
+
+- Added authenticated local analytics with a read-only connection probe, daily, seven-day and thirty-day reporting, configurable goals and ordered funnels, and Realtime diagnostics.
+- Pinned live access to the BrushBeats development workspace and verified numeric stream. Protected the original live routes with the same local authentication.
+- Made provider errors, zero counts, unobserved events and limited coverage explicit. Added mocked coverage for authorization, report semantics and provider failure.
+- Documented hosting options and requirements for an authenticated pilot.
+
+## v0.2.0 — released
 
 - Grant approved promotion after initial hosted acceptance testing. The release PR and GitHub Pages deployment provide the authoritative release status.
 - Added separate deployment-channel and application-environment labels; both hosted sites remain synthetic.

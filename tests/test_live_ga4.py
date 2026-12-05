@@ -1,3 +1,4 @@
+from base64 import b64encode
 from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
@@ -202,6 +203,7 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
+    monkeypatch.setenv("CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD", "x" * 32)
     report = {
         "report_id": "live-brushbeats-dev-2026-12-04",
         "workspace": "BrushBeats Dev",
@@ -231,7 +233,8 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
                                "label": "Last 30 minutes"}}
 
     monkeypatch.setattr("campaignrelay.live_ga4.LiveGA4Dev", lambda: FakeAdapter())
-    client = TestClient(app_module.app)
+    token = b64encode(("brushbeats:" + "x" * 32).encode()).decode()
+    client = TestClient(app_module.app, headers={"Authorization": f"Basic {token}"})
     response = client.get("/api/workspaces/brushbeats/report")
     assert response.status_code == 200
     assert response.json()["ga4"]["source"] == "Live GA4"
@@ -250,6 +253,7 @@ def test_live_mode_uses_live_report_for_json_and_html_and_rejects_scope_changes(
 
 def test_historical_brushing_api_and_page_use_live_report(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
+    monkeypatch.setenv("CAMPAIGNRELAY_LOCAL_ANALYTICS_PASSWORD", "x" * 32)
     captured: dict = {}
 
     def fake_report(*, workspace: str, start_date: date, end_date: date) -> dict:
@@ -267,7 +271,8 @@ def test_historical_brushing_api_and_page_use_live_report(monkeypatch: pytest.Mo
         }
 
     monkeypatch.setattr(app_module, "build_brushing_activity_report", fake_report)
-    client = TestClient(app_module.app)
+    token = b64encode(("brushbeats:" + "x" * 32).encode()).decode()
+    client = TestClient(app_module.app, headers={"Authorization": f"Basic {token}"})
     url = "/api/workspaces/brushbeats/brushing-activity?start=2026-11-04&end=2026-12-03"
     response = client.get(url)
     assert response.status_code == 200
