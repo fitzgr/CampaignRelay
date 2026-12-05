@@ -1,5 +1,7 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   verify:
     strategy:
@@ -37,14 +39,26 @@ jobs:
           CAMPAIGNRELAY_BUILD_BRANCH: ${{ github.ref_name }}
           CAMPAIGNRELAY_BUILD_SHA: ${{ github.sha }}
         run: python scripts/build_site.py pilot --require-verified
-      - run: docker build -t campaignrelay-ci .
+      - run: docker build --pull --no-cache --platform linux/amd64 -t campaignrelay-ci .
       - name: Smoke-test the pilot container
         run: |
           docker run -d --rm --name campaignrelay-ci -p 127.0.0.1:8080:8080 \
             -e CAMPAIGNRELAY_IAP_AUDIENCE=/projects/123/locations/us-central1/services/campaignrelay-ci \
             -e CAMPAIGNRELAY_IAP_SUBJECT=accounts.google.com:123 campaignrelay-ci
           trap 'docker logs campaignrelay-ci; docker stop -t 3 campaignrelay-ci' EXIT
-          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:8080/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:8080/health | python -c 'import json,sys; assert json.load(sys.stdin)["mode"] == "synthetic_fixture"'
           curl -fsS http://127.0.0.1:8080/ready
           curl -fsS http://127.0.0.1:8080/api/build | python -c 'import json,os,sys; data=json.load(sys.stdin); assert all(v["commit"] == os.environ["GITHUB_SHA"] for v in data.values())'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/analytics)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Goog-Authenticated-User-Email: accounts.google.com:pilot@example.com' http://127.0.0.1:8080/analytics)" = 401
+          docker exec campaignrelay-ci python -c 'import importlib.util; assert all(importlib.util.find_spec(p) is None for p in ("pip", "setuptools", "wheel", "ensurepip"))'
+      - name: Scan the synthetic image with Trivy
+        run: |
+          mkdir -p dist/security
+          docker save -o dist/security/ci.tar campaignrelay-ci
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --mount "type=bind,src=$PWD/dist/security,dst=/scan" \
+            ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            --cache-dir /scan/cache image --input /scan/ci.tar --scanners vuln \
+            --format json --output /scan/ci.json --timeout 10m
+          python scripts/review_container_scan.py dist/security/ci.json

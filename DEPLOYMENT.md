@@ -52,7 +52,7 @@ IAP assertions are signature-checked against Google's rotating public keys and c
 | Component | Status |
 |---|---|
 | Project and billing | Independently verified active dedicated project, no organization parent, and an open linked **CAD** billing account. |
-| Monthly controls | Operator reported a C$7.10 project alert budget at 50%, 90%, 100% and a C$7.10 Cloud Run spend cap at 50%, 80%, 100%, with billing administrators and project owners notified. The CLI could not read the rules because the Budget API was unavailable in the tested contexts, and the Console session was inaccessible. The rule details remain operator-reported. |
+| Monthly controls | Manually verified in Google Cloud Console on December 5, 2026. Both controls are scoped to the pilot project. The C$7.10 monthly project budget alerts at 50%, 90%, and 100%. The C$7.10 monthly Cloud Run cap showed **Configured**, has notifications at 50%, 80%, and 100%, and resets automatically at the beginning of each month. The Console reported C$0.00 in expenditure. Earlier settings showed billing administrators and project owners as recipients. The final summary did not show recipients. API verification was unavailable. |
 | APIs | Verified `run.googleapis.com`, `artifactregistry.googleapis.com`, `iap.googleapis.com`, `iam.googleapis.com` and `logging.googleapis.com` enabled. IAM Credentials was already enabled. Analytics Data, Analytics Admin, Google Ads and the Cloud CLI Execution MCP API were absent from the enabled list. No APIs were changed. |
 | Registry | Independently verified empty Standard Docker repository `campaignrelay` in Toronto, description `CampaignRelay DEV container images`, Google-managed encryption, labels `application=campaignrelay` and `environment=dev`, mutable tags, cleanup dry run, and disabled automatic scanning. The operator reported platform logs as default disabled. No explicit repository or regional project logging override surfaced. |
 | Identity and permissions | Verified the dedicated runtime account exists, has no user-managed keys and no direct project roles. The deployment operator already has project Owner. Tested service create/get/update/IAM, IAP policy and OAuth client create/update, registry upload/download/get, and runtime `actAs` all succeeded. No additional operator grants are proposed. Leave the default compute account and BrushBeats configuration in place. |
@@ -135,18 +135,34 @@ if ($env:CAMPAIGNRELAY_BUILD_BRANCH -ne 'develop' -or $env:CAMPAIGNRELAY_BUILD_S
 python scripts/build_site.py pilot --require-verified
 if ($LASTEXITCODE -ne 0) { throw 'Build provenance verification failed.' }
 $PilotLocalTag = "campaignrelay-pilot:${env:CAMPAIGNRELAY_BUILD_SHA}"
-docker build --pull --platform linux/amd64 --tag $PilotLocalTag .
+docker build --pull --no-cache --platform linux/amd64 --tag $PilotLocalTag .
 if ($LASTEXITCODE -ne 0) { throw 'Container build failed.' }
 docker run --rm --detach --name campaignrelay-local -p 127.0.0.1:8087:8080 -e "CAMPAIGNRELAY_IAP_AUDIENCE=$PilotAudience" -e 'CAMPAIGNRELAY_IAP_SUBJECT=accounts.google.com:123' $PilotLocalTag
 ```
 
 Check `http://127.0.0.1:8087/health`, `/ready` and `/api/build` for fixture mode, readiness and the exact frontend and backend SHA. Expect HTTP 401 at `/analytics` without an assertion. Stop with `docker stop campaignrelay-local`.
 
-Before hosted live analytics, run a trusted local Trivy scan or equivalent against the actual Linux image. Review high/critical findings, remediate or document exceptions, and record the scan and database versions alongside the final digest. A Trivy database download needs no Google Cloud API or image upload. Google Artifact Analysis on-demand scanning is an optional separate approval, currently US$0.26 per scanned image. [Trivy image scan](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/) · [Artifact Analysis pricing](https://cloud.google.com/artifact-analysis/pricing)
+Before any upload, scan the exact local AMD64 image. Use a new scan directory for each candidate so Trivy downloads the current database. Keep the reports and SBOM with the exact Git SHA and local image ID. The public database download needs no Google Cloud access. [Trivy image scan](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/)
 
 ```powershell
-trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 $PilotLocalTag
+$Scan = (New-Item -ItemType Directory -Path "dist/security/$env:CAMPAIGNRELAY_BUILD_SHA").FullName
+$Trivy = 'ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36'
+$Mount = "type=bind,src=$Scan,dst=/scan"
+docker save --output "$Scan/image.tar" $PilotLocalTag
+if ($LASTEXITCODE) { throw 'Image export failed' }
+docker run --rm --cap-drop ALL --security-opt no-new-privileges --mount $Mount $Trivy --cache-dir /scan/cache image --input /scan/image.tar --scanners vuln --format json --output /scan/vulnerabilities.json --timeout 10m
+if ($LASTEXITCODE) { throw 'Vulnerability scan failed' }
+docker run --rm --cap-drop ALL --security-opt no-new-privileges --mount $Mount $Trivy --cache-dir /scan/cache image --input /scan/image.tar --format cyclonedx --output /scan/sbom.cdx.json --timeout 10m
+if ($LASTEXITCODE) { throw 'SBOM generation failed' }
+docker run --rm --mount $Mount $Trivy --cache-dir /scan/cache --version
+docker image inspect $PilotLocalTag --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+python scripts/review_container_scan.py "$Scan/vulnerabilities.json"
+if ($LASTEXITCODE) { throw 'Container vulnerability gate failed' }
 ```
+
+The gate fails for any critical finding or any high finding with a published fix in the database. Review every remaining high, including whether the affected component is used and how it can receive untrusted input. Document the review and obtain explicit approval for the exact replacement image before upload. The develop CI container job uses the same gate with a read-only repository token. It uses no Google Cloud credentials or paid Artifact Analysis scanning.
+
+For maintenance, review new [official Python base manifests](https://hub.docker.com/_/python), Debian security updates and Python advisories. Update the pinned base digest in the Dockerfile after verifying the AMD64 variant. The Dockerfile installs current signed Debian updates on each clean build, so OS packages can advance even while the base digest stays fixed. After changing dependencies or the Python minor version, resolve from `pyproject.toml` in the pinned Linux AMD64 base with `python -m pip install --dry-run --ignore-installed --only-binary=:all: --report /tmp/pilot-resolve.json .` on a writable checkout copy. For each dependency, write its resolved name, exact version and wheel SHA-256 from `download_info.archive_info.hashes.sha256` to `requirements-pilot.txt`. Exclude the local CampaignRelay build. Rebuild, test and scan before publishing the candidate. Review scanner updates and pin their image digest in CI and here together.
 
 ### 4. After approval, upload and deploy by immutable digest
 

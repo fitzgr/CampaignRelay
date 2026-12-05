@@ -36,6 +36,21 @@ Local Trivy 0.77.0 scanned the Linux AMD64 image built from `4054bec62ed6dc5091c
 - Debian 13 OpenSSL findings include CVE-2026-107494 and CVE-2026-124709. Debian lists `3.5.10-1~deb13u1` as fixed. Trivy also identified a fixed update for the base image's zstd package, vulnerabilities in bundled Python packaging tools, and other OS findings without fixes in the scan database. [Debian OpenSSL update](https://security-tracker.debian.org/tracker/DSA-6682-1)
 - The scan does not establish which findings are reachable in the pilot. Review a patched base and dependency build, rescan, and approve the exact replacement revision and image before releasing it. No paid scanner or hosted live analytics was enabled.
 
+### Replacement image review
+
+The replacement uses a digest-pinned Python 3.13 slim Debian 13 base, locked runtime wheels, FastAPI 0.165.2 and Starlette 1.10.0. The fresh Debian package layer updates OpenSSL to 3.5.10 and libzstd to 1.5.7+dfsg-1+deb13u1. The final runtime filesystem excludes pip, its bundled jaraco.context, wheel, setuptools and ensurepip. The original image had 59 high package findings across 19 advisories, with fixes for 12 package findings across eight advisories. The remediation scan with Trivy 0.77.0 and DB schema 2 (updated 2026-12-05 13:13 UTC) found 47 high package findings across 11 advisories, zero fixable highs and zero criticals. All eight formerly fixable advisories were absent. [Debian OpenSSL](https://security-tracker.debian.org/tracker/DSA-6682-1) · [Debian zstd](https://security-tracker.debian.org/tracker/DSA-6657-1) · [Starlette advisories](https://github.com/Kludex/starlette/security/advisories)
+
+| Remaining HIGH advisories | Package findings | Potential applicability |
+| --- | ---: | --- |
+| CVE-2026-76642, CVE-2026-78408, CVE-2026-78409, CVE-2026-78410 | 36 | The util-linux findings concern mount or namespace operations. The pilot runs as an unprivileged user and does not invoke those operations. |
+| CVE-2026-54369 | 1 | The ACL finding concerns local filesystem operations. The app does not manage ACLs or accept uploaded files. |
+| CVE-2025-69720 | 4 | The runtime has ncurses and terminfo libraries. The HTTP pilot does not run a terminal interface or load untrusted terminal definitions. |
+| CVE-2026-119373, CVE-2026-119374, CVE-2026-119379 | 3 | SQLite is present in the base. The fixture pilot does not use FTS5 indexes or accept SQLite databases or changesets. |
+| CVE-2026-16742 | 2 | Trivy associates the systemd-homed advisory with systemd and udev libraries. The container starts Uvicorn and does not run systemd-homed. |
+| CVE-2026-9538 | 1 | The Perl advisory concerns processing crafted tar archives. The pilot has no archive upload or Perl execution path. |
+
+Trivy reports no Debian 13 fixes for these remaining findings. This reachability review is based on the fixture pilot's intended execution and does not establish exploitability. No findings were suppressed and no exceptions were granted. Before approving a deployment, review the exact image report, check Debian for new fixes and confirm the service is still fixture-only. Repeat this review before hosted analytics access. [Debian security tracker](https://security-tracker.debian.org/tracker/) · [Scan and refresh procedure](DEPLOYMENT.md#3-build-and-smoke-test-the-exact-revision)
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.

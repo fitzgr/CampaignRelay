@@ -98,7 +98,7 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 - Built the approved clean revision `4054bec62ed6dc5091caa590a1cfe6609b5da67a` locally on Docker Desktop 4.101.0 / Engine 29.10.1 for Linux AMD64. Local health and readiness passed. Both metadata records matched the approved SHA. Fixture mode was active and anonymous and spoofed unsigned identity requests received HTTP 401.
 - Local Trivy 0.77.0 reported 0 critical and 59 high-severity package findings, including fixable Starlette, OpenSSL and zstd advisories. See [SECURITY.md](SECURITY.md). This is the scan of the approved local candidate, separate from any eventual registry digest.
-- Rechecked the open CAD billing link. The Budget API still did not return either safeguard, so manual Console confirmation is pending. The image was not uploaded and the Cloud Run service, external OAuth, direct IAP and all Stage D hosted tests remain pending. [Runbook](DEPLOYMENT.md)
+- Both CAD safeguards were manually verified in Google Cloud Console on December 5. This supersedes the earlier unconfirmed status. Replacement candidates require a fresh local scan and approval before upload. Cloud Run, external OAuth, direct IAP and Stage D hosted tests remain pending. [Runbook](DEPLOYMENT.md)
 
 ## Development synchronization
 

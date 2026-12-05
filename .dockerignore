@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !pyproject.toml
+!requirements-pilot.txt
 !src/
 !src/campaignrelay/
 !src/campaignrelay/*.py

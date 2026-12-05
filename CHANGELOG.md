@@ -2,6 +2,10 @@
 
 ## v0.6.0 — development
 
+- Updated FastAPI and Starlette together, pinned the Python 3.13 slim Debian base and runtime wheel hashes, and installed Debian security updates during the build. Packaging tools are excluded from the final filesystem.
+- Added local and CI scanning of the exact synthetic container image, a fixable high and critical gate, and instructions for generating an SBOM.
+- Recorded the December 5 Console verification of the Toronto pilot's CAD budget and Cloud Run enforcement cap.
+
 - Recorded the approved synthetic image's local Docker smoke test, scan findings and pending billing confirmation. Added the Console steps for external OAuth and direct IAP.
 
 - Recorded the Toronto pilot infrastructure and operator permission checks. Updated the runbook for CAD cost controls, Docker setup, immutable image upload and local verification of the IAP subject.
