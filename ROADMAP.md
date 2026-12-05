@@ -41,7 +41,7 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 
 - Review the Cloud Run runbook, validate current prerequisites and costs, and prepare the private authenticated fixture deployment. Obtain explicit approval for project, billing, region and invitee before provisioning.
 - Verify real IAP access, rejection of anonymous and uninvited identities, revocation, tenant/environment isolation, immutable builds, logging and rollback on the deployed fixture revision.
-- Enable hosted read-only BrushBeats DEV GA4 only after separate approval and successful security validation. Keep public Pages deployments synthetic.
+- Enable hosted read-only BrushBeats DEV GA4 only after separate approval and successful security validation. Keep public Pages deployments synthetic. [Stage E implementation plan](STAGE-E.md)
 
 ## Later release milestones (planning)
 

@@ -244,7 +244,7 @@ For hosted expiry verification, use the signed-in browser and Google's IAP test 
 
 The December 5 exercise sent 100% of traffic to `campaignrelay-dev-pilot-00002-4l9`, rolled back to `campaignrelay-dev-pilot-00001-k7l`, then restored 100% to `campaignrelay-dev-pilot-00002-4l9`. Both images were verified independently by their registry digests. The original revision remains the rollback target. Recheck the target's runtime authorization before sending traffic to it, especially after a subject revocation. [Cloud Run revision traffic](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration)
 
-A later, separately approved live revision may use Cloud Run service identity as ADC. Enable the IAM Credentials and Analytics Data APIs only when required and approved. Grant Token Creator only on the approved BrushBeats DEV impersonation target, with existing read-only access. Keep configuration server-side and keyless. The current runbook deploys the fixture revision only. [Cloud Run service identity](https://docs.cloud.google.com/run/docs/configuring/services/service-identity)
+A separately approved live revision would use Cloud Run service identity as ADC. The [Stage E plan](STAGE-E.md) identifies the proposed API consumers, narrowly scoped impersonation, read-only GA4 binding, cost model and rollback. The current runbook deploys fixture revisions only.
 
 ### Reassess the deployed image
 

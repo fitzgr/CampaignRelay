@@ -3,6 +3,7 @@
 ## v0.6.0 — development
 
 - Recorded the successful hosted existing-session IAP revocation test and verified restoration of the sole invite.
+- Closed the second revocation cycle with operator-confirmed browser restoration and documented the gated keyless BrushBeats DEV integration plan.
 
 - Deployed the approved styled fixture digest, verified the original revision rollback and restored traffic to the styled revision. Recorded the hosted IAP expiry test and reaffirmed the January security review deadline.
 
