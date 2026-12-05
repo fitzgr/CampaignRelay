@@ -9,11 +9,14 @@
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
 | v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
 | v0.4 build transparency | Production Pages deployment and visible build identity verified | `main` at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` |
-| v0.5 | App settings and simulated GA4 connection management; manual acceptance passed and promotion approved; publication verification pending. | Tested `f302c6b8766941a534dfdc5a3a3bd38cb25a891c` |
+| v0.5 | Production Pages deployment and visible identity verified | [PR #3](https://github.com/fitzgr/CampaignRelay/pull/3), `24fe6d5ba4f3512560a4aee0ba5162298ddf1ccb` |
+| v0.6 | Synthetic pilot preparation and read-only Cloud Run review | `develop` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
 [Production Pages](https://fitzgr.github.io/CampaignRelay/) now publishes through GitHub Actions from `main`. For v0.4.0, both the visible header and [build.json](https://fitzgr.github.io/CampaignRelay/build.json) confirmed PROD, main, the exact release commit, and the build time 2026-12-05 08:52:09 EST (America/Toronto). The header also displayed DEMO DATA. The [Production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47527308615) succeeded.
+
+For v0.5.0, PR #3 merged approved candidate `642a3e3d456a8049e001dacdcc9efec854b50efd` and production CI succeeded. The public header and build metadata match the production merge SHA after restoring GitHub Actions as the Pages source and rerunning the approved [Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47537470531). The rollout recorded the v0.5.0 release on `develop`.
 
 The [development preview](https://campaignrelay-dev.pages.dev/) builds from `develop` using Cloudflare Pages. A development deployment is verified only when the public build.json and header both match the exact GitHub commit.
 
@@ -76,7 +79,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 ## v0.5 release approval and next milestone
 
 - Grant reported successful acceptance testing and explicitly approved v0.5 production promotion on December 5, 2026. CI run 47535381282 passed at the tested revision. Rollback baseline: `e4d9c447b53a66ef699b21aaacdad16ccaaffd96`.
-- Next: v0.6 secure hosted development pilot, synthetic first, then separately authorized read-only BrushBeats DEV GA4. The existing Cloud Run proposal is not authorization to provision resources, link billing or enable hosted live reads. Verify the v0.5 public build and header before adding its release ledger entry.
+- Next: v0.6 secure hosted development pilot, synthetic first, then separately authorized read-only BrushBeats DEV GA4. The existing Cloud Run proposal is not authorization to provision resources, link billing or enable hosted live reads. The verified v0.5 release entry is recorded on `develop`.
+
+## v0.6 readiness
+
+- Stage A found no dedicated CampaignRelay project in the accessible project list. One open billing account was visible. Existing BrushBeats impersonation configuration remains intact. Recommend a dedicated Toronto fixture pilot. [Proposal and approval gate](DEPLOYMENT.md)
+- Stage B adds distinct authenticated pilot navigation and tests browser returns from IAP, wrong origins, signed identity and tenant boundaries, health and readiness, request limits, and live failure without demo fallback. A loopback Uvicorn and Chrome walkthrough with mock identity verified the two views, same-origin reporting, environment rejection, saved simulated bindings, history links and zero-spend simulation. Docker was unavailable locally, so the container check runs in GitHub CI.
+- Stage C requires explicit cloud provisioning approval. Hosted identity, revocation, logging and rollback acceptance are pending an approved deployment. Stage E requires separate permission and verification. Today's partial-day GA4 report remains to be prepared and validated at that stage.
 
 ## Development synchronization
 

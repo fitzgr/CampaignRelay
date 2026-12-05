@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from base64 import b64encode
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -168,3 +170,62 @@ def test_pilot_request_admission_limit(pilot_app: SimpleNamespace, monkeypatch: 
     monkeypatch.setattr(app_module, "pilot_limit", pilot.PilotLimit(requests=1, parallel=1))
     assert pilot_app.client.get(f"{BASE}/report", headers=pilot_app.headers()).status_code == 200
     assert pilot_app.client.get(f"{BASE}/report", headers=pilot_app.headers()).status_code == 429
+
+
+def test_iap_return_navigation_keeps_api_same_origin(pilot_app: SimpleNamespace) -> None:
+    client = pilot_app.client
+    navigation = {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+    }
+    assert client.get("/analytics", headers=navigation).status_code == 401
+    signed_navigation = {**navigation, **pilot_app.headers()}
+    landing = client.get("/", headers=signed_navigation, follow_redirects=False)
+    assert landing.status_code == 307 and landing.headers["location"] == "/analytics"
+    dashboard = client.get("/analytics", headers=signed_navigation)
+    assert dashboard.status_code == 200
+    assert 'href="/analytics" aria-current="page">Pilot analytics' in dashboard.text
+    assert 'href="/demo/">Synthetic workspace' in dashboard.text
+    assert "DEMO DATA" in dashboard.text
+    assert client.get(f"{BASE}/report", headers=signed_navigation).status_code == 403
+    assert client.get("/analytics", headers={
+        **signed_navigation, "Sec-Fetch-Dest": "iframe",
+    }).status_code == 403
+
+
+def test_hosted_demo_and_analytics_keep_independent_authorization(
+    pilot_app: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from campaignrelay import analytics
+    from campaignrelay.live_ga4 import LiveGA4Error
+
+    class FailedGA4:
+        def fetch_dashboard(self, **kwargs: object) -> None:
+            raise LiveGA4Error("unavailable", "Mock failure")
+
+    monkeypatch.setattr(analytics, "LiveGA4Dev", FailedGA4)
+    client, headers = pilot_app.client, pilot_app.headers()
+    static_demo = (build_info.ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    write_text(app_module.artifact_directory() / "index.html", static_demo)
+    demo = client.get("/demo/", headers=headers)
+    assert demo.status_code == 200
+    assert 'href="/demo/" aria-current="page">Synthetic workspace' in demo.text
+    assert 'href="/analytics">Pilot analytics' in demo.text
+    assert "The pilot uses its server-side BrushBeats development binding" in demo.text
+    assert "Discover demo properties" in demo.text and "New application" in demo.text
+    script = static_demo.split("<script>", 1)[1].split("</script>", 1)[0]
+    digest = b64encode(sha256(script.encode()).digest()).decode()
+    assert f"'sha256-{digest}'" in demo.headers["Content-Security-Policy"]
+    assert "connect-src 'self'" in demo.headers["Content-Security-Policy"]
+    assert "no-store" in demo.headers["Cache-Control"]
+
+    assert client.get(f"{BASE}/report", headers=headers).json()["state"] == "DEMO DATA"
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")
+    assert client.get(f"{BASE}/report", headers=headers).status_code == 503
+    # Exercise the future explicit gate using a mock and an inert target only.
+    monkeypatch.setenv("CAMPAIGNRELAY_PILOT_LIVE", "enabled")
+    monkeypatch.setenv("CAMPAIGNRELAY_GA4_IMPERSONATE_SERVICE_ACCOUNT", "fixture.invalid")
+    assert client.get(f"{BASE}/report?stream_id=999", headers=headers).status_code == 403
+    assert client.get(f"{BASE}/report", headers=headers).json()["state"] == "DISCONNECTED"
+    assert "DEMO DATA" in client.get("/demo/", headers=headers).text

@@ -1,8 +1,14 @@
 # Changelog
 
-## v0.5.0 — approved release candidate
+## v0.6.0 — development
 
-- Manual acceptance passed and Grant approved production promotion on December 5, 2026. Public production build verification remains pending.
+- Separated the authenticated pilot analytics dashboard from the synthetic workspace with same-origin navigation.
+- Allowed top-level browser returns from IAP while retaining authentication and rejecting cross-site API requests.
+- Completed the read-only Cloud Run readiness review and documented the Toronto fixture proposal, cost model and approval gates.
+
+## v0.5.0 — released
+
+- Manual acceptance passed and Grant approved production promotion on December 5, 2026. Production was verified at `24fe6d5ba4f3512560a4aee0ba5162298ddf1ccb`.
 
 - Keep application settings open after save, with app-specific confirmation and a Toronto timestamp. Mark dirty drafts and confirm before discarding them.
 - Added per-environment simulated GA4 discovery, property/stream selection, read-only tests, and saved success, failure and expiry status. Existing browser applications migrate in place.

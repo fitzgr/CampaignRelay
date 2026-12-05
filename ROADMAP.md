@@ -37,7 +37,7 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Design shared, environment-bound account connections and app-specific campaign mappings. Keep private account IDs out of the public repository and browser storage.
 - Preserve local simulation. Google Ads account discovery, provider access and spending require separate approval. [Architecture](ARCHITECTURE.md)
 
-## v0.6 — secure hosted development pilot (next)
+## v0.6 — secure hosted development pilot (in development)
 
 - Review the Cloud Run runbook, validate current prerequisites and costs, and prepare the private authenticated fixture deployment. Obtain explicit approval for project, billing, region and invitee before provisioning.
 - Verify real IAP access, rejection of anonymous and uninvited identities, revocation, tenant/environment isolation, immutable builds, logging and rollback on the deployed fixture revision.

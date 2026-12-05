@@ -14,7 +14,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
-from campaignrelay.build_ui import page_header, pilot_runtime
+from campaignrelay.build_ui import page_header, pilot_navigation, pilot_runtime
 from campaignrelay.live_ga4 import DEV_PROPERTY_ID, DEV_STREAM_ID, EVENT_NAMES, LiveGA4Dev, LiveGA4Error
 
 router = APIRouter()
@@ -194,6 +194,9 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
     report = analytics_report(WORKSPACE, ENVIRONMENT, days)
     base = f"/api/analytics/{WORKSPACE}/{ENVIRONMENT}"
     state = report["state"]
+    hosted = pilot_runtime()
+    title = "BrushBeats development analytics" if hosted else "CampaignRelay analytics"
+    navigation = pilot_navigation("/analytics") if hosted else ""
     body = f"<p><strong>{escape(state)}</strong></p>"
     if state == "LIVE GA4":
         window = report["window"]
@@ -214,8 +217,13 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
             + f"<p>{escape(report['funnel_note'])}</p>"
         )
     elif state == "DEMO DATA":
-        destination = "/demo/" if pilot_runtime() else "/"
-        body += f"<p><a href='{destination}'>Open the synthetic dashboard</a></p>"
+        if hosted:
+            body += (
+                "<p>The pilot is using fixture data. Its analytics scope is fixed to BrushBeats "
+                "Development on the server. The synthetic workspace is available from the navigation.</p>"
+            )
+        else:
+            body += "<p><a href='/'>Open the synthetic dashboard</a></p>"
     else:
         body += f"<p>Analytics unavailable ({escape(report['reason'])}).</p>"
 
@@ -224,8 +232,8 @@ def dashboard(days: Days = Days.WEEKLY) -> str:
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<title>CampaignRelay analytics</title></head><body>"
         + page_header(state, frontend=True)
-        + "<main>"
-        "<h1>CampaignRelay analytics</h1><nav><a href='?days=1'>Daily</a> · "
+        + navigation
+        + f"<main><h1>{title}</h1><nav aria-label='Reporting window'><a href='?days=1'>Daily</a> · "
         "<a href='?days=7'>7 days</a> · <a href='?days=30'>30 days</a></nav>"
         + body + f"<p><a href='{base}/connection'>Test GA4 connection</a> · "
         f"<a href='{base}/realtime'>Last 30 minutes</a></p></main></body></html>"

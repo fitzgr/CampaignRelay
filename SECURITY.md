@@ -26,7 +26,7 @@
 
 - Use signed IAP assertions with service audience, issuer, immutable subject, expiry and a revocation cutoff. The application has a single explicitly bound pilot tenant, app and development environment. Cloud Run outside pilot mode fails closed.
 - Keep fixture mode as the first hosted revision. Enable hosted live mode only after separate authorization and verification of the IAP boundary, credential scope, property and numeric stream. Use keyless workload identity and the existing read-only adapter.
-- Keep the pilot frontend and API on one origin. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
+- Keep the pilot frontend and API on one origin. A browser returning from IAP may navigate to an HTML page with a valid signed assertion. Cross-site API requests remain rejected. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
 
 ## Google Ads boundaries
 

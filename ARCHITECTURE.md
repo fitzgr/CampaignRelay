@@ -78,6 +78,10 @@ Use a provider identity with read-only Ads permissions and a server adapter that
 
 Simulation remains a local calculation using assumed budget, CPC and conversion rate. The simulated approval state records a browser-local decision. There is no execution route, provider request, account binding, or spending authority associated with it. Tests for shared-account isolation, mapping collisions, discovery and revoked access must use mocks or fixtures before any real-account access is considered.
 
+## v0.6 hosted pilot boundary
+
+On the future pilot origin, **Pilot analytics** serves authenticated, server-bound BrushBeats development reporting. **Synthetic workspace** serves the existing browser-local demo and cannot change server authorization. The application permits authenticated top-level browser navigations after IAP redirects and rejects cross-site analytics API reads. IAP identity and scope checks still run on the navigated pages. Fixture mode remains the hosted default. Hosted live code already reuses the read-only ADC impersonation adapter, but remains behind the server's explicit live gate. [Provisioning proposal](DEPLOYMENT.md)
+
 ## MCP and provider status
 
 CampaignRelay is not itself an MCP server and the static SaaS prototype has no MCP integration. The desktop app currently connects to GA4 using the official Data API client directly; it does not call an MCP server at runtime. The separately maintained Google Analytics MCP connector is a development/reference integration and is not bundled as an application dependency. Codex may use connected GA4 MCP tools for authorized read-only diagnostics, but those tool calls are not part of the shipped app.

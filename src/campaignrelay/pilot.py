@@ -19,6 +19,7 @@ ISSUER = "https://cloud.google.com/iap"
 BINDING = ("brushbeats", "brushbeats", "development")
 AUDIT = logging.getLogger("uvicorn.error.campaignrelay.audit")
 _ALLOWED_DIAGNOSTICS = frozenset({"connection", "report", "realtime"})
+PAGES = frozenset({"/", "/analytics", "/history", "/demo/", "/demo/index.html", "/demo/history.html"})
 _assertion = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}")
 
 
@@ -80,8 +81,7 @@ def allowed_route(path: str) -> bool:
     if segments[:2] == ["api", "analytics"]:
         return (len(segments) == 5 and tuple(segments[2:4]) == BINDING[1:]
                 and segments[4] in _ALLOWED_DIAGNOSTICS)
-    return path in ("/", "/analytics", "/history", "/demo/", "/demo/index.html",
-                    "/demo/history.html", "/demo/onboarding.js", "/demo/build.json")
+    return path in PAGES or path in {"/demo/onboarding.js", "/demo/build.json"}
 
 
 class PilotLimit:

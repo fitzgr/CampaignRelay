@@ -64,7 +64,13 @@ async def _pilot_request(
         return _pilot_response(request, 503, "Pilot unavailable")
     if request.method not in {"GET", "HEAD"} or len(request.scope["query_string"]) > 1024:
         return _pilot_response(request, 400, "Unsupported request")
-    if request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}:
+    cross_site = request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}
+    top_level_page = (
+        request.url.path in pilot.PAGES
+        and request.headers.get("sec-fetch-mode") == "navigate"
+        and request.headers.get("sec-fetch-dest") == "document"
+    )
+    if cross_site and not top_level_page:
         return _pilot_response(request, 403, "Same-origin access required")
     assertions = request.headers.getlist("x-goog-iap-jwt-assertion")
     if len(assertions) != 1 or not await run_in_threadpool(pilot.permitted, assertions[0], config):

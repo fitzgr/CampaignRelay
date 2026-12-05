@@ -46,7 +46,10 @@ def version_history(source: str) -> str:
             entries = _local_history()
     except (OSError, ValueError):
         entries = {"production": [], "development": [], "versions": []}
-    return history_page(runtime_build(), entries, home="/analytics", header=page_header(source))
+    header = page_header(source)
+    if pilot_runtime():
+        header += pilot_navigation("/history")
+    return history_page(runtime_build(), entries, home="/analytics", header=header)
 
 
 def content_policy(html: str = "") -> str:
@@ -61,8 +64,30 @@ def content_policy(html: str = "") -> str:
     )
 
 
+def pilot_navigation(active: str) -> str:
+    links = (
+        ("/analytics", "Pilot analytics"),
+        ("/demo/", "Synthetic workspace"),
+        ("/history", "Build history"),
+    )
+    items = []
+    for path, label in links:
+        current = ' aria-current="page"' if path == active else ""
+        items.append(f'<a href="{path}"{current}>{label}</a>')
+    return (
+        '<nav aria-label="Authenticated pilot" style="display:flex;flex-wrap:wrap;gap:1rem;'
+        'padding:.6rem .8rem;font:15px system-ui">' + "".join(items) + "</nav>"
+    )
+
+
 def hosted_frontend(html: str) -> str:
-    return html.replace("<body>", "<body>" + page_header("DEMO DATA"), 1)
+    intro = (
+        page_header("DEMO DATA") + pilot_navigation("/demo/")
+        + '<p style="margin:.5rem .8rem;font:15px system-ui"><strong>Synthetic workspace.</strong> '
+        'Saved settings and simulated connections stay in this browser. '
+        'The pilot uses its server-side BrushBeats development binding for analytics.</p>'
+    )
+    return html.replace("<body>", "<body>" + intro, 1)
 
 
 def status_label(state: str) -> str:

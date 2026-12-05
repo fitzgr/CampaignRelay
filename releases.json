@@ -1,5 +1,11 @@
 [
   {
+    "version": "v0.5.0",
+    "date": "2026-12-05 (Toronto)",
+    "commit": "24fe6d5ba4f3512560a4aee0ba5162298ddf1ccb",
+    "description": "App settings stay open after saves and show Toronto save times and draft warnings. Includes simulated GA4 discovery and separate environment bindings."
+  },
+  {
     "version": "v0.4.0",
     "date": "2026-12-05 (Toronto)",
     "commit": "e4d9c447b53a66ef699b21aaacdad16ccaaffd96",
