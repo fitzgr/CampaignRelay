@@ -2,8 +2,26 @@
 
 CampaignRelay currently has two separate implementations that share the repository:
 
-1. **SaaS prototype (`main`, v0.1.0):** a static HTML application in `docs/index.html`, served by GitHub Pages. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, customer persistence, real AI calls, provider connection, checkout, or live advertising operation.
+1. **SaaS prototype (`main`, v0.1.0):** a static HTML application in `docs/index.html`, served by GitHub Pages. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, real AI calls, provider connection, checkout, or live advertising operation.
 2. **Desktop/local app (`develop`):** a Python FastAPI application in `src/campaignrelay`. The default mode uses synthetic GA4, Google Ads, and optional Search Console fixtures. It provides an HTML report and JSON API. An opt-in live mode calls the official Google Analytics Data API Python client for the authorized BrushBeats Dev property, with an impersonated credential limited to `analytics.readonly`. Live GA4 access is dev-only; Google Ads and Search Console remain fixture-only.
+3. **v0.2 onboarding prototype (`develop`):** extends the static UI with application CRUD, application/environment selection, and separate production/development configuration. `docs/onboarding.js` stores only sanitized demonstration settings in browser `localStorage`. It is not a customer database and the public page has no backend or identity layer. Synthetic dashboard and campaign data remain the default.
+
+## Application configuration and provider boundaries
+
+The prototype stores app name, description, app type, website URLs, GA4 property IDs, optional Ads customer IDs, business objective, conversion goal, budget, time zone and currency. Demo defaults intentionally omit real provider IDs. Browser storage must never contain OAuth credentials, API keys, access tokens, or customer analytics data. Production tenant records and authorization must live server-side with authenticated tenant-scoped access, encryption, audit records, and deletion/retention policy.
+
+The desktop `workflow.py` defines GA4, Ads and Search Console connector protocols with fixture implementations. `providers.py` now supplies an application-level analytics provider protocol, a simulated implementation and an explicit live GA4 implementation selector. Fixture mode is the default; live mode delegates to the existing read-only dev adapter in `live_ga4.py`. Planned adapters include MCP tool clients, constrained AI analysis, Stripe entitlement management, and future marketing platforms. None is called by the static UI; Ads mutations, AI provider calls and Stripe payments are not implemented.
+
+Use a preview → approval → execution → verification sequence for future provider actions, with an audit record for each decision. Ads execution and billing remain disabled. Provider interfaces must carry tenant and environment scope explicitly and reject production writes by default.
+
+## Hosting evaluation (no services provisioned)
+
+- **GitHub Pages:** keep for the public synthetic prototype. It serves static assets and is not suitable as free hosting for a commercial SaaS or for server-side runtime. See [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+- **Cloudflare Workers + Static Assets + D1:** edge delivery and a small operational footprint; D1 and Workers have usage-based limits/pricing, and a secure OAuth/database design still needs to be built. The current Python FastAPI service would need a runtime port or a separate Python backend. Review [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), and [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) before a decision.
+- **Google Cloud Run:** preserves the Python/FastAPI direction with managed containers and scale-to-zero options. It introduces cloud IAM, project, database, networking and billing configuration. Review [Cloud Run pricing](https://cloud.google.com/run/pricing) and regional costs before provisioning.
+- **Render:** straightforward managed Python deployment and lower operational overhead, with paid always-on compute and managed database costs to evaluate. See [Render pricing](https://render.com/pricing).
+
+Initial recommendation: retain Pages for this demo and evaluate Cloud Run against Render for the first authenticated Python backend. Choose only after defining tenant isolation, OAuth token lifecycle, data residency/retention, backup, and monthly cost requirements. No paid resources were provisioned for v0.2.
 
 ## MCP and provider status
 
@@ -12,6 +30,7 @@ CampaignRelay is not itself an MCP server and the static SaaS prototype has no M
 | Capability | Status |
 |---|---|
 | Static SaaS prototype | Complete v0.1.0; synthetic only |
+| Browser-local application onboarding | Implemented on `develop`; demo-only settings, synthetic providers |
 | Desktop fixture readiness workflow | Implemented locally; synthetic GA4, Ads, and Search Console evidence |
 | Desktop live GA4 | Opt-in, read-only, fixed to BrushBeats Dev property `567114852`; verified web stream `16472964422` / `G-GH6EXCTYL4` |
 | Live Google Ads / Search Console | Not implemented; fixture-only |

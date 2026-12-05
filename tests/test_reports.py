@@ -2,8 +2,20 @@ from fastapi.testclient import TestClient
 
 from campaignrelay.app import app
 from campaignrelay.workflow import build_report
+from campaignrelay.providers import LiveGA4AnalyticsProvider, SimulatedAnalyticsProvider, select_analytics_provider
 
 client = TestClient(app)
+
+
+def test_provider_selection_defaults_to_simulation_and_exposes_live_adapter() -> None:
+    assert isinstance(select_analytics_provider("fixture"), SimulatedAnalyticsProvider)
+    assert isinstance(select_analytics_provider("live"), LiveGA4AnalyticsProvider)
+    try:
+        select_analytics_provider("unexpected")
+    except ValueError as exc:
+        assert "fixture or live" in str(exc)
+    else:
+        raise AssertionError("invalid provider mode must fail closed")
 
 
 def test_brushbeats_separates_sources_and_is_synthetic() -> None:

@@ -2,6 +2,14 @@
 
 CampaignRelay is a local-first, read-only measurement and decision-support product for small website owners. Version **0.1.0** defaults to fixture data. An explicit opt-in mode can read a bounded GA4 report from BrushBeats Dev; it does not make account changes.
 
+The `develop` branch contains the v0.2 application onboarding prototype. It keeps the v0.1 synthetic dashboard and campaign planner, and adds browser-local app settings for fictional BrushBeats and Sample SaaS. This is demonstration persistence, not a customer database. Provider IDs are configuration labels only; the page makes no live provider calls and never stores credentials or tokens.
+
+## Preview the SaaS prototype
+
+From the repository root in PowerShell, run `python -m http.server 8090 --directory docs`, then open <http://127.0.0.1:8090/>. Application registration, editing, removal, app switching and environment selection are saved in the current browser's localStorage. To reset the demo, clear that site's local storage using browser settings. For a fresh profile, use a private window. Do not enter secrets. The demonstration campaign planner only performs local arithmetic; its approval button does not submit an ad or incur spend.
+
+Run the browser store unit checks with `node --test tests/onboarding.test.cjs`.
+
 ## Run locally (PowerShell)
 
 Requires Python 3.11+. From this folder:
@@ -53,6 +61,7 @@ Sources can be unconnected, stale, incomplete, insufficient or scope-incompatibl
 - [Architecture decision record](docs/architecture.md) records boundaries, source semantics and integration sequence.
 - [Decision workflow record](docs/decision-workflow.md) describes a future preview → approval → execution → verification process. No approval or execution endpoint exists in this slice.
 - CI runs lint, type checks and tests on Windows and Linux. The same commands are available locally above.
+- `.env.example` contains safe fixture defaults only; copy it only as a reference and supply no secret values to source control.
 - Logs may contain request paths, workspace slugs, status codes and exception classes. They must not contain credentials or raw provider rows. Fixture rows are synthetic.
 - Environments are tenant-bound. Production membership checks, OAuth, encrypted token storage, and row-level policy are explicit future work; the synthetic test identity is excluded from production startup.
 - The dev-only GA4 adapter is opt-in and pinned to the development property. Google Ads remains fixture-only. Do not run provider calls until the operator explicitly authorizes them.

@@ -1,6 +1,6 @@
 # Security and operating boundaries
 
-## Current v0.1 SaaS prototype
+## SaaS demonstration prototype
 
 - `docs/index.html` is public, static, synthetic UI. It has no backend, login, customer data storage, provider credentials, billing, or real campaign operations.
 - Its approval and campaign-planning flows are local demonstrations, not authorization controls.
@@ -18,3 +18,8 @@
 ## Future SaaS work
 
 Before customer data or real provider connections are introduced, define and review authentication, tenant isolation, server-side authorization, secret storage, retention/deletion, audit, rate limits, and incident response. A UI-only confirmation is not a security boundary. Financial actions require explicit authorization, server-side precondition checks, bounded previews, replay protection, and post-action verification.
+# Browser-local onboarding
+
+The v0.2 public prototype stores only allowlisted demonstration application settings in browser `localStorage`. It is not a production customer database or a security boundary. Never enter OAuth credentials, API keys, access tokens, or private customer data. Clearing the browser's site data removes those local demo settings. GA4 and Ads identifiers are inert demo labels, validated as numeric IDs, and are not sent to providers.
+
+The `.env.example` file contains fixture defaults and an empty optional setting only. Do not copy credentials, tokens, raw provider responses, or customer data into `.env.example` or other tracked files.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.0 — development (not released)
+
+- Added browser-local application onboarding with add, edit, remove and application/environment switching.
+- Added separate production and development URLs, GA4 property IDs and optional Ads customer IDs, plus business goals, CAD budget, time zone and currency.
+- Seeded fictional BrushBeats and generic Sample SaaS workspaces while preserving synthetic dashboard and campaign simulation.
+- Added credential-filtering local storage module and Node tests; no OAuth credentials, API keys, or access tokens are persisted.
+- Documented provider seams and hosting trade-offs. No services provisioned, no live Ads/Stripe operations, and no production analytics changes.
+- Added a safe `.env.example` with fixture defaults.
+
 ## 0.1.0 — completed SaaS prototype
 
 - Added the static synthetic SaaS demo at `docs/index.html`, including overview, diagnostics, local campaign planning simulation, integrations, and plans.

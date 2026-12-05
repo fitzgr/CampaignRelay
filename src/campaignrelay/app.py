@@ -8,9 +8,10 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import HTMLResponse
 
-from campaignrelay.workflow import DateWindow, build_report, validate_report_access
+from campaignrelay.workflow import DateWindow, validate_report_access
+from campaignrelay.providers import select_analytics_provider
 from campaignrelay.live_ga4 import (
-    DEV_PROPERTY_ID, REPORT_DATE, _toronto_time, build_brushing_activity_report, build_live_report,
+    DEV_PROPERTY_ID, REPORT_DATE, _toronto_time, build_brushing_activity_report,
 )
 
 app = FastAPI(title="CampaignRelay", version="0.1.0")
@@ -39,10 +40,24 @@ def _report(workspace: str, *, environment: str | None = None,
             raise ValueError("Search Console selection is not available in live GA4 mode")
         if start not in (None, REPORT_DATE) or end not in (None, REPORT_DATE):
             raise ValueError("Live GA4 is restricted to 2026-12-04")
-        return build_live_report(workspace=workspace, property_id=property_ref)
+        period = DateWindow(start=REPORT_DATE, end=REPORT_DATE)
+        return select_analytics_provider("live").report(
+            _ProviderRequest(workspace, environment, property_ref, search_property, period),
+        )
     period = DateWindow(start=start or date(2026, 11, 1), end=end or date(2026, 11, 28))
-    return build_report(workspace, environment=environment or "synthetic", property_ref=property_ref,
-                         search_property=search_property, window=period)
+    return select_analytics_provider("fixture").report(
+        _ProviderRequest(workspace, environment, property_ref, search_property, period),
+    )
+
+
+class _ProviderRequest:
+    def __init__(self, workspace: str, environment: str | None, property_ref: str | None,
+                 search_property: str | None, window: DateWindow) -> None:
+        self.workspace = workspace
+        self.environment = environment
+        self.property_ref = property_ref
+        self.search_property = search_property
+        self.window = window
 
 
 @app.get("/api/workspaces/{workspace}/report")
@@ -87,7 +102,7 @@ def report_by_id(workspace: str, report_id: str) -> dict[str, Any]:
         return _report(workspace, environment="development", property_ref=DEV_PROPERTY_ID)
     if not validate_report_access(report_id, workspace):
         raise HTTPException(404, "report not found")
-    return build_report(workspace)
+    return _report(workspace)
 
 
 def _render_live(report: dict[str, Any]) -> str:

@@ -6,13 +6,14 @@
 |---|---|---|
 | SaaS v0.1.0 | Complete; public Pages site reported deployed and smoke-tested by Grant | `main`, release commit `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` |
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
-| v0.2 | Not started; waiting for Grant's direction | `develop` |
+| v0.2 application onboarding | Implemented and validated; published to `develop` for review | `develop` |
 
 The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. Development hosting is not configured. Do not promote `develop` to `main` without Grant's approval.
 
 ## Implementation status
 
-- **SaaS prototype:** static, dependency-free synthetic UI in `docs/index.html`. It has no backend, login, customer persistence, real AI, OAuth, billing, or live provider operations.
+- **SaaS prototype:** static synthetic UI in `docs/index.html`. v0.2 adds browser-local app configuration only; it has no backend, login, customer database, real AI, OAuth, billing, or live provider operations.
+- **Application onboarding:** add/edit/remove/switch apps; separate production and development settings; seeded fictional BrushBeats and Sample SaaS; campaign simulations remain synthetic and no provider is connected.
 - **Desktop fixture app:** local FastAPI HTML and JSON reporting with synthetic GA4, Google Ads, and Search Console connectors and readiness findings.
 - **Desktop live GA4:** opt-in read-only Data API client. Fixed to BrushBeats Dev property `567114852`, verified web stream `16472964422` / Measurement ID `G-GH6EXCTYL4`; supports daily, Realtime, and bounded historical brushing reports.
 - **Google Ads and Search Console:** fixture-only; no live reads or writes in CampaignRelay.
@@ -29,6 +30,18 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 
 ## Validation and next step
 
-The current desktop implementation was checked with Ruff (clean), mypy (no issues), and pytest (17 passed) during this synchronization. The worktree was clean after the documentation and desktop baseline commits. v0.2 feature development has not begun. Read `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md` before future implementation work.
+## v0.2 development validation
+
+- Added application CRUD and browser-local environment/application selection in the public demo prototype. Data is sanitized to known fields; provider ID fields accept numeric IDs only. The UI makes no provider calls.
+- Added a typed analytics provider seam in `src/campaignrelay/providers.py`; fixture mode is default and the live implementation delegates to the existing read-only BrushBeats Dev adapter.
+- Desktop preview at `http://127.0.0.1:8090/` rendered successfully. Chrome responsive emulation at 400×802 showed a stacked mobile layout and horizontally scrollable navigation.
+- Node onboarding tests: 4 passed. Ruff: clean. mypy: no issues in 6 source files. pytest: 18 passed (one existing Starlette deprecation warning). `git diff --check`: clean.
+- `.env.example` contains only fixture defaults and an empty optional impersonation-target setting. No credentials or provider data were added.
+- No Google provider queries, Ads calls/mutations, production analytics changes, billing, paid service provisioning, main merge, or deployment were performed.
+
+## Development synchronization
+
+- Published tested implementation to `origin/develop` only. Current local and remote `develop` SHAs are recorded in the completion report; `main` remains the v0.1.0 release. No merge into `main` or deployment was performed.
+- Continue from `develop` after fetching and reading `AGENTS.md`, this file, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md`.
 
 For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.

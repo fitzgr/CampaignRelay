@@ -23,7 +23,7 @@ GitHub is the shared source of truth. Local-only work is not visible to ChatGPT.
 
 ## Project scope
 
-- The v0.1.0 SaaS prototype is complete. Do not begin v0.2 feature development until Grant directs it.
+- The v0.1.0 SaaS prototype is complete. v0.2 application onboarding is authorized by Grant's December 4, 2026 task; follow its stated limits. Do not start a new version's feature work without Grant's direction.
 - The SaaS prototype in `docs/index.html` is static and synthetic. Its simulation or approval UI is not a live provider action or security boundary.
 - The local desktop FastAPI implementation is separate from the static SaaS prototype. Preserve its fixture workflow and opt-in read-only BrushBeats Dev GA4 integration.
 - CampaignRelay itself is not an MCP server. Its desktop GA4 integration uses the official Google Analytics Data API client. The separate GA4 MCP connector is a development/reference integration, not a runtime dependency.
