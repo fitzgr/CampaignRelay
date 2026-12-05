@@ -39,6 +39,8 @@ The operator completed those Console checks on December 5, 2026. Cloud Run traff
 
 The first hosted read was operator-confirmed at 15:53:51 EST on December 5, 2026. Readiness and the read-only connection passed, and the approved DEV stream had observed evidence. The connection used a 30-completed-day window. The operator subsequently passed all ten functional browser checks across reporting windows, feature analytics and ordered funnels. The remaining security checks are listed in the [acceptance record](STATUS.md#stage-e-first-authenticated-read-december-5-2026).
 
+Use the [BrushBeats DEV activity test](BRUSHBEATS-DEV-ACTIVITY-TEST.md) to check source event names against the stream-filtered Realtime and Today inventories. This controlled instrumentation check follows the dashboard functional pass. Keep provider results private.
+
 ## Implementation and validation
 
 1. **Prepare locally.** Reuse the existing FastAPI adapter and official GA4 clients. Add an explicit hosted configuration check for the expected runtime identity, approved impersonation target and intended quota project. Keep the default fixture mode, exact verified DEV/develop build requirement and both operator-controlled live switches. Use the server-side BrushBeats Development binding only: property `567114852`, stream `16472964422`, measurement ID `G-GH6EXCTYL4`, America/Toronto. The GA4 role is property-wide, so every query must apply the stream restriction and validate returned stream evidence where the API returns it. Verify that the ordered funnel retains its supported stream filter, and return an unavailable state if filtering cannot be enforced.

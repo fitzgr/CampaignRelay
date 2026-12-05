@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded authenticated access restoration after the live expired-assertion test and added a source-pinned BrushBeats DEV activity matrix for Realtime and Today comparisons.
+
 - Recorded the operator-confirmed Stage E functional pass for all five reporting windows, four feature groups and ordered funnels.
 
 - Recorded the operator-confirmed first hosted read-only BrushBeats DEV connection and the remaining authenticated Stage E acceptance checks.
