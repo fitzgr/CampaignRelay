@@ -167,6 +167,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - The revision uses the existing fixture service account and fixture mode. Its live enablement and provider impersonation settings are absent. Direct IAP, invoker IAM, 30-day retention, and the query-string log exclusion were reverified without a policy change. Limits remain 1 vCPU, 512 MiB, concurrency 8, timeout 50 seconds, request-based billing, scale to zero and one maximum service instance. Budget controls were left as configured.
 - The v0.6 live revision `campaignrelay-dev-pilot-stage-e-3c72b6a` remains at 100%. Both fixture rollback revisions are Ready. [Proposed rollout](V0.7.md#hosted-rollout-approval)
 
+### Authenticated fixture acceptance and live candidate
+
+- The temporary fixture endpoint returned Google sign-in redirects for unsigned dashboard, build, health and connection requests. The operator passed all 13 signed-in browser checks, including both build identifiers, DEMO DATA, all Growth Intelligence sections, reporting windows, recommendation evidence, narrow layout and the DISCONNECTED fixture connection.
+- Removed the temporary revision tag. Its former health URL returned HTTP 404, and both requested and observed routing showed no tags and 100% of normal traffic on the v0.6 live revision.
+- Staged `campaignrelay-dev-pilot-v07-live-628806b` at zero traffic with no tag. It uses the verified `628806b` AMD64 manifest and the same keyless runtime, reader, quota project and IAP settings as the approved v0.6 live revision. The scoped reader token role and its existing binding were verified without changes. Cloud Run reported Ready and ContainerReady, with Active false. The startup probe performing configuration checks remains `/ready`. No GA4 reports were requested.
+- All fixture revisions remain Ready. IAP, invoker policy, redacted logging and retention, and resource limits were reverified. The authenticated live smoke test and any traffic change require further approval.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.
