@@ -1,5 +1,11 @@
 [
   {
+    "version": "v0.4.0",
+    "date": "2026-12-05 (Toronto)",
+    "commit": "e4d9c447b53a66ef699b21aaacdad16ccaaffd96",
+    "description": "Verified build identification and release histories on GitHub Pages. The release includes synthetic Cloud Run pilot preparation, independent frontend and backend build identities, and BrushBeats Dev reminder diagnostics."
+  },
+  {
     "version": "v0.2.0",
     "date": "2026-12-04 (Toronto)",
     "commit": "df5b7101901e26302bb0aed7d58f5cb4788647a7",

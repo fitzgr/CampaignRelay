@@ -2,7 +2,7 @@
 
 CampaignRelay currently has two separate implementations that share the repository:
 
-1. **SaaS prototype (`main`, stable releases):** a static HTML application in `docs/index.html`, served by GitHub Pages. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, real AI calls, provider connection, checkout, or live advertising operation.
+1. **SaaS prototype (`main`, stable releases):** a static HTML application in `docs/index.html`, served by the GitHub Actions Pages workflow from `main`. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, real AI calls, provider connection, checkout, or live advertising operation.
 2. **Desktop/local app (`develop`):** a Python FastAPI application in `src/campaignrelay`. The default mode uses synthetic GA4, Google Ads, and optional Search Console fixtures. It provides an HTML report and JSON API. An opt-in live mode calls the official Google Analytics Data API Python client for the authorized BrushBeats Dev property, with an impersonated credential limited to `analytics.readonly`. Live GA4 access is dev-only; Google Ads and Search Console remain fixture-only.
 3. **v0.2 onboarding prototype (`develop`):** extends the static UI with application CRUD, application/environment selection, and separate production/development configuration. `docs/onboarding.js` stores only sanitized demonstration settings in browser `localStorage`. It is not a customer database and the public page has no backend or identity layer. Synthetic dashboard and campaign data remain the default.
 
@@ -25,8 +25,8 @@ Initial recommendation: retain Pages for this demo and evaluate Cloud Run agains
 
 ## Separate static development preview
 
-- Keep the public GitHub Pages release on `main:/docs`. The public release and `develop` keep their own commit histories. GitHub allows one Pages site per repository, so a GitHub Pages development site would require a separate repository. Its default URL would share the production origin and therefore browser storage. [GitHub Pages site limits and URL format](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-- Use the dedicated Cloudflare Pages project `campaignrelay-dev` for the synthetic preview. Bind its primary deployment to `develop`, disable other branch previews, and publish the static files in `docs`. The project has a stable HTTPS hostname, <https://campaignrelay-dev.pages.dev/>, an independent deployment history and browser storage isolated by origin. The preview retains the v0.2 development label and visible application environment selector. [Static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Plan limits](https://developers.cloudflare.com/pages/platform/limits/)
+- Keep the public GitHub Pages release on the `main` workflow's generated `dist` artifact. The public release and `develop` keep their own commit histories. GitHub allows one Pages site per repository, so a GitHub Pages development site would require a separate repository. Its default URL would share the production origin and therefore browser storage. [GitHub Pages site limits and URL format](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- Use the dedicated Cloudflare Pages project `campaignrelay-dev` for the synthetic preview. Bind its primary deployment to `develop`, disable other branch previews, and build the static sources in `docs` into `dist`. The project has a stable HTTPS hostname, <https://campaignrelay-dev.pages.dev/>, an independent deployment history and browser storage isolated by origin. The preview retains the v0.2 development label and visible application environment selector. [Static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Plan limits](https://developers.cloudflare.com/pages/platform/limits/)
 - Grant created the preview and reported successful deployment; record and verify deployed revisions in Cloudflare. Keep a known-good revision for rollback. The preview requires only static hosting and a scoped GitHub connection.
 
 ## v0.3 hosted backend plan
@@ -49,6 +49,28 @@ Prefer Cloud Run for an invited BrushBeats pilot because its runtime can use Goo
 ## v0.4 implementation
 
 The pilot image combines the generated static frontend with FastAPI at one origin. The build generator validates source checkout and deployment inputs, and each component serves its own immutable metadata. The single-tenant pilot verifies IAP assertions and checks the workspace/environment route before the provider adapter validates property and stream. The initial hosted configuration defaults to fixtures. See [DEPLOYMENT.md](DEPLOYMENT.md) for rollout, cost and rollback.
+
+## v0.5 Google Ads design
+
+CampaignRelay models an authorized account connection separately from the applications that use it. v0.5 documents the design and retains the synthetic simulator and fixture provider.
+
+| Private server-side record | Key and role |
+|---|---|
+| Account connection | Tenant, environment, and opaque connection ID. Holds the actual Google Ads customer ID, optional manager login customer ID, and a credential reference. A connection can serve multiple applications in the same tenant and environment. |
+| Application account binding | Tenant, application, environment, and connection ID. The application must have an explicit binding before it can resolve account data. Development and production bindings are independently approved, even when they point to the same external account. |
+| Campaign mapping | Application binding plus Google campaign ID. The provider campaign is identified by the customer ID and campaign ID together. Require explicit ownership per account and environment. A campaign already mapped to another app is rejected until an authorized administrator resolves the conflict. |
+
+Use composite foreign keys or equivalent server-side checks to reject cross-tenant and cross-environment references. For example, two production apps can share one connection while each report includes only its mapped campaigns. Never assign account-wide aggregate totals to an app. Unmapped campaigns stay out of app reports. Revoking a connection disables its bindings and reads. Keep account and campaign IDs in private server-side configuration, OAuth and developer credentials in managed secrets, and labels or opaque references in the UI. Public fixtures and browser-local demo configuration use fictional values only.
+
+### Future authorized discovery
+
+After separate approval, a server-side read-only adapter can call `CustomerService.ListAccessibleCustomers` to propose accounts the authorized identity can access directly. Manager descendants require an explicit, bounded hierarchy lookup such as querying `customer_client`. Direct access, discovery through a manager, and permission to bind an account are separate decisions. Discovery records candidates only. An authorized tenant admin must confirm the account and environment, then explicitly map campaigns to an app. Empty results, denied access, or revoked credentials must surface as disconnected or unavailable. [Accessible accounts](https://developers.google.com/google-ads/api/docs/account-management/listing-accounts) · [Manager hierarchy](https://developers.google.com/google-ads/api/fields/v25/customer_client)
+
+Use a provider identity with read-only Ads permissions and a server adapter that exposes only the discovery/reporting methods. Future reporting checks membership and app binding before resolving credentials and filters reads to that app's campaigns. The OAuth scope alone is insufficient to enforce read-only app behavior. [Google Ads request authentication](https://developers.google.com/google-ads/api/docs/concepts/call-structure)
+
+### Campaign simulation
+
+Simulation remains a local calculation using assumed budget, CPC and conversion rate. The simulated approval state records a browser-local decision. There is no execution route, provider request, account binding, or spending authority associated with it. Tests for shared-account isolation, mapping collisions, discovery and revoked access must use mocks or fixtures before any real-account access is considered.
 
 ## MCP and provider status
 

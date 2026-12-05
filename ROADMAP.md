@@ -29,6 +29,11 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Record the exact builds on the development site and continue maintaining the approved production release ledger.
 - After approval, verify the synthetic Cloud Run pilot with an invited identity before any hosted GA4 read. [Deployment proposal](DEPLOYMENT.md)
 
+## v0.5 — private Google Ads account architecture
+
+- Design shared, environment-bound account connections and app-specific campaign mappings. Keep private account IDs out of the public repository and browser storage.
+- Preserve local simulation. Google Ads account discovery, provider access and spending require separate approval. [Architecture](ARCHITECTURE.md)
+
 ## Hosted pilot follow-up
 
 - Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.

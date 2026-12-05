@@ -1,8 +1,13 @@
 # Changelog
 
-## v0.4.0 — approved release candidate
+## v0.5.0 — development
 
-- Hosted development acceptance passed and Grant approved promotion on December 5, 2026. Public production deployment verification remains pending.
+- Defined private Google Ads account bindings and per-application campaign mappings, environment isolation, future read-only discovery, and simulation boundaries.
+- Verified the v0.4.0 public build metadata and visible header before recording the production release.
+
+## v0.4.0 — released
+
+- Verified the [public production build](https://fitzgr.github.io/CampaignRelay/build.json) and its visible header at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` on December 5, 2026.
 - Documented Cloudflare reconnection and dependency-install bypass; strict build provenance remains enabled.
 
 - Added exact Git build identity, deployment channel, Toronto timestamps, copyable commit IDs and separate development and release histories.

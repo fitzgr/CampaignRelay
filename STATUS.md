@@ -8,11 +8,14 @@
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
 | v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
-| v0.4 build transparency | Hosted DEV acceptance passed; production promotion approved; publication verification pending | Tested revision `4e3394842c1cb14b93fd8a828669b300681acd55` |
+| v0.4 build transparency | Production Pages deployment and visible build identity verified | `main` at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` |
+| v0.5 | Google Ads architecture documented. Runtime remains synthetic for Ads. | `develop` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
-The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; Grant reported that initial hosted testing worked; blank provider IDs were expected. Do not promote `develop` to `main` without Grant's approval.
+[Production Pages](https://fitzgr.github.io/CampaignRelay/) now publishes through GitHub Actions from `main`. For v0.4.0, both the visible header and [build.json](https://fitzgr.github.io/CampaignRelay/build.json) confirmed PROD, main, the exact release commit, and the build time 2026-12-05 08:52:09 EST (America/Toronto). The header also displayed DEMO DATA. The [Production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47527308615) succeeded.
+
+The [development preview](https://campaignrelay-dev.pages.dev/) builds from `develop` using Cloudflare Pages. A development deployment is verified only when the public build.json and header both match the exact GitHub commit.
 
 ## Implementation status
 
@@ -60,13 +63,13 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 
 ## v0.4 build transparency and hosted pilot
 
-- Local build reports v0.4.0-dev. The Cloudflare Pages development project was reconnected to GitHub and configured with the build command, `dist` output and `SKIP_DEPENDENCY_INSTALL=true` as documented in [DEPLOYMENT.md](DEPLOYMENT.md). Grant reported successful deployment and acceptance testing. The production workflow requires release approval and an explicit Pages migration.
+- Local build reports v0.4.0-dev. The Cloudflare Pages development project was reconnected to GitHub and configured with the build command, `dist` output and `SKIP_DEPENDENCY_INSTALL=true` as documented in [DEPLOYMENT.md](DEPLOYMENT.md). Grant reported successful deployment and acceptance testing. The production Pages migration is complete.
 - The local browser passed the frontend and backend header, exact SHA, history, onboarding and campaign simulation checks. Read-only BrushBeats Dev smoke tests passed for the connection, all reporting windows, ordered funnels and Realtime.
 - The OCI image and startup/health CI job are prepared. The Cloud Run pilot has not been provisioned. The pilot proposal and cost model are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Development synchronization
 
-- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. Production publication requires the Pages Actions migration and verification. Do not record a completed release in releases.json until the published build has been verified.
+- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.
 - Continue from `develop` after fetching and reading `AGENTS.md`, this file, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md`.
 
 For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.

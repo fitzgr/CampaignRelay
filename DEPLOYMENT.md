@@ -24,9 +24,11 @@ On 2026-12-05, reconnecting only the CampaignRelay Git repository restored fresh
 
 Cloudflare supplies `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA`. Do not override them. Redeploy the exact `develop` commit and compare `/build.json` and the header with the deployment record. The previous `exit 0` / `docs` build can serve the synthetic site with an UNKNOWN build header. It does not generate the history page. The history depth is limited to the Git history Cloudflare checked out. [Cloudflare build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Build images](https://developers.cloudflare.com/pages/configuration/build-image/)
 
+After each development push, compare the remote `develop` SHA with the public `/build.json` and the visible header's linked commit. Require all three to agree, along with the DEV channel and `develop` branch. After allowing the automatic build to finish, treat a missing or mismatched SHA as a deployment verification failure, regardless of HTTP 200. Capture the expected and observed revisions. An old deployment retry does not establish verification for a newer SHA.
+
 ## GitHub Pages production
 
-Production still uses the currently approved GitHub Pages publication. After an approved release is on `main`, select **GitHub Actions** as the Pages source and set repository variable `CAMPAIGNRELAY_PAGES_ACTIONS=enabled`. Run **Production Pages** on `main` for the initial migration. Subsequent `main` pushes trigger a build. The workflow compares `GITHUB_SHA` to the exact checkout and deploys only the generated `dist` artifact. Verify the workflow SHA, public header and `/CampaignRelay/build.json` before recording a release. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+Production has migrated to **GitHub Actions**, with `CAMPAIGNRELAY_PAGES_ACTIONS=enabled`. Approved pushes to `main` trigger **Production Pages**. The workflow compares `GITHUB_SHA` to the exact checkout and deploys only the generated `dist` artifact. Verify the workflow SHA, public header and `/CampaignRelay/build.json` before recording a release. [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## Cloud Run pilot proposal for approval
 
