@@ -94,6 +94,12 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Verified WSL2 and the active hypervisor. Docker Desktop is absent. Verified the invitee's immutable subject locally without printing or storing it.
 - Stage C awaits local Docker readiness, approval for registry upload and fixture deployment, and completion of direct IAP, external OAuth and the scoped service bindings. No cloud changes were made. [Runbook](DEPLOYMENT.md)
 
+## Stage C local image and deployment gate
+
+- Built the approved clean revision `4054bec62ed6dc5091caa590a1cfe6609b5da67a` locally on Docker Desktop 4.101.0 / Engine 29.10.1 for Linux AMD64. Local health and readiness passed. Both metadata records matched the approved SHA. Fixture mode was active and anonymous and spoofed unsigned identity requests received HTTP 401.
+- Local Trivy 0.77.0 reported 0 critical and 59 high-severity package findings, including fixable Starlette, OpenSSL and zstd advisories. See [SECURITY.md](SECURITY.md). This is the scan of the approved local candidate, separate from any eventual registry digest.
+- Rechecked the open CAD billing link. The Budget API still did not return either safeguard, so manual Console confirmation is pending. The image was not uploaded and the Cloud Run service, external OAuth, direct IAP and all Stage D hosted tests remain pending. [Runbook](DEPLOYMENT.md)
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

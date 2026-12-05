@@ -56,13 +56,13 @@ IAP assertions are signature-checked against Google's rotating public keys and c
 | APIs | Verified `run.googleapis.com`, `artifactregistry.googleapis.com`, `iap.googleapis.com`, `iam.googleapis.com` and `logging.googleapis.com` enabled. IAM Credentials was already enabled. Analytics Data, Analytics Admin, Google Ads and the Cloud CLI Execution MCP API were absent from the enabled list. No APIs were changed. |
 | Registry | Independently verified empty Standard Docker repository `campaignrelay` in Toronto, description `CampaignRelay DEV container images`, Google-managed encryption, labels `application=campaignrelay` and `environment=dev`, mutable tags, cleanup dry run, and disabled automatic scanning. The operator reported platform logs as default disabled. No explicit repository or regional project logging override surfaced. |
 | Identity and permissions | Verified the dedicated runtime account exists, has no user-managed keys and no direct project roles. The deployment operator already has project Owner. Tested service create/get/update/IAM, IAP policy and OAuth client create/update, registry upload/download/get, and runtime `actAs` all succeeded. No additional operator grants are proposed. Leave the default compute account and BrushBeats configuration in place. |
-| Pending | No Cloud Run service or image exists. Docker Desktop and Linux container engines were absent. The service-level IAP agent invoker binding, external OAuth and the single invite remain to be configured for the new service. |
+| Pending | No Cloud Run service or image exists. Docker Desktop is now verified locally. The approved image passed its local smoke tests. The service-level IAP agent invoker binding, external OAuth and the single invite remain to be configured for the new service. |
 
 In **Billing > Budgets & alerts**, confirm the alert budget covers only this project and the enforcement budget is scoped to this project and Cloud Run. Check the amount, thresholds, recipient options and cap state. Do not enable the Budget API just to verify settings. **Stop before registry upload, Cloud Run deployment, IAP/OAuth or IAM changes until fixture deployment is explicitly approved.** Hosted GA4 and Google Ads remain out of scope.
 
-### 1. Finish the local Docker prerequisite
+### 1. Verify the local Docker prerequisite
 
-Windows build 26300, WSL 2.7.12 with working x86_64 Ubuntu WSL2, an active hypervisor, approximately 31 GiB RAM and the Windows Server service running automatically were observed. Windows Update and component-servicing reboot flags were clear. Install Docker Desktop for Windows x86_64 from Docker's official installer, select the WSL 2 backend and use Linux containers. Personal development qualifies for the free terms. Decline paid subscriptions. If the installer requests a restart, restart before testing. If this Windows build is a preview and the installer flags it, consult the vendor's supported builds.
+Windows build 26300, WSL 2.7.12 with working x86_64 Ubuntu WSL2, an active hypervisor, approximately 31 GiB RAM and the Windows Server service running automatically were observed. Windows Update and component-servicing reboot flags were clear. Docker Desktop 4.101.0 and Engine 29.10.1 were subsequently verified in the `desktop-linux` context. If an existing PowerShell session predates a per-user installation, reopen it or prepend the installed `DockerDesktop\resources\bin` directory to that shell's PATH. The credential helper must be on PATH for public image pulls and registry authentication. Personal development qualifies for the free terms.
 
 ```powershell
 wsl.exe --list --verbose
@@ -187,7 +187,14 @@ $PilotDeployArgs = @(
 Invoke-PilotCloud @PilotDeployArgs
 ```
 
-Because the project has no organization, an administrator uses Google Auth Platform in the Console to set branding and an **External** audience. While the app is in Testing, add only the approved invitee as a test user. Then enable **direct IAP** on the Cloud Run service, using the Console custom OAuth setup. Use its credential creation path if offered. Otherwise create a Web application OAuth client with the exact redirect URI shown by the IAP setup and keep its secret in Google Console configuration. Keep the IAM invoker check enabled. [Direct IAP setup](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) · [Custom OAuth clients](https://docs.cloud.google.com/iap/docs/custom-oauth-configuration)
+After the private service exists, configure external OAuth and direct IAP in the Console:
+
+1. Confirm the project selector shows **CampaignRelay DEV Pilot**. Open **Google Auth Platform > Branding > Get started** if the consent screen has not been created. Use **CampaignRelay DEV Pilot** as the app name and supply the approved support and contact addresses privately.
+2. Open **Google Auth Platform > Audience**, select **External**, and keep the app in **Testing** for this pilot. Under **Test users**, add only the approved invitee. This OAuth list and the IAP policy are separate controls.
+3. In **Cloud Run > Services**, select **campaignrelay-dev-pilot** in Toronto. On **Security**, select **Require authentication > Identity-Aware Proxy (IAP)**. Under IAP, open **Edit policy > Configure in IAP** and use **Auto generate credentials** if offered. Otherwise, use a custom **Web application** OAuth client and the exact redirect URI shown by IAP. Enter the secret only in Google's Console, then **Save** or use **View diff & redeploy** when prompted. Keep the invoker IAM check on and leave public access off.
+4. On the service's IAP policy, verify the only invited user has **IAP-secured Web App User**. Verify the Cloud Run service policy grants **Cloud Run Invoker** to the dedicated Google-managed IAP service agent and contains no `allUsers` or `allAuthenticatedUsers` binding. Share confirmation of the setting, without screenshots that contain secrets or tokens.
+
+[Direct IAP setup](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) · [Custom OAuth clients](https://docs.cloud.google.com/iap/docs/custom-oauth-configuration)
 
 IAP must have its Google-managed service agent. Check policies first and skip binding commands already completed by the Console. Grant only the IAP agent service-scoped Cloud Run Invoker and the invitee service-scoped IAP access. Do not add roles to the runtime identity.
 

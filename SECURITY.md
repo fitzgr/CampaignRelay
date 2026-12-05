@@ -28,6 +28,14 @@
 - Keep fixture mode as the first hosted revision. Enable hosted live mode only after separate authorization and verification of the IAP boundary, credential scope, property and numeric stream. Use keyless workload identity and the existing read-only adapter.
 - Keep the pilot frontend and API on one origin. A browser returning from IAP may navigate to an HTML page with a valid signed assertion. Cross-site API requests remain rejected. Apply no-store and a restrictive content policy, block cross-site browser reads, bound query size and admission, and use bounded provider RPCs. Configure platform log retention and exclusion before live use. [Deployment proposal](DEPLOYMENT.md)
 
+## Stage C candidate scan
+
+Local Trivy 0.77.0 scanned the Linux AMD64 image built from `4054bec62ed6dc5091caa590a1cfe6609b5da67a` on 2026-12-05. It reported 0 critical and 59 high-severity package findings. Counts are per reported package finding and may include the same advisory in related OS packages.
+
+- Starlette 0.45.3 findings include CVE-2025-62727, CVE-2026-48818 and CVE-2026-54283. The scanner reports a fixed version of 1.3.1 for the latest of those findings. Upgrade FastAPI and Starlette together and rerun the IAP and fixture regression suite. [Starlette reports](https://github.com/Kludex/starlette/security/advisories)
+- Debian 13 OpenSSL findings include CVE-2026-107494 and CVE-2026-124709. Debian lists `3.5.10-1~deb13u1` as fixed. Trivy also identified a fixed update for the base image's zstd package, vulnerabilities in bundled Python packaging tools, and other OS findings without fixes in the scan database. [Debian OpenSSL update](https://security-tracker.debian.org/tracker/DSA-6682-1)
+- The scan does not establish which findings are reachable in the pilot. Review a patched base and dependency build, rescan, and approve the exact replacement revision and image before releasing it. No paid scanner or hosted live analytics was enabled.
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.

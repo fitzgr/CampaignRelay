@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the approved synthetic image's local Docker smoke test, scan findings and pending billing confirmation. Added the Console steps for external OAuth and direct IAP.
+
 - Recorded the Toronto pilot infrastructure and operator permission checks. Updated the runbook for CAD cost controls, Docker setup, immutable image upload and local verification of the IAP subject.
 
 - Separated the authenticated pilot analytics dashboard from the synthetic workspace with same-origin navigation.
