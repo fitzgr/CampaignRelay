@@ -36,8 +36,8 @@ Use a separate development Google Cloud project, direct Cloud Run IAP and an inv
 
 | Setting | Proposed value |
 |---|---|
-| Project, region and service | Proposed project ID `campaignrelay-dev-pilot` subject to availability, service `campaignrelay-dev-pilot`, region `northamerica-northeast2` (Toronto) |
-| Other resources | Regional Docker repository `campaignrelay`, runtime account `campaignrelay-pilot`, Google-managed IAP service agent, one IAP invite, and a project-scoped budget alert |
+| Project, region and service | Existing project `campaignrelay-dev-pilot` (project number `917790370072`, no organization), proposed service `campaignrelay-dev-pilot` in `northamerica-northeast2` (Toronto) |
+| Other resources | Existing regional Docker repository and keyless runtime account. The service, IAP binding, OAuth setup and single invite are pending. |
 | Compute | Request-based billing, 1 vCPU, 512 MiB, zero minimum instances, one maximum instance, Cloud Run concurrency 8 and timeout 50 seconds |
 | Runtime | `CAMPAIGNRELAY_RUNTIME=pilot`, `CAMPAIGNRELAY_GA4_MODE=fixture` |
 | Authentication | Direct IAP, no anonymous invokers; `CAMPAIGNRELAY_IAP_AUDIENCE` is the exact signed audience and `CAMPAIGNRELAY_IAP_SUBJECT` is the verified immutable subject |
@@ -47,89 +47,133 @@ Use a separate development Google Cloud project, direct Cloud Run IAP and an inv
 
 IAP assertions are signature-checked against Google's rotating public keys and checked for service audience, issuer, subject, issue time, expiry and the configured revocation cutoff. The authorized subject maps to the server's only tenant, application and environment binding. No local Basic credential is accepted in pilot mode. For revocation, remove IAP access, remove or replace the app's allowed subject and roll out the new revision exclusively. The cutoff rejects previously issued assertions. IAP login and reauthentication policy remain at the identity layer. [IAP signed headers](https://docs.cloud.google.com/iap/docs/signed-headers-howto) · [Direct IAP setup](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run)
 
-### Stage A findings and approval boundary
+### Stage C preflight, 2026-12-05
 
-- Read-only inspection on 2026-12-05 found Google Cloud SDK 594.0.1, an active Google identity, 15 accessible projects and one visible open billing account. No dedicated CampaignRelay project appeared in that account's visible projects. This does not establish global project ID availability or permission to link the billing account.
-- The local ADC file and existing GA4 impersonation configuration are present. The configured target exists and is enabled in the existing `brushbeats` project. No existing credential, role or Analytics property was changed. No hosted GA4 authorization has been granted.
-- Docker, Podman and Buildah were not available in the Windows and WSL environments checked. Test the hosted-pilot process locally with fixtures and use the GitHub container CI job to independently build and boot the image. An approved Docker host or an approved CI runner must be available for the later registry upload.
-- Recommend Toronto for the pilot. Toronto and Montréal support Cloud Run and Artifact Registry and are both Tier 2 for Cloud Run, while Iowa is Tier 1. Toronto keeps the service and same-region image storage in Canada and is the nearer candidate for the Ontario pilot user. Measure latency after approval. This does not establish Canadian-only processing across IAP, Analytics, or other Google services. Choose log bucket location separately if residency is required. [Cloud Run regions](https://docs.cloud.google.com/run/docs/locations) · [Registry locations](https://docs.cloud.google.com/artifact-registry/docs/repositories/repo-locations)
-- **Stop here until Stage C is explicitly approved.** Confirm the new project ID and parent, Toronto region, billing account and project-only alert, operator, and the single invited identity. Approval covers fixture infrastructure only. Wait for actual Stage D results and separate Stage E approval before granting the runtime account any Google Analytics access.
+| Component | Status |
+|---|---|
+| Project and billing | Independently verified active dedicated project, no organization parent, and an open linked **CAD** billing account. |
+| Monthly controls | Operator reported a C$7.10 project alert budget at 50%, 90%, 100% and a C$7.10 Cloud Run spend cap at 50%, 80%, 100%, with billing administrators and project owners notified. The CLI could not read the rules because the Budget API was unavailable in the tested contexts, and the Console session was inaccessible. The rule details remain operator-reported. |
+| APIs | Verified `run.googleapis.com`, `artifactregistry.googleapis.com`, `iap.googleapis.com`, `iam.googleapis.com` and `logging.googleapis.com` enabled. IAM Credentials was already enabled. Analytics Data, Analytics Admin, Google Ads and the Cloud CLI Execution MCP API were absent from the enabled list. No APIs were changed. |
+| Registry | Independently verified empty Standard Docker repository `campaignrelay` in Toronto, description `CampaignRelay DEV container images`, Google-managed encryption, labels `application=campaignrelay` and `environment=dev`, mutable tags, cleanup dry run, and disabled automatic scanning. The operator reported platform logs as default disabled. No explicit repository or regional project logging override surfaced. |
+| Identity and permissions | Verified the dedicated runtime account exists, has no user-managed keys and no direct project roles. The deployment operator already has project Owner. Tested service create/get/update/IAM, IAP policy and OAuth client create/update, registry upload/download/get, and runtime `actAs` all succeeded. No additional operator grants are proposed. Leave the default compute account and BrushBeats configuration in place. |
+| Pending | No Cloud Run service or image exists. Docker Desktop and Linux container engines were absent. The service-level IAP agent invoker binding, external OAuth and the single invite remain to be configured for the new service. |
 
-### 1. Prepare PowerShell and the approved project
+In **Billing > Budgets & alerts**, confirm the alert budget covers only this project and the enforcement budget is scoped to this project and Cloud Run. Check the amount, thresholds, recipient options and cap state. Do not enable the Budget API just to verify settings. **Stop before registry upload, Cloud Run deployment, IAP/OAuth or IAM changes until fixture deployment is explicitly approved.** Hosted GA4 and Google Ads remain out of scope.
 
-These steps are for **PowerShell 7 on Windows** with Git, Python 3.11+, the Google Cloud CLI and Docker running Linux containers. A project, billing account, region, and pilot invitee require approval before running the provisioning steps. Run each block in the same session. Use a dedicated project and an explicitly approved billing account.
+### 1. Finish the local Docker prerequisite
+
+Windows build 26300, WSL 2.7.12 with working x86_64 Ubuntu WSL2, an active hypervisor, approximately 31 GiB RAM and the Windows Server service running automatically were observed. Windows Update and component-servicing reboot flags were clear. Install Docker Desktop for Windows x86_64 from Docker's official installer, select the WSL 2 backend and use Linux containers. Personal development qualifies for the free terms. Decline paid subscriptions. If the installer requests a restart, restart before testing. If this Windows build is a preview and the installer flags it, consult the vendor's supported builds.
 
 ```powershell
-$PilotProject = '<approved-globally-unique-project-id>'
-$PilotBilling = '<approved-billing-account-id>'
+wsl.exe --list --verbose
+docker version
+docker info --format '{{.OSType}}/{{.Architecture}}'
+```
+
+Continue when the server responds and reports Linux with x86_64 or amd64. [Windows installation](https://docs.docker.com/desktop/setup/install/windows-install/) · [Docker Desktop license](https://docs.docker.com/subscription-billing/desktop-license)
+
+### 2. Verify the invitee's immutable subject locally
+
+Use PowerShell 7 from the repository root with development dependencies installed. Enter the invite email and approved Git SHA privately. This workflow successfully verified the Google token locally without printing or storing the token or subject.
+
+```powershell
+$PilotProject = 'campaignrelay-dev-pilot'
+$PilotProjectNumber = '917790370072'
 $PilotRegion = 'northamerica-northeast2'
 $PilotService = 'campaignrelay-dev-pilot'
 $PilotRepository = 'campaignrelay'
-$PilotRuntimeName = 'campaignrelay-pilot'
-$PilotRuntime = "$PilotRuntimeName@$PilotProject.iam.gserviceaccount.com"
-$PilotDeployer = 'user:<approved-deployer-email>'
-$PilotInvitee = 'user:<approved-pilot-email>'
-$PilotSubject = '<verified-immutable-IAP-subject>'
+$PilotRuntime = "campaignrelay-pilot@$PilotProject.iam.gserviceaccount.com"
+$PilotEmail = Read-Host 'Enter the single approved Google account email'
+$PilotApprovedSha = Read-Host 'Enter the approved develop commit SHA'
 
 function Invoke-PilotCloud {
     & gcloud.cmd @args
     if ($LASTEXITCODE -ne 0) { throw 'gcloud failed. Resolve the error before continuing.' }
 }
 
-Invoke-PilotCloud auth login
-Invoke-PilotCloud projects create $PilotProject '--name=CampaignRelay DEV Pilot'
-# Supply --folder or --organization if required by your organization.
-# Run the next command only after explicit billing approval.
-Invoke-PilotCloud billing projects link $PilotProject "--billing-account=$PilotBilling"
-Invoke-PilotCloud billing projects describe $PilotProject
-$PilotProjectNumber = (Invoke-PilotCloud projects describe $PilotProject '--format=value(projectNumber)').Trim()
+$PilotActive = (Invoke-PilotCloud auth list '--filter=status:ACTIVE' '--format=value(account)').Trim()
+if ($PilotEmail -ne $PilotActive) { throw 'Expected the approved invitee as the active gcloud identity.' }
+$VerifySubject = @'
+import json, re, sys
+from urllib.request import urlopen
+from google.auth import jwt
+try:
+    with urlopen("https://www.googleapis.com/oauth2/v1/certs", timeout=8) as response:
+        certs = json.load(response)
+    claims = jwt.decode(sys.stdin.read().strip(), certs=certs, audience=sys.argv[1])
+except Exception:
+    raise SystemExit("Google identity token verification failed") from None
+if claims.get("iss") not in {"https://accounts.google.com", "accounts.google.com"}:
+    raise SystemExit("Unexpected Google issuer")
+if claims.get("email_verified") is not True or claims.get("email", "").lower() != sys.argv[2].lower():
+    raise SystemExit("The invited email did not match the verified account")
+subject = claims.get("sub", "")
+if not re.fullmatch(r"[0-9]{1,160}", subject):
+    raise SystemExit("Unexpected Google account subject")
+print(subject)
+'@
+$PilotSubjectNumber = gcloud.cmd auth print-identity-token "--account=$PilotEmail" --quiet |
+    python -c $VerifySubject '32555940559.apps.googleusercontent.com' $PilotEmail
+if ($LASTEXITCODE -ne 0 -or $PilotSubjectNumber -notmatch '^[0-9]{1,160}$') {
+    throw 'Unable to verify the invited subject.'
+}
+$PilotSubject = "accounts.google.com:$PilotSubjectNumber"
+Remove-Variable PilotSubjectNumber
+$PilotAudience = "/projects/$PilotProjectNumber/locations/$PilotRegion/services/$PilotService"
 ```
 
-The project creator needs Project Creator on the parent. Linking billing requires the Billing Account User and project billing assignment permissions. If using an existing approved project, verify the project and billing relationship and skip creation and linking. Billing linkage is required for the pilot even if usage falls within a free tier. Verify `billingEnabled` before proceeding. In Cloud Billing, create a project-scoped monthly budget of US$5 or C$7.10 in the billing currency, with actual spend alerts at 50%, 90% and 100% to the approved recipients. The billing administrator or a principal with the relevant budget permissions configures it before sending traffic. [Project creation](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects) · [Billing setup and permissions](https://docs.cloud.google.com/billing/docs/how-to/modify-project)
+The verifier checks Google's signature, expiry, issuer, the installed Cloud SDK OAuth audience, and the verified invite email. IAP represents the immutable Google subject with the `accounts.google.com:` prefix. The local token is never reused as an IAP assertion. The deployed app still requires the actual signed IAP assertion for its Cloud Run audience. Do not bypass that check or use an email or wildcard subject in the app. [Google OpenID claims](https://developers.google.com/identity/openid-connect/openid-connect) · [IAP token claims](https://docs.cloud.google.com/docs/authentication/token-types)
 
-### 2. Enable APIs, create the registry and assign service identities
-
-An administrator runs these commands. The initial fixture service needs no GA4 permissions, service-account key, provider environment variables, or Google Ads API.
-
-```powershell
-Invoke-PilotCloud services enable run.googleapis.com artifactregistry.googleapis.com iap.googleapis.com logging.googleapis.com iam.googleapis.com "--project=$PilotProject"
-Invoke-PilotCloud artifacts repositories create $PilotRepository '--repository-format=docker' "--location=$PilotRegion" "--project=$PilotProject"
-Invoke-PilotCloud iam service-accounts create $PilotRuntimeName '--display-name=CampaignRelay synthetic pilot' "--project=$PilotProject"
-Invoke-PilotCloud artifacts repositories add-iam-policy-binding $PilotRepository "--location=$PilotRegion" "--project=$PilotProject" "--member=$PilotDeployer" '--role=roles/artifactregistry.writer'
-Invoke-PilotCloud projects add-iam-policy-binding $PilotProject "--member=$PilotDeployer" '--role=roles/run.developer'
-Invoke-PilotCloud iam service-accounts add-iam-policy-binding $PilotRuntime "--project=$PilotProject" "--member=$PilotDeployer" '--role=roles/iam.serviceAccountUser'
-```
-
-Artifact Registry Writer covers the same person's push and read access. With separate build and deploy principals, use Writer only for the builder and grant the deployer Reader instead. The project-scoped Run Developer grant permits initial service creation. Use a service-scoped grant for subsequent deployments where practical. Keep IAM policy changes with the administrator and use the dedicated runtime account for Cloud Run. Do not grant the runtime account the deployer's roles. [Cloud Run IAM](https://docs.cloud.google.com/run/docs/reference/iam/roles) · [Artifact Registry](https://docs.cloud.google.com/artifact-registry/docs/docker/names)
-
-### 3. Build and publish an immutable image
-
-Start in the CampaignRelay repository root at the approved, clean `develop` checkout. Verify the SHA matches the approved tested revision. The build command rejects dirty or mismatched source.
+### 3. Build and smoke-test locally
 
 ```powershell
 $env:CAMPAIGNRELAY_BUILD_BRANCH = (git branch --show-current).Trim()
 $env:CAMPAIGNRELAY_BUILD_SHA = (git rev-parse HEAD).Trim()
+if ($env:CAMPAIGNRELAY_BUILD_BRANCH -ne 'develop' -or $env:CAMPAIGNRELAY_BUILD_SHA -ne $PilotApprovedSha) {
+    throw 'Checkout does not match the approved develop revision.'
+}
 python scripts/build_site.py pilot --require-verified
 if ($LASTEXITCODE -ne 0) { throw 'Build provenance verification failed.' }
+$PilotLocalTag = "campaignrelay-pilot:${env:CAMPAIGNRELAY_BUILD_SHA}"
+docker build --pull --platform linux/amd64 --tag $PilotLocalTag .
+if ($LASTEXITCODE -ne 0) { throw 'Container build failed.' }
+docker run --rm --detach --name campaignrelay-local -p 127.0.0.1:8087:8080 -e "CAMPAIGNRELAY_IAP_AUDIENCE=$PilotAudience" -e 'CAMPAIGNRELAY_IAP_SUBJECT=accounts.google.com:123' $PilotLocalTag
+```
+
+Check `http://127.0.0.1:8087/health`, `/ready` and `/api/build` for fixture mode, readiness and the exact frontend and backend SHA. Expect HTTP 401 at `/analytics` without an assertion. Stop with `docker stop campaignrelay-local`.
+
+Before hosted live analytics, run a trusted local Trivy scan or equivalent against the actual Linux image. Review high/critical findings, remediate or document exceptions, and record the scan and database versions alongside the final digest. A Trivy database download needs no Google Cloud API or image upload. Google Artifact Analysis on-demand scanning is an optional separate approval, currently US$0.26 per scanned image. [Trivy image scan](https://trivy.dev/docs/latest/references/configuration/cli/trivy_image/) · [Artifact Analysis pricing](https://cloud.google.com/artifact-analysis/pricing)
+
+```powershell
+trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL --exit-code 1 $PilotLocalTag
+```
+
+### 4. After approval, upload and deploy by immutable digest
+
+Only run after approval for both upload and the fixture deployment. No GitHub Actions cloud permissions are needed.
+
+```powershell
 $PilotRegistry = "$PilotRegion-docker.pkg.dev"
 $PilotImage = "$PilotRegistry/$PilotProject/$PilotRepository/campaignrelay"
 $PilotTag = "${PilotImage}:$env:CAMPAIGNRELAY_BUILD_SHA"
 Invoke-PilotCloud auth configure-docker $PilotRegistry
-docker build --platform linux/amd64 --tag $PilotTag .
-if ($LASTEXITCODE -ne 0) { throw 'Container build failed.' }
-docker push $PilotTag
+docker tag $PilotLocalTag $PilotTag
+if ($LASTEXITCODE -ne 0) { throw 'Tagging the local image failed.' }
+$PilotPush = docker push $PilotTag
 if ($LASTEXITCODE -ne 0) { throw 'Image push failed.' }
+$PilotUploadedDigest = [regex]::Match(($PilotPush -join "`n"), 'digest:\s*(sha256:[0-9a-f]{64})').Groups[1].Value
 $PilotDigest = (Invoke-PilotCloud artifacts docker images describe $PilotTag "--project=$PilotProject" '--format=value(image_summary.digest)').Trim()
-if ($PilotDigest -notmatch '^sha256:[0-9a-f]{64}$') { throw 'Expected an image digest from Artifact Registry.' }
+if ($PilotDigest -notmatch '^sha256:[0-9a-f]{64}$' -or $PilotDigest -ne $PilotUploadedDigest) {
+    throw 'Registry digest did not match the uploaded image.'
+}
 $PilotImageDigest = "$PilotImage@$PilotDigest"
 ```
 
-### 4. Deploy privately and enable direct IAP
+#### Deploy privately and enable direct IAP
 
-Ask the identity administrator to verify the invitee's immutable `sub` as it appears in a signed IAP assertion, using approved identity tooling. Use the Cloud Run signed audience `/projects/PROJECT_NUMBER/locations/REGION/services/SERVICE`. For accounts outside the organization or projects without an organization, follow Google's external OAuth or custom client setup in the console before the live sign-in test. Do not substitute an email or copy an assertion into the runbook. Deploy the first revision with IAM required. For projects that need the initial OAuth client configured in the console, complete that IAP setup after the private service exists.
+Deploy the first fixture revision with IAM required. Keep the audience and verified subject from step 2.
 
 ```powershell
-$PilotAudience = "/projects/$PilotProjectNumber/locations/$PilotRegion/services/$PilotService"
 $PilotSettings = "CAMPAIGNRELAY_RUNTIME=pilot,CAMPAIGNRELAY_GA4_MODE=fixture,CAMPAIGNRELAY_IAP_AUDIENCE=$PilotAudience,CAMPAIGNRELAY_IAP_SUBJECT=$PilotSubject"
 $PilotDeployArgs = @(
     'run', 'deploy', $PilotService, "--project=$PilotProject", "--region=$PilotRegion"
@@ -143,12 +187,16 @@ $PilotDeployArgs = @(
 Invoke-PilotCloud @PilotDeployArgs
 ```
 
-An administrator enables **Identity-Aware Proxy (IAP)** directly on the service from **Cloud Run > Security**, following the OAuth setup for the project's organization and invitee type. Verify that Cloud Run Invoker is granted to the IAP service agent `service-PROJECT_NUMBER@gcp-sa-iap.iam.gserviceaccount.com` and remove any unintended direct invokers. If the agent does not exist yet, finish IAP setup or initialize the IAP service identity before applying the binding. The invitee gets IAP access, not direct Cloud Run Invoker. After IAP is enabled, grant the invite and capture the service URL.
+Because the project has no organization, an administrator uses Google Auth Platform in the Console to set branding and an **External** audience. While the app is in Testing, add only the approved invitee as a test user. Then enable **direct IAP** on the Cloud Run service, using the Console custom OAuth setup. Use its credential creation path if offered. Otherwise create a Web application OAuth client with the exact redirect URI shown by the IAP setup and keep its secret in Google Console configuration. Keep the IAM invoker check enabled. [Direct IAP setup](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) · [Custom OAuth clients](https://docs.cloud.google.com/iap/docs/custom-oauth-configuration)
+
+IAP must have its Google-managed service agent. Check policies first and skip binding commands already completed by the Console. Grant only the IAP agent service-scoped Cloud Run Invoker and the invitee service-scoped IAP access. Do not add roles to the runtime identity.
 
 ```powershell
 $PilotIapAgent = "serviceAccount:service-$PilotProjectNumber@gcp-sa-iap.iam.gserviceaccount.com"
+Invoke-PilotCloud run services get-iam-policy $PilotService "--project=$PilotProject" "--region=$PilotRegion"
+Invoke-PilotCloud iap web get-iam-policy '--resource-type=cloud-run' "--service=$PilotService" "--project=$PilotProject" "--region=$PilotRegion"
 Invoke-PilotCloud run services add-iam-policy-binding $PilotService "--project=$PilotProject" "--region=$PilotRegion" "--member=$PilotIapAgent" '--role=roles/run.invoker'
-Invoke-PilotCloud iap web add-iam-policy-binding '--resource-type=cloud-run' "--service=$PilotService" "--project=$PilotProject" "--region=$PilotRegion" "--member=$PilotInvitee" '--role=roles/iap.httpsResourceAccessor'
+Invoke-PilotCloud iap web add-iam-policy-binding '--resource-type=cloud-run' "--service=$PilotService" "--project=$PilotProject" "--region=$PilotRegion" "--member=user:$PilotEmail" '--role=roles/iap.httpsResourceAccessor'
 $PilotUrl = (Invoke-PilotCloud run services describe $PilotService "--project=$PilotProject" "--region=$PilotRegion" '--format=value(status.url)').Trim()
 Invoke-PilotCloud run services get-iam-policy $PilotService "--project=$PilotProject" "--region=$PilotRegion"
 ```
@@ -167,7 +215,7 @@ A later, separately approved live revision may use Cloud Run service identity as
 
 ### Cost and rollback
 
-At 10,000 requests per month, two billed seconds per request, 1 vCPU and 512 MiB, the model is 20,000 vCPU-seconds and 10,000 GiB-seconds with zero minimum instances. Before free-tier discounts, the illustrative Cloud Run request, CPU and memory charges are about US$0.51 in Iowa or US$0.71 in Toronto. With sufficient shared free-tier credit, compute and request charges are expected to be US$0. The total low-traffic planning allowance remains **US$0–5/month**, about **C$0–7.11/month** at the Bank of Canada December 4, 2026 rate of 1.4213 CAD per USD. Image storage, transfer, logging and taxes vary. Direct IAP avoids a dedicated load balancer and this estimate excludes paid identity features. One maximum instance limits parallel compute, and the budget sends alerts. Neither is a hard spending cap. [Cloud Run pricing](https://cloud.google.com/run/pricing) · [IAP costs](https://cloud.google.com/blog/products/serverless/iap-integration-with-cloud-run) · [Bank of Canada](https://www.bankofcanada.ca/rates/daily-digest/)
+At 10,000 requests per month, two billed seconds per request, 1 vCPU and 512 MiB, the model is 20,000 vCPU-seconds and 10,000 GiB-seconds with zero minimum instances. Before free-tier discounts, the illustrative Cloud Run request, CPU and memory charges are about US$0.51 in Iowa or US$0.71 in Toronto. With sufficient shared free-tier credit, compute and request charges are expected to be US$0. The total low-traffic planning allowance remains **US$0–5/month**, about **C$0–7.11/month** at the Bank of Canada December 4, 2026 rate of 1.4213 CAD per USD. Image storage, transfer, logging and taxes vary. Direct IAP avoids a dedicated load balancer and this estimate excludes paid identity features. The project alert budget sends notifications. The separate Cloud Run cap enforces against **estimated gross Cloud Run costs before savings and credits** for all Cloud Run resource types in the selected project. It pauses new Cloud Run usage when enforced and resets automatically at the next monthly period. Reporting and enforcement latency can cause billable overages. Registry, logging, other services and ongoing fixed charges may still accrue. The instance maximum is a scaling control. [Cloud Billing spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) · [Cloud Run enforcement](https://docs.cloud.google.com/run/docs/configuring/billing-settings) · [Cloud Run pricing](https://cloud.google.com/run/pricing) · [IAP costs](https://cloud.google.com/blog/products/serverless/iap-integration-with-cloud-run) · [Bank of Canada](https://www.bankofcanada.ca/rates/daily-digest/)
 
 Record the container digest, build SHA and known-good fixture revision before sending traffic to a later revision. To roll back, shift 100% of traffic to the verified fixture revision:
 
@@ -185,7 +233,7 @@ Keep IAP enabled and confirm the active revision through `/api/build`. Never rol
 First revoke the invited IAP principal and verify signed-out and previously invited browsers cannot reach analytics. Keep the service behind IAP and review revision tags. If permanent shutdown is separately authorized, delete the Cloud Run service in the dedicated project, then inventory the registry and logging buckets and remove only resources approved for deletion. Registry storage and retention may still incur costs after the service stops. Confirm the project budget and billing disposition with the billing administrator. Keep the existing BrushBeats project and its credentials intact.
 
 ```powershell
-Invoke-PilotCloud iap web remove-iam-policy-binding '--resource-type=cloud-run' "--service=$PilotService" "--project=$PilotProject" "--region=$PilotRegion" "--member=$PilotInvitee" '--role=roles/iap.httpsResourceAccessor'
+Invoke-PilotCloud iap web remove-iam-policy-binding '--resource-type=cloud-run' "--service=$PilotService" "--project=$PilotProject" "--region=$PilotRegion" "--member=user:$PilotEmail" '--role=roles/iap.httpsResourceAccessor'
 # Permanent shutdown only after separate approval:
 # Invoke-PilotCloud run services delete $PilotService "--project=$PilotProject" "--region=$PilotRegion"
 ```

@@ -87,6 +87,13 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Stage B adds distinct authenticated pilot navigation and tests browser returns from IAP, wrong origins, signed identity and tenant boundaries, health and readiness, request limits, and live failure without demo fallback. A loopback Uvicorn and Chrome walkthrough with mock identity verified the two views, same-origin reporting, environment rejection, saved simulated bindings, history links and zero-spend simulation. Docker was unavailable locally, so the container check runs in GitHub CI.
 - Stage C requires explicit cloud provisioning approval. Hosted identity, revocation, logging and rollback acceptance are pending an approved deployment. Stage E requires separate permission and verification. Today's partial-day GA4 report remains to be prepared and validated at that stage.
 
+## Stage C infrastructure preflight
+
+- Verified the existing dedicated project, required APIs, empty Toronto registry, keyless runtime account, open CAD billing linkage and operator permissions. No additional operator IAM grants are needed. Cloud Run is empty.
+- The two monthly C$7.10 controls are operator-reported pending a Console review. The Budget API read was unavailable. The Cloud Run cap applies to estimated gross service costs and resets monthly.
+- Verified WSL2 and the active hypervisor. Docker Desktop is absent. Verified the invitee's immutable subject locally without printing or storing it.
+- Stage C awaits local Docker readiness, approval for registry upload and fixture deployment, and completion of direct IAP, external OAuth and the scoped service bindings. No cloud changes were made. [Runbook](DEPLOYMENT.md)
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

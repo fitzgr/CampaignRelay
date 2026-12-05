@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the Toronto pilot infrastructure and operator permission checks. Updated the runbook for CAD cost controls, Docker setup, immutable image upload and local verification of the IAP subject.
+
 - Separated the authenticated pilot analytics dashboard from the synthetic workspace with same-origin navigation.
 - Allowed top-level browser returns from IAP while retaining authentication and rejecting cross-site API requests.
 - Completed the read-only Cloud Run readiness review and documented the Toronto fixture proposal, cost model and approval gates.
