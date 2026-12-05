@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Verified and staged the approved operational image at zero traffic with the existing DEV identity. The authenticated operational test remains gated.
+
 - Added privacy-safe Growth Intelligence RPC timing and quota accounting, distinct authorization denial categories, and isolated provider failure regression coverage.
 
 - Recorded the controlled live smoke pass, closed the temporary review route, and separated server latency and logging evidence from the remaining sustained-rollout checks.

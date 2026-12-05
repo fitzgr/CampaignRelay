@@ -186,6 +186,8 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 - Added request-local Growth Intelligence RPC, timing and actual quota accounting and fixed categories for application, environment, stream, property and cross-site denials. The logging sink and retention are unchanged.
 - Tested core provider failure and partial segment availability with isolated mocks. The prior functional smoke remains accepted. The [bounded final browser test](V0.7.md#final-bounded-browser-verification) covers only timings, quota accounting, individual deny statuses and redacted evidence. The replacement requires separate deployment approval.
+- The operator accepted the exact image for upload and zero-traffic staging. The refreshed pre-upload scan matched the approved 47 HIGH findings across 11 advisories with zero critical and zero fixable high findings. The registry index `sha256:8a8add0b475b04405cf366e67609afe692ebeb477efc3e948e1c57f495cdad1d` matches the verified local image from `93ed4bcf7e40d77c9f57fd7c4f9e1c9f9773c7dc`. Cloud Run resolved the independently verified Linux AMD64 manifest `sha256:697e8a7aff3ace63e754223b26cd25acf4105cce295a59cae97d2aa72338412d`.
+- `campaignrelay-dev-pilot-v07-ops-93ed4bc` reports Ready and ContainerReady, with Active false, zero traffic and no tag. It uses the existing approved keyless DEV identity and unchanged IAP, invoker, resource and logging settings. All prior rollback revisions remain Ready. The v0.6 live revision continues to serve 100% of normal traffic. No GA4 read was initiated. Authorization for a temporary IAP-protected endpoint and the bounded final authenticated test is pending.
 
 ## Development synchronization
 
