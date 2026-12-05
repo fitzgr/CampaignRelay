@@ -1,0 +1,22 @@
+{
+  "brushbeats": {
+    "workspace_id": "test-ws-brushbeats",
+    "site": "https://brushbeats.example",
+    "environment": "synthetic",
+    "ga4": {"property_ref": "test-property-brushbeats", "selected": true, "connected": true, "freshness_hours": 12, "sessions": 240, "sessions_by_page_device": {"https://brushbeats.example/brush-timer/|mobile": 180, "https://brushbeats.example/brush-timer/|desktop": 60}, "key_events": 6, "key_event_name": "brushing_completed", "observed_events": ["brushing_started", "brushing_completed"], "source_declared_events": ["brushing_started", "brushing_completed"], "key_events_marked": ["brushing_completed"], "complete": false},
+    "ads": {"account_ref": "test-account-brushbeats", "selected": true, "connected": true, "freshness_hours": 12, "currency": "CAD", "timezone": "America/Toronto", "linked_property_ref": "test-property-brushbeats", "goal_events": ["purchase"], "enabled_conversion_events": ["purchase"], "spend_micros": 12500000, "attributed_conversions": 2, "complete": true},
+    "search_console": {"connected": true, "property": "sc-domain:brushbeats.example", "verified_site": "https://brushbeats.example", "start": "2026-11-01", "end": "2026-11-28", "freshness_hours": 48, "complete": true, "query_coverage_partial": true, "pages": [{"page": "https://brushbeats.example/brush-timer/", "device": "mobile", "clicks": 18, "impressions": 510}, {"page": "https://brushbeats.example/brush-timer/", "device": "desktop", "clicks": 6, "impressions": 170}], "queries": [{"query": "two minute brushing timer", "page": "https://brushbeats.example/brush-timer/", "device": "mobile", "clicks": 12, "impressions": 310}]},
+    "mapping": {"brushing_started": "engagement", "brushing_completed": "lead"},
+    "report_id": "synthetic-brushbeats-readiness-v1"
+  },
+  "unrelated": {
+    "workspace_id": "test-ws-unrelated",
+    "site": "https://northstar.example",
+    "environment": "synthetic",
+    "ga4": {"property_ref": "test-property-northstar", "selected": true, "connected": true, "freshness_hours": 900, "sessions": 91, "sessions_by_page_device": {}, "key_events": null, "key_event_name": null, "observed_events": [], "source_declared_events": [], "key_events_marked": [], "complete": true},
+    "ads": {"account_ref": "test-account-northstar", "selected": true, "connected": true, "freshness_hours": 900, "currency": "USD", "timezone": "America/Chicago", "linked_property_ref": "test-property-northstar", "goal_events": [], "enabled_conversion_events": [], "spend_micros": 0, "attributed_conversions": 0, "complete": true},
+    "search_console": {"connected": false, "property": null},
+    "mapping": {},
+    "report_id": "synthetic-northstar-readiness-v1"
+  }
+}

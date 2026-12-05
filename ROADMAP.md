@@ -1,0 +1,33 @@
+# Roadmap
+
+## v0.1.0 — completed
+
+- Static, dependency-free SaaS prototype at `docs/index.html`.
+- Synthetic overview, diagnostics, campaign-planning simulation, integration and plan screens.
+- Public GitHub Pages deployment at <https://fitzgr.github.io/CampaignRelay/>, reported deployed and smoke-tested by Grant.
+- No backend, real AI calls, OAuth, billing, customer persistence, or live ad operations.
+
+## v0.2 — application onboarding (approved for release)
+
+- Add, edit, remove and switch between application workspaces in the prototype.
+- Keep production and development website/provider identifiers separate.
+- Persist sanitized demo settings in browser localStorage only; no secrets or customer telemetry.
+- Seed BrushBeats and a generic SaaS workspace; retain synthetic v0.1 reporting and campaign simulation.
+- Document provider interface seams and hosting trade-offs without provisioning.
+- Preserve the desktop fixture workflow and opt-in read-only BrushBeats Dev GA4 adapter.
+
+The onboarding review fixes have local automated and Chrome interaction coverage. The separate development preview is hosted at <https://campaignrelay-dev.pages.dev/>. Grant approved v0.2 promotion after initial testing. v0.2 remains a synthetic prototype.
+
+## v0.3 — recommended next steps
+
+- Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.
+- Validate the application data model and onboarding flow with developers before selecting backend hosting.
+- Build a server-side provider registry with simulated default and tenant/environment-bound read-only connectors.
+- Add secure tenant persistence and migration/export paths before replacing browser-local settings.
+- Specify observability, incident response, backups, and cost limits before a hosted pilot.
+- Keep Ads mutations and Stripe checkout disabled until separately approved safety and billing designs exist.
+
+## Out of scope until explicit authorization
+
+- Live advertising spend, billing activation, or provider configuration writes.
+- Merging `develop` into `main`.

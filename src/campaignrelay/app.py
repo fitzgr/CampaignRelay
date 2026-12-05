@@ -1,0 +1,190 @@
+"""HTTP interface; all identities are fixed fixture identities."""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+from html import escape
+import os
+from typing import Any
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import HTMLResponse
+
+from campaignrelay.workflow import DateWindow, validate_report_access
+from campaignrelay.providers import select_analytics_provider
+from campaignrelay.live_ga4 import (
+    DEV_PROPERTY_ID, REPORT_DATE, _toronto_time, build_brushing_activity_report,
+)
+
+app = FastAPI(title="CampaignRelay", version="0.1.0")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    mode = _mode()
+    return {"status": "ok", "mode": "live_ga4_dev" if mode == "live" else "synthetic_fixture"}
+
+
+def _mode() -> str:
+    mode = os.environ.get("CAMPAIGNRELAY_GA4_MODE", "fixture").strip().lower()
+    if mode not in {"fixture", "live"}:
+        raise RuntimeError("CAMPAIGNRELAY_GA4_MODE must be fixture or live")
+    return mode
+
+
+def _report(workspace: str, *, environment: str | None = None,
+            property_ref: str | None = None, search_property: str | None = None,
+            start: date | None = None, end: date | None = None) -> dict[str, Any]:
+    if _mode() == "live":
+        if environment not in (None, "development"):
+            raise ValueError("Live GA4 is restricted to the development environment")
+        if search_property is not None:
+            raise ValueError("Search Console selection is not available in live GA4 mode")
+        if start not in (None, REPORT_DATE) or end not in (None, REPORT_DATE):
+            raise ValueError("Live GA4 is restricted to 2026-12-04")
+        period = DateWindow(start=REPORT_DATE, end=REPORT_DATE)
+        return select_analytics_provider("live").report(
+            _ProviderRequest(workspace, environment, property_ref, search_property, period),
+        )
+    period = DateWindow(start=start or date(2026, 11, 1), end=end or date(2026, 11, 28))
+    return select_analytics_provider("fixture").report(
+        _ProviderRequest(workspace, environment, property_ref, search_property, period),
+    )
+
+
+class _ProviderRequest:
+    def __init__(self, workspace: str, environment: str | None, property_ref: str | None,
+                 search_property: str | None, window: DateWindow) -> None:
+        self.workspace = workspace
+        self.environment = environment
+        self.property_ref = property_ref
+        self.search_property = search_property
+        self.window = window
+
+
+@app.get("/api/workspaces/{workspace}/report")
+def workspace_report(workspace: str, environment: str | None = None, property_ref: str | None = None,
+                      search_property: str | None = None,
+                      start: date | None = Query(default=None), end: date | None = Query(default=None)) -> dict[str, Any]:
+    try:
+        return _report(workspace, environment=environment, property_ref=property_ref,
+                        search_property=search_property, start=start, end=end)
+    except KeyError as exc:
+        raise HTTPException(404, "workspace not found") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def _last_completed_30_days() -> tuple[date, date]:
+    end_date = _toronto_time(datetime.now(timezone.utc)).date() - timedelta(days=1)
+    return end_date - timedelta(days=29), end_date
+
+
+@app.get("/api/workspaces/{workspace}/brushing-activity")
+def brushing_activity_report(workspace: str, start: date | None = None,
+                             end: date | None = None) -> dict[str, Any]:
+    if _mode() != "live":
+        raise HTTPException(422, "Brushing activity requires live GA4 development mode")
+    default_start, default_end = _last_completed_30_days()
+    try:
+        return build_brushing_activity_report(
+            workspace=workspace, start_date=start or default_start, end_date=end or default_end,
+        )
+    except KeyError as exc:
+        raise HTTPException(404, "workspace not found") from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/workspaces/{workspace}/reports/{report_id}")
+def report_by_id(workspace: str, report_id: str) -> dict[str, Any]:
+    if _mode() == "live":
+        if workspace != "brushbeats" or report_id != "live-brushbeats-dev-2026-12-04":
+            raise HTTPException(404, "report not found")
+        return _report(workspace, environment="development", property_ref=DEV_PROPERTY_ID)
+    if not validate_report_access(report_id, workspace):
+        raise HTTPException(404, "report not found")
+    return _report(workspace)
+
+
+def _render_live(report: dict[str, Any]) -> str:
+    ga = report["ga4"]
+    realtime = report["realtime"]
+    daily_rows = "".join(
+        f"<tr><td>{escape(event['event_name'])}</td><td>{event['event_count'] if event['row_returned'] else 'No row returned'}</td></tr>"
+        for event in ga.get("events", [])
+    )
+    tracked_daily_rows = "".join(
+        f"<tr><td>{escape(event['event_name'])}</td><td>{event['event_count'] if event['row_returned'] else 'No row returned'}</td></tr>"
+        for event in ga.get("tracked_events", [])
+    )
+    feature_rows = "".join(
+        f"<tr><td>{escape(event['event_name'])}</td><td>{event['event_count'] if event['row_returned'] else 'No row returned in this window'}</td></tr>"
+        for event in realtime.get("featured_events", [])
+    )
+    all_rows = "".join(
+        f"<tr><td>{escape(event['event_name'])}</td><td>{escape(event['stream_id'])}</td><td>{escape(event['stream_name'])}</td><td>{event['event_count']}</td></tr>"
+        for event in realtime.get("events", [])
+    )
+    daily_error = (f"<p role='alert'>Daily GA4 {escape(ga['state'].replace('_', ' '))}: "
+                   f"{escape(ga.get('error_class', 'UnknownError'))}</p>" if ga["state"] != "ready" else "")
+    if realtime["state"] in {"api_error", "authentication_error"}:
+        realtime_status = (f"<p role='alert'>Realtime API failure ({escape(realtime['state'].replace('_', ' '))}): "
+                           f"{escape(realtime.get('error_class', 'UnknownError'))}</p>")
+    elif realtime["state"] == "empty_stream":
+        realtime_status = "<p>No event rows returned for this stream in the last 30 minutes (empty stream).</p>"
+    else:
+        realtime_status = "<p>Realtime read succeeded. Missing feature rows below mean that event had no row in this window.</p>"
+    return f"""<!doctype html><html><head><meta charset='utf-8'><title>CampaignRelay · Live GA4</title><style>body{{font:16px system-ui;max-width:900px;margin:3rem auto;padding:0 1rem;color:#17212b}}table{{border-collapse:collapse;margin-bottom:1.5rem}}td,th{{padding:.6rem;border-bottom:1px solid #ddd;text-align:left}}.badge{{background:#def4e7;padding:.3rem .6rem}}.featured{{background:#fff4d2}}</style></head><body><h1>CampaignRelay · Live GA4</h1><p class='badge'>LIVE GA4 · development only · daily and Realtime counts are separate</p><h2>{escape(ga.get('property_name', 'BrushBeats Dev'))}</h2><p>Property: {escape(ga['property_id'])} · Stream: {escape(ga.get('stream_name', 'BrushBeats Dev Web'))} ({escape(ga.get('stream_id', '16472964422'))}) · Measurement ID: {escape(ga.get('measurement_id', 'G-GH6EXCTYL4'))}</p><p>Site: {escape(report['site'])} · Time zone: America/Toronto</p>{daily_error}<h2>Daily report</h2><p>Reporting date: {escape(ga.get('date_range', {}).get('start', report['window']['start']))} · Fetched at: {escape(ga.get('fetched_at', 'unavailable'))}</p><h3>Brushing and flossing event coverage</h3><table class='featured'><tr><th>Event name</th><th>Daily event count</th></tr>{tracked_daily_rows or '<tr><td colspan=2>No tracked event rows</td></tr>'}</table><h3>All events returned for the selected stream</h3><table><tr><th>Event name</th><th>Daily event count</th></tr>{daily_rows or '<tr><td colspan=2>No event rows returned</td></tr>'}</table><h2>GA4 Realtime · Last 30 minutes</h2><p>Property: {escape(realtime.get('property_name', 'BrushBeats Dev'))} · Stream: {escape(realtime.get('stream_name', 'BrushBeats Dev Web'))} ({escape(realtime.get('stream_id', '16472964422'))}) · Measurement ID: {escape(realtime.get('measurement_id', 'G-GH6EXCTYL4'))}</p><p>Reporting window: minute 29 through minute 0 · Fetched at: {escape(realtime.get('fetched_at', 'unavailable'))} (America/Toronto)</p>{realtime_status}<h3>Brushing and flossing events</h3><table class='featured'><tr><th>Event name</th><th>Realtime event count</th></tr>{feature_rows or '<tr><td colspan=2>No brushing_* or flossing_* event rows</td></tr>'}</table><h3>All events returned for this stream</h3><table><tr><th>Event name</th><th>Stream ID</th><th>Stream name</th><th>Realtime event count</th></tr>{all_rows or '<tr><td colspan=4>No rows returned</td></tr>'}</table><p>Daily and Realtime counts use separate API reports and windows. Rows are aggregated by event and stream; they cannot identify an individual test session.</p><p>Sources: {escape(ga['source'])}; {escape(realtime['source'])}</p></body></html>"""
+
+
+def _render_brushing_activity(report: dict[str, Any]) -> str:
+    ga = report["ga4"]
+    events = "".join(
+        f"<tr><td>{escape(row['event_name'])}</td><td>{row['event_count']}</td></tr>"
+        for row in ga.get("events", [])
+    ) or "<tr><td colspan='2'>No brushing_* event rows returned</td></tr>"
+    rows = []
+    for row in ga.get("daily_rows", []):
+        starts = row["starts"]["event_count"] if row["starts"]["row_returned"] else "No row returned"
+        completions = row["completions"]["event_count"] if row["completions"]["row_returned"] else "No row returned"
+        flag = "No brushing_* rows returned" if row["no_brushing_rows"] else ""
+        rows.append(
+            f"<tr><td>{escape(row['date'])}</td><td>{starts}</td>"
+            f"<td>{completions}</td><td>{flag}</td></tr>"
+        )
+    status = (f"<p role='alert'>GA4 {escape(ga['state'].replace('_', ' '))}: "
+              f"{escape(ga.get('error_class', 'UnknownError'))}</p>" if ga["state"] != "ready" else "")
+    start_date = ga.get("date_range", {}).get("start", "unavailable")
+    end_date = ga.get("date_range", {}).get("end", "unavailable")
+    return f"""<!doctype html><html><head><meta charset='utf-8'><title>CampaignRelay · Brushing activity</title><style>body{{font:16px system-ui;max-width:1000px;margin:3rem auto;padding:0 1rem;color:#17212b}}table{{border-collapse:collapse;margin-bottom:1.5rem}}td,th{{padding:.5rem;border-bottom:1px solid #ddd;text-align:left}}.badge{{background:#def4e7;padding:.3rem .6rem}}.empty{{background:#fff4d2}}</style></head><body><h1>CampaignRelay · Live brushing activity</h1><p class='badge'>LIVE GA4 · development only · read-only</p><p>Property: {escape(ga.get('property_name', 'BrushBeats Dev'))} ({escape(ga.get('property_id', '567114852'))}) · Stream: {escape(ga.get('stream_name', 'BrushBeats Dev Web'))} ({escape(ga.get('stream_id', '16472964422'))}) · Measurement ID: {escape(ga.get('measurement_id', 'G-GH6EXCTYL4'))}</p><p>Completed-day range: {escape(start_date)} through {escape(end_date)} · Time zone: America/Toronto · Fetched at: {escape(ga.get('fetched_at', 'unavailable'))}</p><p>Dimensions: date, eventName · Metric: eventCount · Stream filter: streamId = 16472964422</p>{status}<h2>Returned brushing_* event totals</h2><table><tr><th>Event name</th><th>Event count total</th></tr>{events}</table><h2>Daily starts and completions</h2><p>“No row returned” means GA4 returned no row for that event/date; it is distinct from an explicit zero.</p><table><tr><th>Date</th><th>brushing_started</th><th>brushing_completed</th><th>Coverage</th></tr>{''.join(rows) or '<tr><td colspan=4>No daily rows available</td></tr>'}</table><p><a href='/api/workspaces/brushbeats/brushing-activity?start={escape(start_date)}&amp;end={escape(end_date)}'>View JSON report</a></p></body></html>"""
+
+
+@app.get("/", response_class=HTMLResponse)
+def index(workspace: str = "", activity: str = "", start: date | None = None,
+          end: date | None = None) -> str:
+    workspace = workspace or os.environ.get("CAMPAIGNRELAY_DEFAULT_WORKSPACE", "brushbeats")
+    if activity == "brushing":
+        if _mode() != "live":
+            raise HTTPException(422, "Brushing activity requires live GA4 development mode")
+        default_start, default_end = _last_completed_30_days()
+        try:
+            report = build_brushing_activity_report(
+                workspace=workspace, start_date=start or default_start, end_date=end or default_end,
+            )
+        except KeyError as exc:
+            raise HTTPException(404, "workspace not found") from exc
+        except ValueError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        return _render_brushing_activity(report)
+    try:
+        report = _report(workspace, environment="development" if _mode() == "live" else "synthetic")
+    except KeyError as exc:
+        raise HTTPException(404, "workspace not found") from exc
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    if report.get("mode") == "live_ga4":
+        return _render_live(report)
+    ga, ads, organic = report["ga4"], report["ads"], report["search_console"]
+    status = f"GA4 {ga['state']} · Ads {ads['state']} · Search Console {organic['state']}"
+    pages = "".join(f"<tr><td>{row['page']}</td><td>{row['device']}</td><td>{row['clicks']}</td><td>{row['matching_ga4_sessions']}</td></tr>" for row in organic["pages"])
+    findings = "".join(f"<li><b>{x['state']}</b>: {x['hypothesis']} Evidence: {x['evidence']} Next: {x['next_check']}</li>" for x in report["findings"])
+    return f"""<!doctype html><html><head><meta charset='utf-8'><title>CampaignRelay</title><style>body{{font:16px system-ui;max-width:900px;margin:3rem auto;padding:0 1rem;color:#17212b}}.badge{{background:#fff0ca;padding:.3rem .6rem}}table{{border-collapse:collapse}}td,th{{padding:.5rem;border-bottom:1px solid #ddd;text-align:left}}</style></head><body><h1>CampaignRelay readiness</h1><p class='badge'>SYNTHETIC FIXTURE · {report['environment']}</p><form><label>Workspace <select name='workspace'><option value='brushbeats' {'selected' if workspace == 'brushbeats' else ''}>BrushBeats pilot</option><option value='unrelated' {'selected' if workspace == 'unrelated' else ''}>Unrelated business</option></select></label> <button>View</button></form><h2>{report['site']}</h2><p>{report['workspace_id']} · {report['window']['start']} to {report['window']['end']} · {status}</p><p>GA4 sessions: {ga['sessions']} · GA4 key events: {ga['outcome_count']} · Ads spend: {ads['spend']['currency']} {ads['spend']['micros']/1_000_000:.2f} · Ads-attributed conversions: {ads['attributed_conversions']} · Search Console clicks: {organic['total_clicks']}</p><p>Ads cost per observed conversion: {('unavailable' if ads['cost_per_observed_conversion_micros'] is None else f"{ads['currency']} {ads['cost_per_observed_conversion_micros']/1_000_000:.2f}")} · Planning limit: {('not configured' if ads['pacing']['planning_limit_micros'] is None else f"{ads['currency']} {ads['pacing']['planning_limit_micros']/1_000_000:.2f}")}</p><p>GA4 freshness {ga['freshness_hours']} hours / {'complete' if ga['complete'] else 'incomplete'}; Ads freshness {ads.get('freshness_hours','unavailable')} hours / {'complete' if ads['complete'] else 'incomplete'}; Search Console freshness {organic.get('freshness_hours','unavailable')} hours / {'complete' if organic.get('complete',False) else 'incomplete or unconnected'}. Query coverage: {organic.get('query_coverage','unavailable')}.</p><h2>Organic observations and sessions</h2><table><tr><th>Landing page</th><th>Device</th><th>Organic clicks</th><th>GA4 sessions</th></tr>{pages or '<tr><td colspan=4>Unconnected</td></tr>'}</table><h2>Event evidence</h2><ul>{''.join(f"<li>{x['event']}: declared={x['source_declared']}, observed={x['observed']}, GA4 key event={x['ga4_key_event']}, enabled Ads conversion={x['enabled_ads_conversion']}</li>" for x in ga['event_evidence']) or '<li>No event evidence</li>'}</ul><h2>Findings (hypotheses)</h2><ul>{findings or '<li>No findings</li>'}</ul><p>Report ID: {report['report_id']}</p><p><a href='/api/workspaces/{workspace}/report'>View JSON report</a></p></body></html>"""

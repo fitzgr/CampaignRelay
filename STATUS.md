@@ -1,0 +1,55 @@
+# CampaignRelay project status — 2026-12-04
+
+## Releases and branches
+
+| Track | Status | Source |
+|---|---|---|
+| SaaS v0.1.0 | Complete; public Pages site reported deployed and smoke-tested by Grant | `main`, release commit `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` |
+| Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
+| v0.2 application onboarding | Implemented and validated; Grant approved production promotion | `develop` |
+
+The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; Grant reported that initial hosted testing worked; blank provider IDs were expected. Do not promote `develop` to `main` without Grant's approval.
+
+## Implementation status
+
+- **SaaS prototype:** static synthetic UI in `docs/index.html`. v0.2 adds browser-local app configuration only; it has no backend, login, customer database, real AI, OAuth, billing, or live provider operations.
+- **Application onboarding:** add/edit/remove/switch apps; separate production and development settings; seeded fictional BrushBeats and Sample SaaS; campaign simulations remain synthetic and no provider is connected.
+- **Desktop fixture app:** local FastAPI HTML and JSON reporting with synthetic GA4, Google Ads, and Search Console connectors and readiness findings.
+- **Desktop live GA4:** opt-in read-only Data API client. Fixed to BrushBeats Dev property `567114852`, verified web stream `16472964422` / Measurement ID `G-GH6EXCTYL4`; supports daily, Realtime, and bounded historical brushing reports.
+- **Google Ads and Search Console:** fixture-only; no live reads or writes in CampaignRelay.
+- **MCP status:** CampaignRelay is not an MCP server. The desktop app calls the official GA4 Data API client directly. The separately maintained Google Analytics MCP connector and connected GA4 MCP tools are development/reference diagnostics, not application runtime dependencies.
+- **Billing and ad spend:** not implemented or authorized.
+
+## Initial synchronization record
+
+- Fetched `origin/main` at `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` and `origin/develop` at `c0e98fbdfdb8d003cb0ab461209ee2e71ef0a043`.
+- Histories share a common ancestor. The desktop and SaaS commits had disjoint changed paths. Remote `develop` added `AGENTS.md` and `STATUS.md`, which overlapped with local untracked copies; those documents were compared and reconciled while preserving both versions' guidance.
+- Local `main` remains unchanged at `afd83dfd85dfb2826ad45af29d50acc3df621575`; its desktop commit is included in `develop`. `origin/main` remains at the v0.1.0 release commit above.
+- Desktop implementation and both remote branches' histories are integrated on `develop`. The synchronization baseline was published to `origin/develop` at `8c41b0275e772870534b0fa58f3dd5c0d9879673`; this status refresh is published as a subsequent fast-forward on `develop` only.
+- Existing uncommitted desktop changes were preserved, tested, and committed on `develop`. No force-push or deployment was performed.
+
+## Validation and next step
+
+## v0.2 development validation
+
+- Added application CRUD and browser-local environment/application selection in the public demo prototype. Data is sanitized to known fields; provider ID fields accept numeric IDs only. The UI makes no provider calls.
+- Added a typed analytics provider seam in `src/campaignrelay/providers.py`; fixture mode is default and the live implementation delegates to the existing read-only BrushBeats Dev adapter.
+- Desktop preview at `http://127.0.0.1:8090/` rendered successfully. Chrome responsive emulation at 400×802 showed a stacked mobile layout and horizontally scrollable navigation.
+- Node onboarding tests: 4 passed. Ruff: clean. mypy: no issues in 6 source files. pytest: 18 passed (one existing Starlette deprecation warning). `git diff --check`: clean.
+- `.env.example` contains only fixture defaults and an empty optional impersonation-target setting. No credentials or provider data were added.
+- No Google provider queries, Ads calls/mutations, production analytics changes, billing, paid service provisioning, main merge, or deployment were performed.
+
+## Onboarding review fixes
+
+- Invalid provider IDs display field-specific feedback for the selected configuration field. Rejected edits preserve the previously saved application.
+- Startup repairs a missing or stale application selection. It preserves identifiable saved apps and valid settings when other records are malformed, and restores the demo seeds if no app can be recovered.
+- Validation passed on the local development preview at http://127.0.0.1:8090/ using Chrome mouse and keyboard events. Covered rejected GA4 and Ads IDs, preserved settings, a corrected save, reload with malformed storage and a stale selection, and workspace switching with the Development indicator visible.
+- Automated checks passed with 8 Node tests and 18 pytest tests. Ruff and mypy passed. pytest reported the existing Starlette deprecation warning.
+- Subsequently, Grant created the dedicated Cloudflare Pages development project and reported successful deployment. Configuration: branch `develop`, framework None, build command `exit 0`, output directory `docs`, repository root, no environment variables. Production GitHub Pages continues to track `main:/docs`. The initial deployment used the v0.2 development baseline; verify the hosted version and deployment SHA in Cloudflare. This is a static, synthetic preview only; no live analytics or credentials are hosted.
+
+## Development synchronization
+
+- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.3 secure, read-only analytics integration, retaining fixture defaults.
+- Continue from `develop` after fetching and reading `AGENTS.md`, this file, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md`.
+
+For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.
