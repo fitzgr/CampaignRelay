@@ -8,7 +8,7 @@
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
 | v0.2 application onboarding | Implemented and validated; published to `develop` for review | `develop` |
 
-The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. Development hosting is not configured. Do not promote `develop` to `main` without Grant's approval.
+The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; hosted browser smoke testing remains outstanding. Do not promote `develop` to `main` without Grant's approval.
 
 ## Implementation status
 
@@ -45,7 +45,7 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 - Startup repairs a missing or stale application selection. It preserves identifiable saved apps and valid settings when other records are malformed, and restores the demo seeds if no app can be recovered.
 - Validation passed on the local development preview at http://127.0.0.1:8090/ using Chrome mouse and keyboard events. Covered rejected GA4 and Ads IDs, preserved settings, a corrected save, reload with malformed storage and a stale selection, and workspace switching with the Development indicator visible.
 - Automated checks passed with 8 Node tests and 18 pytest tests. Ruff and mypy passed. pytest reported the existing Starlette deprecation warning.
-- A separate static Cloudflare Pages project is proposed for the development preview. Production GitHub Pages continues to track `main:/docs`. No development hosting has been provisioned.
+- Subsequently, Grant created the dedicated Cloudflare Pages development project and reported successful deployment. Configuration: branch `develop`, framework None, build command `exit 0`, output directory `docs`, repository root, no environment variables. Production GitHub Pages continues to track `main:/docs`. The initial deployment used the v0.2 development baseline; verify the hosted version and deployment SHA in Cloudflare. This is a static, synthetic preview only; no live analytics or credentials are hosted.
 
 ## Development synchronization
 
