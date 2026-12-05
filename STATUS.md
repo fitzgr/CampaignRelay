@@ -1,4 +1,4 @@
-# CampaignRelay project status — 2026-12-04
+# CampaignRelay project status — 2026-12-05
 
 ## Releases and branches
 
@@ -8,6 +8,7 @@
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
 | v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
+| v0.4 build transparency | Hosted DEV acceptance passed; production promotion approved; publication verification pending | Tested revision `4e3394842c1cb14b93fd8a828669b300681acd55` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
@@ -59,13 +60,13 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 
 ## v0.4 build transparency and hosted pilot
 
-- Local build reports v0.4.0-dev. The Cloudflare Pages development project needs the build command and output directory in [DEPLOYMENT.md](DEPLOYMENT.md) for verified deployed metadata. The production workflow requires release approval and an explicit Pages migration.
+- Local build reports v0.4.0-dev. The Cloudflare Pages development project was reconnected to GitHub and configured with the build command, `dist` output and `SKIP_DEPENDENCY_INSTALL=true` as documented in [DEPLOYMENT.md](DEPLOYMENT.md). Grant reported successful deployment and acceptance testing. The production workflow requires release approval and an explicit Pages migration.
 - The local browser passed the frontend and backend header, exact SHA, history, onboarding and campaign simulation checks. Read-only BrushBeats Dev smoke tests passed for the connection, all reporting windows, ordered funnels and Realtime.
 - The OCI image and startup/health CI job are prepared. The Cloud Run pilot has not been provisioned. The pilot proposal and cost model are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Development synchronization
 
-- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.3 secure, read-only analytics integration, retaining fixture defaults.
+- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. Production publication requires the Pages Actions migration and verification. Do not record a completed release in releases.json until the published build has been verified.
 - Continue from `develop` after fetching and reading `AGENTS.md`, this file, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md`.
 
 For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.

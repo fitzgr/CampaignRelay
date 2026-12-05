@@ -1,6 +1,9 @@
 # Changelog
 
-## v0.4.0 — development
+## v0.4.0 — approved release candidate
+
+- Hosted development acceptance passed and Grant approved promotion on December 5, 2026. Public production deployment verification remains pending.
+- Documented Cloudflare reconnection and dependency-install bypass; strict build provenance remains enabled.
 
 - Added exact Git build identity, deployment channel, Toronto timestamps, copyable commit IDs and separate development and release histories.
 - Added Cloudflare Pages and GitHub Pages build workflows and independent frontend/backend identities for the pilot image.

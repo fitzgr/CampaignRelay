@@ -18,6 +18,9 @@ In **Workers & Pages > campaignrelay-dev > Settings > Build**, keep the reposito
 | Build command | `python scripts/build_site.py cloudflare --require-verified` |
 | Build output directory | `dist` |
 | Build image | Version 3 with Python 3.11 or later |
+| Production environment build variable (for this DEV project) | `SKIP_DEPENDENCY_INSTALL=true` (Text) |
+
+On 2026-12-05, reconnecting only the CampaignRelay Git repository restored fresh deployments. Retrying an old deployment retains its original commit; use a fresh deployment when the branch has advanced. Automatic dependency installation caused or contributed to the strict metadata verification failure; skipping it resolved the observed failure. Keep `--require-verified` enabled. The static generator uses the standard library on the Linux build image.
 
 Cloudflare supplies `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA`. Do not override them. Redeploy the exact `develop` commit and compare `/build.json` and the header with the deployment record. The previous `exit 0` / `docs` build can serve the synthetic site with an UNKNOWN build header. It does not generate the history page. The history depth is limited to the Git history Cloudflare checked out. [Cloudflare build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/) · [Build images](https://developers.cloudflare.com/pages/configuration/build-image/)
 
