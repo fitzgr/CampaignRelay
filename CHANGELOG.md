@@ -2,6 +2,9 @@
 
 ## v0.6.0 — development
 
+- Recorded direct IAP, custom OAuth and scoped IAM verification for the unchanged fixture revision, including restoration of the invoker IAM check and outstanding hosted acceptance evidence.
+- Planned a separate hosted dashboard styling change using the synthetic workspace's visual system.
+
 - Recorded the approved fixture pilot image, its exact registry digest and predeployment scan, the private Cloud Run revision, and the residual-risk review deadline. Added exact-digest reassessment instructions.
 
 - Updated FastAPI and Starlette together, pinned the Python 3.13 slim Debian base and runtime wheel hashes, and installed Debian security updates during the build. Packaging tools are excluded from the final filesystem.

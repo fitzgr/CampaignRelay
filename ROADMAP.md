@@ -63,3 +63,9 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 
 - Live advertising spend, billing activation, or provider configuration writes.
 - Merging `develop` into `main`.
+
+## Hosted analytics dashboard styling
+
+Plan this as a separate UI change after documenting security acceptance for the current fixture image. The hosted dashboard currently uses browser-default typography, inline text links for reporting windows and ungrouped sections. Use the synthetic workspace's navy masthead, teal controls, muted background, white cards, responsive content width and visible focus states. Keep the separate frontend and backend build identifiers, pilot navigation and application environment visible.
+
+Use a summary section for connection state and freshness, accessible Daily, 7 days and 30 days controls, and responsive metric cards and tables for supported data. Keep fixture, disconnected, zero and missing event states legible. Serve any shared styling from the same origin under the existing content policy. Preserve server rendering, authorization and API behavior. Verify keyboard navigation, contrast and narrow-screen layouts with fixtures before proposing a new image for review.
