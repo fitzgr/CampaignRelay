@@ -6,9 +6,9 @@
 |---|---|---|
 | SaaS v0.1.0 | Complete; public Pages site reported deployed and smoke-tested by Grant | `main`, release commit `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` |
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
-| v0.2 application onboarding | Implemented and validated; published to `develop` for review | `develop` |
+| v0.2 application onboarding | Implemented and validated; Grant approved production promotion | `develop` |
 
-The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; hosted browser smoke testing remains outstanding. Do not promote `develop` to `main` without Grant's approval.
+The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from `main:/docs`. The development static preview is hosted at <https://campaignrelay-dev.pages.dev/> (Cloudflare Pages, project `campaignrelay-dev`, source `develop:/docs`). Grant reported successful initial deployment; Grant reported that initial hosted testing worked; blank provider IDs were expected. Do not promote `develop` to `main` without Grant's approval.
 
 ## Implementation status
 
@@ -49,7 +49,7 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 
 ## Development synchronization
 
-- Published tested implementation to `origin/develop` only. Current local and remote `develop` SHAs are recorded in the completion report; `main` remains the v0.1.0 release. No merge into `main` or deployment was performed.
+- Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.3 secure, read-only analytics integration, retaining fixture defaults.
 - Continue from `develop` after fetching and reading `AGENTS.md`, this file, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md`.
 
 For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.

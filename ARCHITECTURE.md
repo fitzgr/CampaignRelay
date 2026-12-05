@@ -2,7 +2,7 @@
 
 CampaignRelay currently has two separate implementations that share the repository:
 
-1. **SaaS prototype (`main`, v0.1.0):** a static HTML application in `docs/index.html`, served by GitHub Pages. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, real AI calls, provider connection, checkout, or live advertising operation.
+1. **SaaS prototype (`main`, stable releases):** a static HTML application in `docs/index.html`, served by GitHub Pages. It uses synthetic sample data and browser-local campaign simulation. It has no backend, authentication, real AI calls, provider connection, checkout, or live advertising operation.
 2. **Desktop/local app (`develop`):** a Python FastAPI application in `src/campaignrelay`. The default mode uses synthetic GA4, Google Ads, and optional Search Console fixtures. It provides an HTML report and JSON API. An opt-in live mode calls the official Google Analytics Data API Python client for the authorized BrushBeats Dev property, with an impersonated credential limited to `analytics.readonly`. Live GA4 access is dev-only; Google Ads and Search Console remain fixture-only.
 3. **v0.2 onboarding prototype (`develop`):** extends the static UI with application CRUD, application/environment selection, and separate production/development configuration. `docs/onboarding.js` stores only sanitized demonstration settings in browser `localStorage`. It is not a customer database and the public page has no backend or identity layer. Synthetic dashboard and campaign data remain the default.
 
@@ -14,7 +14,7 @@ The desktop `workflow.py` defines GA4, Ads and Search Console connector protocol
 
 Use a preview → approval → execution → verification sequence for future provider actions, with an audit record for each decision. Ads execution and billing remain disabled. Provider interfaces must carry tenant and environment scope explicitly and reject production writes by default.
 
-## Hosting evaluation (no services provisioned)
+## Hosting evaluation (no live backend provisioned)
 
 - **GitHub Pages:** keep for the public synthetic prototype. It serves static assets and is not suitable as free hosting for a commercial SaaS or for server-side runtime. See [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 - **Cloudflare Workers + Static Assets + D1:** edge delivery and a small operational footprint; D1 and Workers have usage-based limits/pricing, and a secure OAuth/database design still needs to be built. The current Python FastAPI service would need a runtime port or a separate Python backend. Review [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), and [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) before a decision.
@@ -23,11 +23,11 @@ Use a preview → approval → execution → verification sequence for future pr
 
 Initial recommendation: retain Pages for this demo and evaluate Cloud Run against Render for the first authenticated Python backend. Choose only after defining tenant isolation, OAuth token lifecycle, data residency/retention, backup, and monthly cost requirements. No paid resources were provisioned for v0.2.
 
-## Separate static development preview proposal
+## Separate static development preview
 
 - Keep the public GitHub Pages release on `main:/docs`. The public release and `develop` keep their own commit histories. GitHub allows one Pages site per repository, so a GitHub Pages development site would require a separate repository. Its default URL would share the production origin and therefore browser storage. [GitHub Pages site limits and URL format](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
-- Use a dedicated free-tier Cloudflare Pages project for the synthetic preview. Bind its primary deployment to `develop`, disable other branch previews, and publish the static files in `docs`. The project would have a stable HTTPS `pages.dev` hostname, an independent deployment history and browser storage isolated by origin. The preview retains the v0.2 development label and visible application environment selector. [Static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Plan limits](https://developers.cloudflare.com/pages/platform/limits/)
-- After approval, start with a tested `develop` SHA and record the preview URL and deployed revision. Keep a known-good revision for rollback. The preview requires only static hosting and a scoped GitHub connection.
+- Use the dedicated Cloudflare Pages project `campaignrelay-dev` for the synthetic preview. Bind its primary deployment to `develop`, disable other branch previews, and publish the static files in `docs`. The project has a stable HTTPS hostname, <https://campaignrelay-dev.pages.dev/>, an independent deployment history and browser storage isolated by origin. The preview retains the v0.2 development label and visible application environment selector. [Static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Plan limits](https://developers.cloudflare.com/pages/platform/limits/)
+- Grant created the preview and reported successful deployment; record and verify deployed revisions in Cloudflare. Keep a known-good revision for rollback. The preview requires only static hosting and a scoped GitHub connection.
 
 ## MCP and provider status
 

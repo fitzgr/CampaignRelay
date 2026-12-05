@@ -7,7 +7,7 @@
 - Public GitHub Pages deployment at <https://fitzgr.github.io/CampaignRelay/>, reported deployed and smoke-tested by Grant.
 - No backend, real AI calls, OAuth, billing, customer persistence, or live ad operations.
 
-## v0.2 — application onboarding (in development)
+## v0.2 — application onboarding (approved for release)
 
 - Add, edit, remove and switch between application workspaces in the prototype.
 - Keep production and development website/provider identifiers separate.
@@ -16,7 +16,7 @@
 - Document provider interface seams and hosting trade-offs without provisioning.
 - Preserve the desktop fixture workflow and opt-in read-only BrushBeats Dev GA4 adapter.
 
-The onboarding review fixes have local automated and Chrome interaction coverage. The next hosting decision is whether to provision the separate development preview described in [ARCHITECTURE.md](ARCHITECTURE.md). v0.2 remains a synthetic prototype.
+The onboarding review fixes have local automated and Chrome interaction coverage. The separate development preview is hosted at <https://campaignrelay-dev.pages.dev/>. Grant approved v0.2 promotion after initial testing. v0.2 remains a synthetic prototype.
 
 ## v0.3 — recommended next steps
 
