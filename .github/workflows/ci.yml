@@ -43,8 +43,8 @@ jobs:
           docker run -d --rm --name campaignrelay-ci -p 127.0.0.1:8080:8080 \
             -e CAMPAIGNRELAY_IAP_AUDIENCE=/projects/123/locations/us-central1/services/campaignrelay-ci \
             -e CAMPAIGNRELAY_IAP_SUBJECT=accounts.google.com:123 campaignrelay-ci
-          trap 'docker logs campaignrelay-ci; docker stop campaignrelay-ci' EXIT
-          curl -fsS --retry 12 --retry-connrefused http://127.0.0.1:8080/health
+          trap 'docker logs campaignrelay-ci; docker stop -t 3 campaignrelay-ci' EXIT
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 --max-time 2 http://127.0.0.1:8080/health
           curl -fsS http://127.0.0.1:8080/ready
           curl -fsS http://127.0.0.1:8080/api/build | python -c 'import json,os,sys; data=json.load(sys.stdin); assert all(v["commit"] == os.environ["GITHUB_SHA"] for v in data.values())'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/analytics)" = 401
