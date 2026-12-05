@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the approved fixture pilot image, its exact registry digest and predeployment scan, the private Cloud Run revision, and the residual-risk review deadline. Added exact-digest reassessment instructions.
+
 - Updated FastAPI and Starlette together, pinned the Python 3.13 slim Debian base and runtime wheel hashes, and installed Debian security updates during the build. Packaging tools are excluded from the final filesystem.
 - Added local and CI scanning of the exact synthetic container image, a fixable high and critical gate, and instructions for generating an SBOM.
 - Recorded the December 5 Console verification of the Toronto pilot's CAD budget and Cloud Run enforcement cap.

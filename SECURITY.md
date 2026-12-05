@@ -49,7 +49,9 @@ The replacement uses a digest-pinned Python 3.13 slim Debian 13 base, locked run
 | CVE-2026-16742 | 2 | Trivy associates the systemd-homed advisory with systemd and udev libraries. The container starts Uvicorn and does not run systemd-homed. |
 | CVE-2026-9538 | 1 | The Perl advisory concerns processing crafted tar archives. The pilot has no archive upload or Perl execution path. |
 
-Trivy reports no Debian 13 fixes for these remaining findings. This reachability review is based on the fixture pilot's intended execution and does not establish exploitability. No findings were suppressed and no exceptions were granted. Before approving a deployment, review the exact image report, check Debian for new fixes and confirm the service is still fixture-only. Repeat this review before hosted analytics access. [Debian security tracker](https://security-tracker.debian.org/tracker/) · [Scan and refresh procedure](DEPLOYMENT.md#3-build-and-smoke-test-the-exact-revision)
+Trivy reports no Debian 13 fixes for these remaining findings. This reachability review is based on the fixture pilot's intended execution and does not establish exploitability. No findings were suppressed. [Debian security tracker](https://security-tracker.debian.org/tracker/) · [Scan and refresh procedure](DEPLOYMENT.md#3-build-and-smoke-test-locally)
+
+On December 5, 2026, the pilot operator accepted the 47 residual HIGH findings for the single-user fixture pilot at source revision `d81836bba0d3200ce7fa76f04b12bb69138e57af` and local image ID `sha256:0d849d3783550335344b62214ff16704564befc72e890f644d439966a22994c9`. Reassess that exact image by January 4, 2027, when patch status changes, and before any live analytics. The acceptance is limited to this image and fixture mode. Any new HIGH or CRITICAL finding, newly available fix, or candidate identity change requires renewed review before deployment. [Exact digest reassessment](DEPLOYMENT.md#reassess-the-deployed-image)
 
 ## Google Ads boundaries
 

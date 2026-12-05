@@ -168,6 +168,8 @@ For maintenance, review new [official Python base manifests](https://hub.docker.
 
 Only run after approval for both upload and the fixture deployment. No GitHub Actions cloud permissions are needed.
 
+For approval tied to an existing local image, verify the image ID, architecture, embedded frontend and backend SHA, and fresh Trivy report before uploading. Use the already reviewed local tag. Skip the rebuild commands in step 3 for that candidate.
+
 ```powershell
 $PilotRegistry = "$PilotRegion-docker.pkg.dev"
 $PilotImage = "$PilotRegistry/$PilotProject/$PilotRepository/campaignrelay"
@@ -207,7 +209,7 @@ After the private service exists, configure external OAuth and direct IAP in the
 
 1. Confirm the project selector shows **CampaignRelay DEV Pilot**. Open **Google Auth Platform > Branding > Get started** if the consent screen has not been created. Use **CampaignRelay DEV Pilot** as the app name and supply the approved support and contact addresses privately.
 2. Open **Google Auth Platform > Audience**, select **External**, and keep the app in **Testing** for this pilot. Under **Test users**, add only the approved invitee. This OAuth list and the IAP policy are separate controls.
-3. In **Cloud Run > Services**, select **campaignrelay-dev-pilot** in Toronto. On **Security**, select **Require authentication > Identity-Aware Proxy (IAP)**. Under IAP, open **Edit policy > Configure in IAP** and use **Auto generate credentials** if offered. Otherwise, use a custom **Web application** OAuth client and the exact redirect URI shown by IAP. Enter the secret only in Google's Console, then **Save** or use **View diff & redeploy** when prompted. Keep the invoker IAM check on and leave public access off.
+3. In **Cloud Run > Services**, select **campaignrelay-dev-pilot** in Toronto. On **Security**, select **Require authentication > Identity-Aware Proxy (IAP)**. Under IAP, open **Edit policy > Configure in IAP** and use the custom OAuth setup for projects outside a Google organization. Use **Auto generate credentials** in the custom OAuth settings if offered. If creating a **Web application** OAuth client manually, use the exact redirect URI shown by IAP. Enter the secret only in Google's Console, then **Save** or use **View diff & redeploy** when prompted. Keep the invoker IAM check on and leave public access off.
 4. On the service's IAP policy, verify the only invited user has **IAP-secured Web App User**. Verify the Cloud Run service policy grants **Cloud Run Invoker** to the dedicated Google-managed IAP service agent and contains no `allUsers` or `allAuthenticatedUsers` binding. Share confirmation of the setting, without screenshots that contain secrets or tokens.
 
 [Direct IAP setup](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run) · [Custom OAuth clients](https://docs.cloud.google.com/iap/docs/custom-oauth-configuration)
@@ -235,6 +237,20 @@ When updating an existing protected service, keep IAP enabled and verify the act
 5. Check redacted application logs. In Logging, configure a filter to exclude request logs containing full URLs from the pilot's retained destination, and confirm the proposed 30-day audit retention. Keep revision, digest, Git SHA, outcomes and cost observations in the pilot record.
 
 A later, separately approved live revision may use Cloud Run service identity as ADC. Enable the IAM Credentials and Analytics Data APIs only when required and approved. Grant Token Creator only on the approved BrushBeats DEV impersonation target, with existing read-only access. Keep configuration server-side and keyless. The current runbook deploys the fixture revision only. [Cloud Run service identity](https://docs.cloud.google.com/run/docs/configuring/services/service-identity)
+
+### Reassess the deployed image
+
+Record the Git SHA, registry digest, active revision, scan database timestamp, accepted findings and review deadline. For reassessment, confirm the active revision and digest in Cloud Run, authenticate Docker to the existing registry, then pull by the recorded digest:
+
+```powershell
+docker pull --platform linux/amd64 $PilotImageDigest
+if ($LASTEXITCODE -ne 0) { throw 'Pulling the deployed digest failed.' }
+docker image inspect $PilotImageDigest --format '{{json .RepoDigests}}'
+docker save --platform linux/amd64 --output "$Scan/image.tar" $PilotImageDigest
+if ($LASTEXITCODE -ne 0) { throw 'Exporting the deployed image failed.' }
+```
+
+Confirm the inspected repository digest matches the recorded one. Use a fresh scan directory and the Trivy commands in step 3. Compare individual HIGH and CRITICAL advisories and packages to the accepted report and check Debian for fixes. Keep a weekly review of patch availability while the pilot is running. A weekly GitHub scan of a freshly built development image could identify future patches without cloud credentials or paid scanning, but it would not assess the private deployed digest. Retain the existing push-time gate and perform exact-digest reviews locally with the operator's existing registry access. If a fix or new severe advisory appears, prioritize a fresh release candidate, rescan it, obtain approval for its exact identity, and deploy by digest. Record the previous known-good revision before changing traffic.
 
 ### Cost and rollback
 
