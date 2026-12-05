@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.5.0 — development
+## v0.5.0 — approved release candidate
+
+- Manual acceptance passed and Grant approved production promotion on December 5, 2026. Public production build verification remains pending.
 
 - Keep application settings open after save, with app-specific confirmation and a Toronto timestamp. Mark dirty drafts and confirm before discarding them.
 - Added per-environment simulated GA4 discovery, property/stream selection, read-only tests, and saved success, failure and expiry status. Existing browser applications migrate in place.

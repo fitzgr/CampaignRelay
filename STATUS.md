@@ -9,7 +9,7 @@
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
 | v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
 | v0.4 build transparency | Production Pages deployment and visible build identity verified | `main` at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` |
-| v0.5 | App settings and simulated GA4 connection management implemented. Windows Cloud Run runbook prepared. | `develop` |
+| v0.5 | App settings and simulated GA4 connection management; manual acceptance passed and promotion approved; publication verification pending. | Tested `f302c6b8766941a534dfdc5a3a3bd38cb25a891c` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
@@ -72,6 +72,11 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - Browser-local application settings retain the editor on save and report per-app save time in Toronto. Chrome covered draft warnings, cancel, new app creation and safe migration.
 - Separate simulated GA4 bindings retain saved status and show read-only success, failure and expiry. Chrome tested each state and observed only local requests. The desktop live adapter and advertising simulation remain separate.
 - The PowerShell deployment runbook was syntax-checked on Windows and is ready for review. No Cloud Run resources or billing were enabled. [Deployment runbook](DEPLOYMENT.md)
+
+## v0.5 release approval and next milestone
+
+- Grant reported successful acceptance testing and explicitly approved v0.5 production promotion on December 5, 2026. CI run 47535381282 passed at the tested revision. Rollback baseline: `e4d9c447b53a66ef699b21aaacdad16ccaaffd96`.
+- Next: v0.6 secure hosted development pilot, synthetic first, then separately authorized read-only BrushBeats DEV GA4. The existing Cloud Run proposal is not authorization to provision resources, link billing or enable hosted live reads. Verify the v0.5 public build and header before adding its release ledger entry.
 
 ## Development synchronization
 

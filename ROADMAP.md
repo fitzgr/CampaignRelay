@@ -37,6 +37,19 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Design shared, environment-bound account connections and app-specific campaign mappings. Keep private account IDs out of the public repository and browser storage.
 - Preserve local simulation. Google Ads account discovery, provider access and spending require separate approval. [Architecture](ARCHITECTURE.md)
 
+## v0.6 — secure hosted development pilot (next)
+
+- Review the Cloud Run runbook, validate current prerequisites and costs, and prepare the private authenticated fixture deployment. Obtain explicit approval for project, billing, region and invitee before provisioning.
+- Verify real IAP access, rejection of anonymous and uninvited identities, revocation, tenant/environment isolation, immutable builds, logging and rollback on the deployed fixture revision.
+- Enable hosted read-only BrushBeats DEV GA4 only after separate approval and successful security validation. Keep public Pages deployments synthetic.
+
+## Later release milestones (planning)
+
+- v0.7: AI growth intelligence.
+- v0.8: Google Ads integration, read-only first; spending separately approved.
+- v0.9: customer subscriptions, subject to billing approval.
+- v1.0: commercial SaaS launch.
+
 ## Hosted pilot follow-up
 
 - Define authentication, tenant isolation, server-side secret/OAuth lifecycle, data retention/deletion, audit, and privacy requirements.
