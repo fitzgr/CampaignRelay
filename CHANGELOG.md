@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Closed live pilot browser acceptance with the confirmed live-revision denial results, redacted audit correlation and verification of the query-string logging exclusion.
+
 - Added source-verified music, BPM and reminder rows, optional namespaced video diagnostics, and event freshness and coverage explanations to the authenticated analytics views.
 
 - Recorded the controlled BrushBeats DEV event coverage, confirmed unprefixed video names as primary, and documented reminder and historical reporting follow-ups. Clarified which browser security results apply to the fixture and live revisions.

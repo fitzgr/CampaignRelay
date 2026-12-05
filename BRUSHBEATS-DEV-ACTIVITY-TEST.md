@@ -33,6 +33,8 @@ The operator completed all 15 planned actions from 16:12 to 16:17 EST. The 16:18
 
 ## Reminder follow-up
 
+Both setting-change events remain unverified. Capture a new baseline immediately before the run, since a prior snapshot outside the rolling window cannot serve as its before comparison.
+
 1. Use the DEV browser with analytics consent enabled. Open settings for an existing reminder and privately note the current switch and frequency. Use a separate timestamped run so the changes can be compared with its own Realtime baseline.
 2. Flip the enabled switch to its opposite value. Confirm the UI shows the new value and note the Toronto time. Expect `routine_reminder_enabled_changed`. If the switch disables the frequency control, enable it again before the next step and note that second transition.
 3. Choose a frequency different from the currently displayed choice, such as Every brush to Morning. Confirm the displayed choice changed and note the time. Expect `routine_reminder_frequency_changed`. Opening the editor, adding a reminder with defaults, or reselecting its current value does not establish either transition.

@@ -58,6 +58,8 @@ The operator separately approved the styled fixture image from `2aba217ce7ad8812
 
 The operator formally accepted Stage D for the single-user pilot and separately accepted the same 47 HIGH findings for the exact read-only Stage E image from `3c72b6a20baeba013d066e02be3c3490f0d2cfc8`, index `sha256:70f7096cafa035373fe0f16c6b6100f3e97893f7d06e640f8d45786fea74f0fa`. Trivy 0.77.0 refreshed database 2 before upload and reported zero critical, new high and fixable high findings. Debian listed no fixes. Keep the January 4, 2027 reassessment deadline, or reassess sooner if fixes become available. The acceptance applies to this exact image and the single-user DEV scope.
 
+The reporting replacement at `636fae0e3c977b4d3d5a85650eb5a89304d490d6` was built locally for Linux AMD64 as image ID `sha256:c66f4036b918330e00515713af64c7c998b9f39c852d03ee5e66d4f60bca0b2a`. Trivy 0.77.0 with DB schema 2 updated December 5, 2026 at 19:07 UTC reported zero critical and zero fixable high findings. The 47 high findings across 11 advisories matched the deployed image's predeployment high findings by advisory, package, installed version and fix status. The local CycloneDX SBOM and scan were generated from this image. The prior risk acceptance applies to the deployed image. This replacement requires separate approval and remains local.
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.
