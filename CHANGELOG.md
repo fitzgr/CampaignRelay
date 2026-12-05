@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Recorded the controlled live smoke pass, closed the temporary review route, and separated server latency and logging evidence from the remaining sustained-rollout checks.
+
 - Recorded all 13 authenticated fixture passes, removed the temporary fixture route, and staged the untagged live candidate at zero traffic.
 
 - Verified the approved image in Artifact Registry and staged a private Toronto fixture revision at zero traffic. The v0.6 live pilot remains active.
