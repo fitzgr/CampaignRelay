@@ -2,6 +2,9 @@
 
 ## v0.2.0 — development (not released)
 
+- Added field-specific provider ID validation in both environments. Rejected saves preserve the existing configuration.
+- Recover stale workspace selections and malformed browser records while preserving valid apps and their settings.
+- Added regression coverage for validation and storage recovery.
 - Added browser-local application onboarding with add, edit, remove and application/environment switching.
 - Added separate production and development URLs, GA4 property IDs and optional Ads customer IDs, plus business goals, CAD budget, time zone and currency.
 - Seeded fictional BrushBeats and generic Sample SaaS workspaces while preserving synthetic dashboard and campaign simulation.

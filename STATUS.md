@@ -39,6 +39,14 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 - `.env.example` contains only fixture defaults and an empty optional impersonation-target setting. No credentials or provider data were added.
 - No Google provider queries, Ads calls/mutations, production analytics changes, billing, paid service provisioning, main merge, or deployment were performed.
 
+## Onboarding review fixes
+
+- Invalid provider IDs display field-specific feedback for the selected configuration field. Rejected edits preserve the previously saved application.
+- Startup repairs a missing or stale application selection. It preserves identifiable saved apps and valid settings when other records are malformed, and restores the demo seeds if no app can be recovered.
+- Validation passed on the local development preview at http://127.0.0.1:8090/ using Chrome mouse and keyboard events. Covered rejected GA4 and Ads IDs, preserved settings, a corrected save, reload with malformed storage and a stale selection, and workspace switching with the Development indicator visible.
+- Automated checks passed with 8 Node tests and 18 pytest tests. Ruff and mypy passed. pytest reported the existing Starlette deprecation warning.
+- A separate static Cloudflare Pages project is proposed for the development preview. Production GitHub Pages continues to track `main:/docs`. No development hosting has been provisioned.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. Current local and remote `develop` SHAs are recorded in the completion report; `main` remains the v0.1.0 release. No merge into `main` or deployment was performed.

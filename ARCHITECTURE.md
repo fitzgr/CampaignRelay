@@ -23,6 +23,12 @@ Use a preview → approval → execution → verification sequence for future pr
 
 Initial recommendation: retain Pages for this demo and evaluate Cloud Run against Render for the first authenticated Python backend. Choose only after defining tenant isolation, OAuth token lifecycle, data residency/retention, backup, and monthly cost requirements. No paid resources were provisioned for v0.2.
 
+## Separate static development preview proposal
+
+- Keep the public GitHub Pages release on `main:/docs`. The public release and `develop` keep their own commit histories. GitHub allows one Pages site per repository, so a GitHub Pages development site would require a separate repository. Its default URL would share the production origin and therefore browser storage. [GitHub Pages site limits and URL format](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+- Use a dedicated free-tier Cloudflare Pages project for the synthetic preview. Bind its primary deployment to `develop`, disable other branch previews, and publish the static files in `docs`. The project would have a stable HTTPS `pages.dev` hostname, an independent deployment history and browser storage isolated by origin. The preview retains the v0.2 development label and visible application environment selector. [Static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) · [Branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/) · [Plan limits](https://developers.cloudflare.com/pages/platform/limits/)
+- After approval, start with a tested `develop` SHA and record the preview URL and deployed revision. Keep a known-good revision for rollback. The preview requires only static hosting and a scoped GitHub connection.
+
 ## MCP and provider status
 
 CampaignRelay is not itself an MCP server and the static SaaS prototype has no MCP integration. The desktop app currently connects to GA4 using the official Data API client directly; it does not call an MCP server at runtime. The separately maintained Google Analytics MCP connector is a development/reference integration and is not bundled as an application dependency. Codex may use connected GA4 MCP tools for authorized read-only diagnostics, but those tool calls are not part of the shipped app.

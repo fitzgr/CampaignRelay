@@ -16,7 +16,7 @@
 - Document provider interface seams and hosting trade-offs without provisioning.
 - Preserve the desktop fixture workflow and opt-in read-only BrushBeats Dev GA4 adapter.
 
-Remaining before review: run Python and browser tests, inspect desktop/mobile layouts, then publish the tested work to `develop` only. v0.2 remains a prototype and is not a production SaaS backend.
+The onboarding review fixes have local automated and Chrome interaction coverage. The next hosting decision is whether to provision the separate development preview described in [ARCHITECTURE.md](ARCHITECTURE.md). v0.2 remains a synthetic prototype.
 
 ## v0.3 — recommended next steps
 

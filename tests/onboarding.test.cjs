@@ -47,10 +47,74 @@ test('removes an app and prevents deleting the final app', () => {
 
 test('persists no credential, API key or access token fields', () => {
   const { store, local } = makeStore();
-  const app = store.add({ ...sample('Safe'), accessToken: 'must-not-store', apiKey: 'must-not-store', oauthCredential: 'must-not-store', environments: { production: { websiteUrl: 'https://prod.example', googleAnalyticsPropertyId: 'ya29.must-not-store', googleAdsCustomerId: 'AIza-must-not-store' }, development: sample('Safe').environments.development } });
+  const app = store.add({
+    ...sample('Safe'),
+    accessToken: 'must-not-store',
+    apiKey: 'must-not-store',
+    oauthCredential: 'must-not-store'
+  });
   const saved = local.getItem('campaignrelay.demo.apps.v1');
   assert.equal(saved.includes('must-not-store'), false);
-  assert.equal(app.environments.production.googleAnalyticsPropertyId, '');
-  assert.equal(app.environments.production.googleAdsCustomerId, '');
   assert.deepEqual(Object.keys(app).sort(), ['businessObjective', 'currency', 'demoProfile', 'description', 'environments', 'id', 'monthlyBudgetCAD', 'name', 'primaryConversionGoal', 'timeZone', 'type'].sort());
+});
+
+test('rejects invalid IDs in either environment without replacing saved settings', () => {
+  const { store, local } = makeStore();
+  const app = store.add(sample('Saved app'));
+  const before = local.getItem('campaignrelay.demo.apps.v1');
+  for (const environment of ['production', 'development']) {
+    for (const [field, message] of [
+      ['googleAnalyticsPropertyId', /GA4 property ID/],
+      ['googleAdsCustomerId', /Google Ads customer ID/]
+    ]) {
+      const invalid = sample('Rejected edit');
+      invalid.environments[environment][field] = 'invalid-id';
+      assert.throws(() => store.update(app.id, invalid), message);
+      assert.throws(() => store.add(invalid), message);
+    }
+  }
+  assert.equal(store.get(app.id).name, 'Saved app');
+  assert.equal(local.getItem('campaignrelay.demo.apps.v1'), before);
+  assert.equal(makeStore(local).store.get(app.id).environments.development.googleAdsCustomerId, '333');
+});
+
+test('repairs and persists a stale application selection on startup', () => {
+  const { local } = makeStore();
+  local.setItem('campaignrelay.demo.selected.v1', 'deleted-app');
+  local.setItem('campaignrelay.demo.environment.v1', 'development');
+  const { store } = makeStore(local);
+  assert.equal(store.selected(), store.list()[0].id);
+  assert.equal(store.get(store.selected()).name, 'BrushBeats');
+  assert.equal(local.getItem('campaignrelay.demo.selected.v1'), store.selected());
+  assert.equal(store.environment(), 'development');
+});
+
+test('recovers valid records and nested settings from malformed browser data', () => {
+  const local = storage();
+  local.setItem('campaignrelay.demo.apps.v1', JSON.stringify([
+    null, false, [], { id: 'nameless' },
+    { id: 'saved', ...sample('Saved app') },
+    { id: 'saved', ...sample('Duplicate') },
+    { id: 'partial', name: 'Partial app', environments: {
+      production: { websiteUrl: 'https://valid.example', googleAnalyticsPropertyId: {} },
+      development: null
+    } }
+  ]));
+  local.setItem('campaignrelay.demo.selected.v1', 'saved');
+  const { store } = makeStore(local);
+  assert.deepEqual(Array.from(store.list(), app => app.name), ['Saved app', 'Partial app']);
+  assert.equal(store.selected(), 'saved');
+  assert.equal(store.get('saved').environments.production.googleAnalyticsPropertyId, '111');
+  assert.equal(store.get('partial').environments.production.websiteUrl, 'https://valid.example');
+  assert.equal(store.get('partial').environments.production.googleAnalyticsPropertyId, '');
+  assert.equal(store.get('partial').environments.development.websiteUrl, '');
+  assert.equal(JSON.parse(local.getItem('campaignrelay.demo.apps.v1')).length, 2);
+});
+
+test('restores demo apps when browser storage contains no recoverable records', () => {
+  const local = storage();
+  local.setItem('campaignrelay.demo.apps.v1', '[null, {}]');
+  const { store } = makeStore(local);
+  assert.deepEqual(Array.from(store.list(), app => app.name), ['BrushBeats', 'Sample SaaS']);
+  assert.equal(store.selected(), 'brushbeats-demo');
 });
