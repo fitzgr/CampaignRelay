@@ -67,6 +67,7 @@ def content_policy(html: str = "") -> str:
 def pilot_navigation(active: str) -> str:
     links = (
         ("/analytics", "Pilot analytics"),
+        ("/growth", "Growth Intelligence"),
         ("/demo/", "Synthetic workspace"),
         ("/history", "Build history"),
     )

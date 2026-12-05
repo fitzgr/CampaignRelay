@@ -82,6 +82,10 @@ Simulation remains a local calculation using assumed budget, CPC and conversion 
 
 On the future pilot origin, **Pilot analytics** serves authenticated, server-bound BrushBeats development reporting. **Synthetic workspace** serves the existing browser-local demo and cannot change server authorization. The application permits authenticated top-level browser navigations after IAP redirects and rejects cross-site analytics API reads. IAP identity and scope checks still run on the navigated pages. Fixture mode remains the hosted default. Hosted live code already reuses the read-only ADC impersonation adapter, but remains behind the server's explicit live gate. [Provisioning proposal](DEPLOYMENT.md)
 
+## v0.7 Growth Intelligence
+
+The server constructs an application event profile and passes scoped aggregate snapshots to deterministic rules. The application reuses the existing authorization and rate limit on `/growth`. The public build renders the same presentation from synthetic inputs only. Findings and optional future interpretations are separate. No snapshots, provider responses or recommendations are persisted. [Implementation plan](V0.7.md)
+
 ## MCP and provider status
 
 CampaignRelay is not itself an MCP server and the static SaaS prototype has no MCP integration. The desktop app currently connects to GA4 using the official Data API client directly; it does not call an MCP server at runtime. The separately maintained Google Analytics MCP connector is a development/reference integration and is not bundled as an application dependency. Codex may use connected GA4 MCP tools for authorized read-only diagnostics, but those tool calls are not part of the shipped app.

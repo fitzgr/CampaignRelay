@@ -60,6 +60,10 @@ The operator formally accepted Stage D for the single-user pilot and separately 
 
 The reporting replacement at `636fae0e3c977b4d3d5a85650eb5a89304d490d6` was built locally for Linux AMD64 as image ID `sha256:c66f4036b918330e00515713af64c7c998b9f39c852d03ee5e66d4f60bca0b2a`. Trivy 0.77.0 with DB schema 2 updated December 5, 2026 at 19:07 UTC reported zero critical and zero fixable high findings. The 47 high findings across 11 advisories matched the deployed image's predeployment high findings by advisory, package, installed version and fix status. The local CycloneDX SBOM and scan were generated from this image. The prior risk acceptance applies to the deployed image. This replacement requires separate approval and remains local.
 
+## v0.7 Growth Intelligence boundary
+
+The same-origin pilot view inherits IAP, no-store, request limits, stream binding and redacted logging. Aggregates remain request-local and no data crosses into an AI service. The static Growth Intelligence snapshot uses synthetic inputs only. Any hosted replacement requires exact-image review and separate authorization. [Deployment gate](V0.7.md#validation-and-rollout-gate)
+
 ## Google Ads boundaries
 
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.

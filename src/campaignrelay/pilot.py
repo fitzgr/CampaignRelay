@@ -19,7 +19,9 @@ ISSUER = "https://cloud.google.com/iap"
 BINDING = ("brushbeats", "brushbeats", "development")
 AUDIT = logging.getLogger("uvicorn.error.campaignrelay.audit")
 _ALLOWED_DIAGNOSTICS = frozenset({"connection", "report", "realtime"})
-PAGES = frozenset({"/", "/analytics", "/history", "/demo/", "/demo/index.html", "/demo/history.html"})
+PAGES = frozenset({
+    "/", "/analytics", "/growth", "/history", "/demo/", "/demo/index.html", "/demo/history.html", "/demo/growth.html",
+})
 _assertion = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}")
 
 

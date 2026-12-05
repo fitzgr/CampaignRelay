@@ -91,6 +91,17 @@ def _configured_events(variable: str, default: str) -> tuple[str, ...]:
     return names
 
 
+def configured_goals() -> tuple[str, ...]:
+    return _configured_events("CAMPAIGNRELAY_GA4_GOALS", "brushing_completed,flossing_completed")
+
+
+def configured_funnel() -> tuple[str, ...]:
+    steps = _configured_events("CAMPAIGNRELAY_GA4_FUNNEL", "brushing_started,brushing_completed")
+    if len(steps) < 2:
+        raise HTTPException(503, "A configured funnel requires at least two steps")
+    return steps
+
+
 def tracked_events() -> tuple[str, ...]:
     value = os.getenv("CAMPAIGNRELAY_GA4_EXTRA_EVENTS")
     if not value:
@@ -172,10 +183,8 @@ def analytics_report(workspace: str, environment: str, days: Days = Days.WEEKLY,
             "note": "Demo reporting is available in the local readiness dashboard.",
         }
 
-    goals = _configured_events("CAMPAIGNRELAY_GA4_GOALS", "brushing_completed,flossing_completed")
-    steps = _configured_events("CAMPAIGNRELAY_GA4_FUNNEL", "brushing_started,brushing_completed")
-    if len(steps) < 2:
-        raise HTTPException(503, "A configured funnel requires at least two steps")
+    goals = configured_goals()
+    steps = configured_funnel()
     try:
         adapter = LiveGA4Dev()
         report = adapter.fetch_dashboard(

@@ -69,6 +69,21 @@ def mocked_live(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                 ],
             })
 
+        def batch_run_reports(self, *, request: beta.BatchRunReportsRequest,
+                              **options: object) -> beta.BatchRunReportsResponse:
+            state.calls.append(request)
+            return beta.BatchRunReportsResponse(reports=[
+                beta.RunReportResponse(rows=[row([state.stream, "Organic Search"], ["26"])]),
+                beta.RunReportResponse(
+                    rows=[row([state.stream, "new"], ["28"]), row([state.stream, "returning"], ["20"])],
+                    metadata={"subject_to_thresholding": state.limited},
+                ),
+                beta.RunReportResponse(rows=[
+                    row([state.stream, "video_progress"], ["22"]),
+                    row([state.stream, "en.video_progress"], ["35"]),
+                ]),
+            ])
+
         def run_realtime_report(self, *, request: beta.RunRealtimeReportRequest, **options: object) -> beta.RunRealtimeReportResponse:
             state.calls.append(request)
             if len(request.metrics) == 3:
@@ -256,3 +271,41 @@ def test_video_diagnostics_and_event_coverage_are_reported_separately(
     html = client.get("/analytics?view=today").text
     assert "GA4 returned an incomplete event inventory" in html
     assert "Confirm a reporting delay by comparing" in html
+
+
+def test_growth_reuses_dev_binding_for_both_periods(
+    mocked_live: SimpleNamespace, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from campaignrelay import growth_routes
+
+    monkeypatch.setattr(growth_routes, "LiveGA4Dev", analytics.LiveGA4Dev)
+    assert TestClient(app).get("/growth").status_code == 401
+    assert not mocked_live.calls
+    client = authenticated_client()
+    page = client.get("/growth?days=7")
+    assert page.status_code == 200 and page.headers["Cache-Control"] == "no-store"
+    assert "LIVE GA4" in page.text and "Example Studio" not in page.text
+    core = [call for call in mocked_live.calls if isinstance(call, beta.RunReportRequest)]
+    assert len(core) == 4
+    assert {(call.date_ranges[0].start_date, call.date_ranges[0].end_date) for call in core} == {
+        ("2026-11-27", "2026-12-03"), ("2026-11-20", "2026-11-26"),
+    }
+    for call in core:
+        assert call.property == f"properties/{DEV_PROPERTY_ID}"
+        assert call.dimension_filter.filter.string_filter.value == DEV_STREAM_ID
+    batch = next(call for call in mocked_live.calls if isinstance(call, beta.BatchRunReportsRequest))
+    assert batch.property == f"properties/{DEV_PROPERTY_ID}"
+    assert len(batch.requests) == 3
+    for call in batch.requests[:2]:
+        assert call.dimension_filter.filter.string_filter.value == DEV_STREAM_ID
+    scope, features = batch.requests[2].dimension_filter.and_group.expressions
+    assert scope.filter.string_filter.value == DEV_STREAM_ID
+    assert "video_progress" in features.filter.in_list_filter.values
+    assert "en.video_progress" not in features.filter.in_list_filter.values
+    assert "Organic Search" in page.text and "Review the return experience" in page.text
+    mocked_live.limited = True
+    assert "Review the return experience" not in client.get("/growth").text
+    mocked_live.fail = True
+    failed = client.get("/growth")
+    assert "DISCONNECTED" in failed.text and "Example Studio" not in failed.text
+    assert "private provider response" not in failed.text

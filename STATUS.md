@@ -155,6 +155,11 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - The approved v0.6 single-user live pilot passed functional and hosted browser security acceptance. The two unverified reminder events and the processed December 5 comparison remain BrushBeats DEV analytics follow-ups. Keep the January 4, 2027 vulnerability reassessment deadline, or reassess sooner if fixes become available. Keep the styled fixture rollback available. A replacement deployment or production promotion requires separate approval.
 - A replacement reporting build adds source-verified music and reminder rows, separates optional namespaced video diagnostics from the primary video rows, and explains GA4 event coverage and freshness in both reporting views. It requires exact-image scan review and separate deployment approval. The currently approved live revision remains active.
 
+## v0.7.0-dev Growth Intelligence
+
+- Stage A analytics health, Stage B opportunity analysis and the deterministic Stage C provider are implemented with an initial same-origin dashboard. The static development preview uses a synthetic snapshot of the same UI. Advertising readiness is measurement-only. See [V0.7.md](V0.7.md) for evidence rules, next milestones and the rollout gate.
+- The approved v0.6 live pilot and its two fixture rollback revisions are preserved. Reminder instrumentation and the processed December 5 comparison are independent v0.6 follow-ups.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

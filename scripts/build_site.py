@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
@@ -10,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from campaignrelay.build_info import build_header, history, history_page, source_build  # noqa: E402
+from campaignrelay.growth_ui import DEMO_PROFILE, demo_snapshots, render_growth  # noqa: E402
 
 START, END = "<!-- BUILD HEADER START -->", "<!-- BUILD HEADER END -->"
 
@@ -34,12 +36,23 @@ def main() -> None:
     _, end, after = rest.partition(END)
     if not found or not end:
         raise SystemExit("Build header markers missing")
-    (output / "index.html").write_text(before + header + after, encoding="utf-8")
+    landing = (before + header + after).replace(
+        '<nav aria-label="Workspace sections">', '<nav aria-label="Workspace sections">'
+        '<a href="./growth.html" style="align-self:center;padding:0 .8rem;white-space:nowrap">Growth Intelligence</a>',
+        1,
+    )
+    (output / "index.html").write_text(landing, encoding="utf-8")
     (output / "onboarding.js").write_bytes((ROOT / "docs/onboarding.js").read_bytes())
     (output / "history.html").write_text(
         history_page(info, entries, home="./", header=header), encoding="utf-8",
     )
     (output / "build.json").write_text(json.dumps(info), encoding="utf-8")
+    now = datetime.now(timezone.utc)
+    current, previous = demo_snapshots(now)
+    (output / "growth.html").write_text(render_growth(
+        DEMO_PROFILE, current, previous, now=now, header=header,
+        navigation='<nav style="padding:.8rem 1rem"><a href="./">Synthetic workspace</a></nav>',
+    ), encoding="utf-8")
     if args.target == "pilot":
         # This UI and backend share a source revision today. They retain separate identities.
         (output / "backend.json").write_text(json.dumps(info), encoding="utf-8")

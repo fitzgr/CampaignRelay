@@ -12,6 +12,7 @@
 !dist/index.html
 !dist/onboarding.js
 !dist/history.html
+!dist/growth.html
 !dist/build.json
 !dist/backend.json
 !dist/history.json

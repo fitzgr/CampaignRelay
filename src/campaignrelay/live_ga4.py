@@ -15,7 +15,8 @@ from google.analytics.data import BetaAnalyticsDataClient
 from google.analytics.data_v1alpha import AlphaAnalyticsDataClient
 from google.analytics.data_v1alpha import types as alpha
 from google.analytics.data_v1beta.types import (
-    DateRange, Dimension, Filter, FilterExpression, MinuteRange, Metric,
+    BatchRunReportsRequest, DateRange, Dimension, Filter, FilterExpression, FilterExpressionList,
+    MinuteRange, Metric,
     RunRealtimeReportRequest, RunReportRequest,
 )
 
@@ -134,7 +135,8 @@ class LiveGA4Dev:
     def _client(self) -> Any:
         return self._client_factory(credentials=self._credentials())
 
-    def fetch_funnel(self, *, start: str, end: str, steps: tuple[str, ...]) -> dict[str, int]:
+    def fetch_funnel(self, *, start: str, end: str, steps: tuple[str, ...],
+                     rpc_timeout: float = 10) -> dict[str, int]:
         """Run a closed funnel of ordered GA4 events scoped to the same web stream."""
         stream_filter = alpha.FilterExpression(filter=alpha.Filter(
             field_name="streamId",
@@ -156,7 +158,7 @@ class LiveGA4Dev:
                         ),
                     ) for event in steps
                 ]),
-            ), timeout=10, retry=None)
+            ), timeout=rpc_timeout, retry=None)
             table = response.funnel_table
             if not table.rows:
                 return {}
@@ -178,16 +180,17 @@ class LiveGA4Dev:
             raise LiveGA4Error("api_error", type(exc).__name__) from None
 
     def fetch_dashboard(self, *, days: int, property_id: str, stream_id: str,
-                        connection_only: bool = False, today: bool = False) -> dict[str, Any]:
+                        connection_only: bool = False, today: bool = False, previous: bool = False,
+                        rpc_timeout: float = 10) -> dict[str, Any]:
         if (property_id, stream_id) != (DEV_PROPERTY_ID, DEV_STREAM_ID):
             raise ValueError("Only the authorized BrushBeats development property and stream are allowed")
-        if days not in (1, 7, 30) or (today and days != 1):
+        if days not in (1, 7, 30) or (today and (days != 1 or previous)):
             raise ValueError("Reporting window must be 1, 7 or 30 days")
 
         fetched_at = self._clock().astimezone(timezone.utc)
         end = fetched_at.astimezone(ZoneInfo("America/Toronto")).date()
         if not today:
-            end -= timedelta(days=1)
+            end -= timedelta(days=1 + (days if previous else 0))
         start = end - timedelta(days=days - 1)
         date_range = DateRange(start_date=start.isoformat(), end_date=end.isoformat())
         stream_filter = _stream_filter(stream_id)
@@ -199,7 +202,7 @@ class LiveGA4Dev:
                 dimensions=[Dimension(name="streamId")],
                 metrics=[Metric(name=name) for name in metric_names],
                 dimension_filter=stream_filter, keep_empty_rows=True, limit=2,
-            ), timeout=10, retry=None)
+            ), timeout=rpc_timeout, retry=None)
             rows = list(totals.rows)
             if len(rows) > 1 or any(row.dimension_values[0].value != stream_id for row in rows):
                 raise LiveGA4Error("api_error", "UnexpectedStream")
@@ -222,7 +225,7 @@ class LiveGA4Dev:
                 dimensions=[Dimension(name="streamId"), Dimension(name="eventName")],
                 metrics=[Metric(name="eventCount")], dimension_filter=stream_filter,
                 keep_empty_rows=True, limit=10000,
-            ), timeout=10, retry=None)
+            ), timeout=rpc_timeout, retry=None)
             counts: dict[str, int] = {}
             for row in events.rows:
                 if row.dimension_values[0].value != stream_id:
@@ -239,6 +242,54 @@ class LiveGA4Dev:
             raise
         except (DefaultCredentialsError, RefreshError, Unauthenticated) as exc:
             raise LiveGA4Error("authentication_error", type(exc).__name__) from None
+        except Exception as exc:
+            raise LiveGA4Error("api_error", type(exc).__name__) from None
+
+    def fetch_growth_segments(
+        self, *, start: date, end: date, features: tuple[str, ...], rpc_timeout: float = 5,
+    ) -> dict[str, dict[str, int]]:
+        """Return supported aggregate segments for the fixed DEV binding."""
+        if not 0 <= (end - start).days < 30 or not features or len(features) > 10:
+            raise ValueError("Invalid growth segment request")
+        stream = _stream_filter(DEV_STREAM_ID)
+        feature_filter = FilterExpression(and_group=FilterExpressionList(expressions=[
+            stream, FilterExpression(filter=Filter(
+                field_name="eventName", in_list_filter=Filter.InListFilter(values=features, case_sensitive=True),
+            )),
+        ]))
+        kinds = ("channels", "audience", "features")
+        dimensions = ("sessionDefaultChannelGroup", "newVsReturning", "eventName")
+        try:
+            response = self._client().batch_run_reports(request=BatchRunReportsRequest(
+                property=f"properties/{DEV_PROPERTY_ID}",
+                requests=[
+                    RunReportRequest(
+                        date_ranges=[DateRange(start_date=start.isoformat(), end_date=end.isoformat())],
+                        dimensions=[Dimension(name="streamId"), Dimension(name=dimension)],
+                        metrics=[Metric(name="activeUsers")], dimension_filter=scope, limit=100,
+                    )
+                    for dimension, scope in zip(dimensions, (stream, stream, feature_filter), strict=True)
+                ],
+            ), timeout=rpc_timeout, retry=None)
+            result: dict[str, dict[str, int]] = {}
+            for kind, report in zip(kinds, response.reports, strict=True):
+                if any(row.dimension_values[0].value != DEV_STREAM_ID for row in report.rows):
+                    raise LiveGA4Error("api_error", "UnexpectedStream")
+                if (report.metadata.subject_to_thresholding or report.metadata.data_loss_from_other_row
+                        or report.row_count > len(report.rows)):
+                    continue
+                result[kind] = {
+                    row.dimension_values[1].value: int(row.metric_values[0].value)
+                    for row in report.rows
+                    if row.dimension_values[1].value != "(not set)"
+                    and (kind != "features" or row.dimension_values[1].value in features)
+                }
+            if "audience" in result:
+                segments = result["audience"]
+                result["audience"] = {key.title(): segments[key] for key in ("new", "returning") if key in segments}
+            return result
+        except LiveGA4Error:
+            raise
         except Exception as exc:
             raise LiveGA4Error("api_error", type(exc).__name__) from None
 

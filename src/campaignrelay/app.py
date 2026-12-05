@@ -19,6 +19,7 @@ from campaignrelay.build_ui import (
 )
 
 from campaignrelay.analytics import analytics_mode as _mode, authenticated, router as analytics_router
+from campaignrelay.growth_routes import router as growth_router
 
 from campaignrelay.workflow import DateWindow, validate_report_access
 from campaignrelay.providers import select_analytics_provider
@@ -29,6 +30,7 @@ from campaignrelay.live_ga4 import (
 
 app = FastAPI(title="CampaignRelay", version=__version__, docs_url=None, redoc_url=None)
 app.include_router(analytics_router)
+app.include_router(growth_router)
 
 
 pilot_limit = pilot.PilotLimit()
@@ -85,7 +87,7 @@ async def _pilot_request(
         pilot.AUDIT.warning("pilot_access decision=denied reason=binding")
         return _pilot_response(request, 403, "Application scope denied")
     try:
-        if request.url.path == "/analytics" or request.url.path.startswith("/api/analytics/"):
+        if request.url.path in {"/analytics", "/growth"} or request.url.path.startswith("/api/analytics/"):
             if not pilot_limit.acquire():
                 pilot.AUDIT.warning("pilot_access decision=denied reason=rate_limit")
                 return _pilot_response(request, 429, "Retry later")
@@ -173,7 +175,7 @@ def versions() -> str:
 @app.get("/demo/", include_in_schema=False)
 @app.get("/demo/{asset}", include_in_schema=False)
 def demo(asset: str = "index.html") -> Response:
-    files = {"index.html": "text/html", "history.html": "text/html",
+    files = {"index.html": "text/html", "history.html": "text/html", "growth.html": "text/html",
              "onboarding.js": "text/javascript", "build.json": "application/json"}
     if not pilot_runtime() or asset not in files:
         raise HTTPException(404)

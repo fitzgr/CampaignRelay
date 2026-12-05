@@ -76,5 +76,11 @@ p { margin: .45rem 0 .75rem; }
 .analytics-metrics .analytics-card { margin: 0; }
 .analytics-metrics dd { margin: .2rem 0 0; font-weight: 750; font-size: 1.35rem; }
 .table-wrap { overflow-x: auto; }
+.growth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-bottom: .85rem; }
+.growth-grid .analytics-card { margin-bottom: 0; }
+.analytics-card article + article { border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .65rem; }
+@media (max-width: 700px) {
+    .growth-grid { grid-template-columns: minmax(0, 1fr); }
+}
 table { border-collapse: collapse; width: 100%; text-align: left; }
 th, td { padding: .65rem .45rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }

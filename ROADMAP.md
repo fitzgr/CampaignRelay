@@ -43,9 +43,17 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Verify real IAP access, rejection of anonymous and uninvited identities, revocation, tenant/environment isolation, immutable builds, logging and rollback on the deployed fixture revision.
 - Enable hosted read-only BrushBeats DEV GA4 only after separate approval and successful security validation. Keep public Pages deployments synthetic. [Stage E implementation plan](STAGE-E.md)
 
-## Later release milestones (planning)
+## v0.7 — Growth Intelligence
 
-- v0.7: AI growth intelligence.
+- Stage A builds an extensible analytics health engine for freshness, event coverage, conversion readiness and evidence-backed delay detection.
+- Stage B compares adjacent completed periods and analyzes engagement, ordered funnels and authorized feature and audience aggregates.
+- Stage C ships deterministic evidence-backed recommendations. An optional explanation provider is a future, approval-gated extension.
+- Stage D starts with measurement readiness and an experiment checklist. Keyword themes, messaging hypotheses and hypothetical budget scenarios are follow-ups.
+- Stage E adds a same-origin Growth Intelligence dashboard and a synthetic public preview. Hosted rollout requires approval of the exact scanned image.
+
+See the [v0.7 implementation plan](V0.7.md). The approved v0.6 live revision and fixture rollback revisions remain the hosted baselines. The BrushBeats reminder and historical processing investigations are independent.
+
+## Later release milestones (planning)
 - v0.8: Google Ads integration, read-only first; spending separately approved.
 - v0.9: customer subscriptions, subject to billing approval.
 - v1.0: commercial SaaS launch.

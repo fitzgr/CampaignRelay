@@ -166,6 +166,21 @@ def test_metadata_identity_and_hosted_live_default(pilot_app: SimpleNamespace, m
     assert client.get(f"{BASE}/report", headers=headers()).status_code == 503
 
 
+def test_growth_pilot_boundary_and_fixture(pilot_app: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:
+    client, headers = pilot_app.client, pilot_app.headers
+    assert client.get("/growth").status_code == 401
+    assert client.get("/growth", headers=headers(exp=pilot_app.issued)).status_code == 401
+    assert client.get("/growth", headers={**headers(), "Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert client.get("/growth/production", headers=headers()).status_code == 403
+    page = client.get("/growth?days=30", headers=headers())
+    assert page.status_code == 200 and page.headers["Cache-Control"] == "no-store"
+    assert all(text in page.text for text in ("DEMO DATA", "Growth Intelligence", "Advertising Readiness",
+                                              "v0.4.0-dev", "v0.5.0-dev"))
+    monkeypatch.setattr(app_module, "pilot_limit", pilot.PilotLimit(requests=1))
+    assert client.get("/growth", headers=headers()).status_code == 200
+    assert client.get("/growth", headers=headers()).status_code == 429
+
+
 def test_pilot_request_admission_limit(pilot_app: SimpleNamespace, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(app_module, "pilot_limit", pilot.PilotLimit(requests=1, parallel=1))
     assert pilot_app.client.get(f"{BASE}/report", headers=pilot_app.headers()).status_code == 200

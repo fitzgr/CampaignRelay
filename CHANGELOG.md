@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0 — development
+
+- Added analytics health and comparable-period growth analysis, ordered funnel and audience signals, and explainable deterministic recommendations.
+- Added a private Growth Intelligence dashboard and a synthetic public preview using the same presentation. Advertising readiness remains planning-only.
+
 ## v0.6.0 — development
 
 - Closed live pilot browser acceptance with the confirmed live-revision denial results, redacted audit correlation and verification of the query-string logging exclusion.
