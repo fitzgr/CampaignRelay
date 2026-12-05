@@ -5,6 +5,7 @@
 - Added authenticated local analytics with a read-only connection probe, daily, seven-day and thirty-day reporting, configurable goals and ordered funnels, and Realtime diagnostics.
 - Pinned live access to the BrushBeats development workspace and verified numeric stream. Protected the original live routes with the same local authentication.
 - Made provider errors, zero counts, unobserved events and limited coverage explicit. Added mocked coverage for authorization, report semantics and provider failure.
+- Verified the connection, reporting windows, ordered funnel and Realtime with read-only BrushBeats Dev access.
 - Documented hosting options and requirements for an authenticated pilot.
 
 ## v0.2.0 — released

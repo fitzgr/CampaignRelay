@@ -7,7 +7,7 @@
 | SaaS v0.1.0 | Complete; public Pages site reported deployed and smoke-tested by Grant | `main`, release commit `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` |
 | Desktop readiness prototype | Existing local implementation preserved and integrated into `develop` | Local commit `afd83dfd85dfb2826ad45af29d50acc3df621575` |
 | v0.2 application onboarding | Merged and GitHub Pages deployment verified | [PR #1](https://github.com/fitzgr/CampaignRelay/pull/1), `df5b7101901e26302bb0aed7d58f5cb4788647a7` |
-| v0.3 secure live analytics | Local implementation tested with mock GA4 providers | `develop` |
+| v0.3 secure live analytics | Local implementation tested with mocks and the authorized BrushBeats Dev property | `develop` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
@@ -53,7 +53,8 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 ## v0.3 local validation
 
 - Local FastAPI serves an analytics dashboard at `/analytics` with the fixture default, authenticated live reads, and explicit disconnected states. The public Pages sites remain static.
-- Passed 25 Python tests with mocked provider requests, authorization and dashboard coverage, plus 8 Node tests, Ruff and mypy. In Chrome, onboarding loaded and campaign simulation completed at zero spend. The separate live BrushBeats Dev smoke test is pending clarification of the final GA4 restriction.
+- Passed 25 Python tests with mocked provider requests, authorization and dashboard coverage, plus 8 Node tests, Ruff and mypy. In Chrome, onboarding loaded and campaign simulation completed at zero spend.
+- On 2026-12-05, ran the read-only smoke test from `f0a110500ea5706356e7f824dd70fb1b685eea99` using the existing impersonation configuration. The connection probe confirmed the bound stream. Daily, seven-day and thirty-day reports returned live data with the ordered funnel available, and the Realtime request succeeded. The API rejected unauthenticated requests, production scope and a different stream before provider access. No analytics rows or credentials were retained in the repository.
 - The hosted backend design is documented in [ARCHITECTURE.md](ARCHITECTURE.md). No live backend was provisioned.
 
 ## Development synchronization

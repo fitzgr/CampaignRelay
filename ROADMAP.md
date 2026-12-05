@@ -21,7 +21,7 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 ## v0.3 — secure read-only analytics
 
 - Local development supports authenticated BrushBeats Dev reads, reporting windows, goal counts, ordered funnels and Realtime diagnostics. Fixture mode remains the default.
-- Verify the live connection against the authorized development property in a separate smoke test after the GA4 restriction is confirmed.
+- The authorized BrushBeats Dev smoke test passed for the connection, standard reports, ordered funnel and Realtime. See [STATUS.md](STATUS.md) for the verified revision.
 - Validate hosted controls with mocked identity and GA4 before serving live analytics. See the hosting plan in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Hosted pilot follow-up
