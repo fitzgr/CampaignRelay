@@ -57,6 +57,7 @@ jobs:
           mkdir -p dist/security
           docker save -o dist/security/ci.tar campaignrelay-ci
           docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=$PWD/dist/security,dst=/scan" \
             ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             --cache-dir /scan/cache image --input /scan/ci.tar --scanners vuln \
