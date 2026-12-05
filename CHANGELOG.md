@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the successful hosted existing-session IAP revocation test and verified restoration of the sole invite.
+
 - Deployed the approved styled fixture digest, verified the original revision rollback and restored traffic to the styled revision. Recorded the hosted IAP expiry test and reaffirmed the January security review deadline.
 
 - Styled the hosted analytics dashboard with responsive layouts, active reporting-window controls, and a prominent fixture and connection status.
