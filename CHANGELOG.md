@@ -2,6 +2,8 @@
 
 ## v0.7.0 — development
 
+- Recorded the final bounded operational test with measured provider quota and processing time, corroborated denial categories, and removal of the temporary review route.
+
 - Verified and staged the approved operational image at zero traffic with the existing DEV identity. The authenticated operational test remains gated.
 
 - Added privacy-safe Growth Intelligence RPC timing and quota accounting, distinct authorization denial categories, and isolated provider failure regression coverage.
