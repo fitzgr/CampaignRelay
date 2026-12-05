@@ -39,7 +39,13 @@ The operator completed those Console checks on December 5, 2026. Cloud Run traff
 
 The first hosted read was operator-confirmed at 15:53:51 EST on December 5, 2026. Readiness and the read-only connection passed, and the approved DEV stream had observed evidence. The connection used a 30-completed-day window. The operator subsequently passed all ten functional browser checks across reporting windows, feature analytics and ordered funnels. The remaining security checks are listed in the [acceptance record](STATUS.md#stage-e-first-authenticated-read-december-5-2026).
 
-Use the [BrushBeats DEV activity test](BRUSHBEATS-DEV-ACTIVITY-TEST.md) to check source event names against the stream-filtered Realtime and Today inventories. This controlled instrumentation check follows the dashboard functional pass. Keep provider results private.
+The [BrushBeats DEV activity test](BRUSHBEATS-DEV-ACTIVITY-TEST.md) passed the controlled run for core events and recorded 13 of 15 expected names in Realtime. The two reminder setting transitions and the processed December 5 comparison are follow-up checks. Keep provider counts and report rows private.
+
+### Reporting review
+
+The live dashboard already tracks `video_progress` and `video_complete` by default in both report views. Keep those as the primary video rows. The server-only extra-event setting can show `en.video_progress` and `en.video_complete` for explicit diagnostics. Keep the exact names distinct so a namespace does not double-count the primary video rows. No deployed configuration change is needed for the controlled test.
+
+A future dashboard update should add source-verified music, BPM and routine reminder names to the default BrushBeats event profile. The current default reminder names include generic aliases. A separate diagnostic inventory and an authenticated, bounded single-date report would make follow-up comparisons easier. Preserve the existing distinction between missing rows, explicit zero and unavailable data. These are reporting improvements, with no BrushBeats instrumentation change indicated by the current evidence.
 
 ## Implementation and validation
 

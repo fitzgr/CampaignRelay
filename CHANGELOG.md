@@ -2,6 +2,8 @@
 
 ## v0.6.0 — development
 
+- Recorded the controlled BrushBeats DEV event coverage, confirmed unprefixed video names as primary, and documented reminder and historical reporting follow-ups. Clarified which browser security results apply to the fixture and live revisions.
+
 - Recorded authenticated access restoration after the live expired-assertion test and added a source-pinned BrushBeats DEV activity matrix for Realtime and Today comparisons.
 
 - Recorded the operator-confirmed Stage E functional pass for all five reporting windows, four feature groups and ordered funnels.
