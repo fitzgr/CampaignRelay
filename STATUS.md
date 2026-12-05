@@ -23,11 +23,12 @@ The public site is <https://fitzgr.github.io/CampaignRelay/> and is served from 
 
 - Fetched `origin/main` at `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba` and `origin/develop` at `c0e98fbdfdb8d003cb0ab461209ee2e71ef0a043`.
 - Histories share a common ancestor. The desktop and SaaS commits had disjoint changed paths. Remote `develop` added `AGENTS.md` and `STATUS.md`, which overlapped with local untracked copies; those documents were compared and reconciled while preserving both versions' guidance.
-- Local `main` remains unchanged. The desktop implementation and both remote branches' histories are integrated on `develop`; this initial sync is published only to `develop`, not `main`.
-- Existing uncommitted desktop changes were preserved and included in the tested development baseline. No force-push or deployment was performed.
+- Local `main` remains unchanged at `afd83dfd85dfb2826ad45af29d50acc3df621575`; its desktop commit is included in `develop`. `origin/main` remains at the v0.1.0 release commit above.
+- Desktop implementation and both remote branches' histories are integrated on `develop`. The synchronization baseline was published to `origin/develop` at `8c41b0275e772870534b0fa58f3dd5c0d9879673`; this status refresh is published as a subsequent fast-forward on `develop` only.
+- Existing uncommitted desktop changes were preserved, tested, and committed on `develop`. No force-push or deployment was performed.
 
 ## Validation and next step
 
-The current desktop implementation was checked with Ruff (clean), mypy (no issues), and pytest (17 passed) during this synchronization. v0.2 feature development has not begun. Read `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md` before future implementation work.
+The current desktop implementation was checked with Ruff (clean), mypy (no issues), and pytest (17 passed) during this synchronization. The worktree was clean after the documentation and desktop baseline commits. v0.2 feature development has not begun. Read `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and `SECURITY.md` before future implementation work.
 
 For local SaaS preview, run `python -m http.server 8000 --directory docs`. For the desktop app, use the README's fixture or explicitly authorized live-GA4 startup instructions.
