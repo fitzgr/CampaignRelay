@@ -1,5 +1,12 @@
 # CampaignRelay project status — 2026-12-05
 
+## 2026-12-06 Search Console connectivity preflight
+
+- Operator-approved one-request connectivity trial was not dispatched because the local Google Cloud CLI did not supply a source credential to the guarded runner. No impersonated token was minted and no Search Console API request was made; HTTP status, duration and response contents are therefore unavailable.
+- Operator Console verification confirms the BrushBeats DEV URL-prefix property is ownership-verified with Restricted reader access; production access is not granted. Google is still processing the new property, so a later empty response must not be called zero activity or finalized data availability.
+- The private runner's approval flag and date window were reset. No public identity, credential, property report or provider payload was added. The next action is to restore/verify local CLI credential delivery, then obtain renewed approval before any request if needed.
+- The prepared Lighthouse trial remains offline and fixture-only. Google Ads Stage D remains a separate guarded proposal; no new provider calls or configuration changes were made.
+
 ## Releases and branches
 
 | Track | Status | Source |

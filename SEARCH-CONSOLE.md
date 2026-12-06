@@ -1,6 +1,6 @@
 # Search Console DEV read proposal
 
-No Search Console account or property was opened by CampaignRelay during preparation. The repository identifies the BrushBeats DEV website but does not establish that an existing Search Console property is suitable. A parent Domain property is too broad for this trial. The proposed exact binding is the HTTPS URL-prefix property `https://dev.brushbeats.ca/`, pending owner confirmation. A URL-prefix property only covers that protocol, hostname and URL prefix. [Search Console property types](https://support.google.com/webmasters/answer/34592)
+The operator verified in Search Console that the exact HTTPS URL-prefix property `https://dev.brushbeats.ca/` is ownership-verified, has Restricted reader access for the dedicated trial identity, and has no production property grant. The property is new and finalized performance availability has not been confirmed. A URL-prefix property only covers that protocol, hostname and URL prefix. [Search Console property types](https://support.google.com/webmasters/answer/34592)
 
 ## Operator walkthrough
 
@@ -16,3 +16,11 @@ The local adapter uses the fixed Search Analytics query on the approved URL-pref
 One aggregate can include clicks, impressions, CTR and average position. Empty, denied, quota, timeout, invalid response and explicit zeros stay distinct. On any failure, stop and seek approval before retrying. Record only sanitized result and timings. Search Console documents 1,200 queries/minute per site and per user and project limits of 40,000 queries/minute and 30 million/day, plus short- and long-term load limits. The one-request trial budget is the governing limit. [Search Analytics reference](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) · [Usage limits](https://developers.google.com/webmaster-tools/limits)
 
 For revocation, disable the local binding, stop the runner, and discard temporary credentials. In **Settings → Users and permissions**, remove the trial reader from the DEV prefix. Remove the service-account impersonation grant or revoke the dedicated OAuth grant, as applicable. Keep the property and existing ownership intact. Do not test revocation by querying another property or retrying without approval.
+
+## Connectivity-only approval status · 2026-12-06
+
+The operator approved one connectivity-only aggregate for 2026-11-27 through 2026-12-03 Pacific Time, Web search, finalized data, one five-minute `webmasters.readonly` impersonated token and one API attempt with a 10-second timeout. The test did **not** execute: the local Google Cloud CLI could list the authorized account, but did not provide a source credential to the guarded runner. No impersonated token was minted and no Search Console API request was sent. There is no HTTP status, response duration or populated/empty result to report. This is a local credential-preflight blocker, not a provider response. The private approval window was reset and the local runner process ended. Do not retry without checking local authentication and reconfirming the one-request approval if it has expired.
+
+If a later approved run succeeds, an empty response counts only as connectivity; it does not establish zero search activity or finalized data availability. Record only sanitized HTTP status, elapsed time, request count and empty/populated state. Do not record query, page, traffic or other returned values.
+
+After any future trial, revoke by removing the dedicated reader from the DEV URL-prefix in **Settings → Users and permissions** and removing the narrow `getAccessToken` impersonation binding from the reader service account in the isolated test project. Confirm both removals in Console, then disable and discard the ignored local trial configuration and temporary credentials. Do not remove property ownership, alter production, or use a provider request to verify revocation.
