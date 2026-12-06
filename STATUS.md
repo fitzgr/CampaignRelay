@@ -209,6 +209,8 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 ## v0.8.0-dev local advertising development
 
+- Stages A2–A4 add browser-local marketing profiles, four synthetic example businesses, deterministic recommendations, and guided prompts in the Marketing Advisor. Opening a suggestion creates an unsaved simulation and preserves saved drafts. Stage C remains gated, along with hosted MCP and natural-language model access.
+
 - The synthetic workspace introduces CampaignRelay's intelligent marketing positioning. The About disclosure keeps longer descriptions optional and identifies conversational AI and MCP as planned capabilities. The build, application and environment selectors and DEMO DATA notice remain visible when it is closed.
 
 - Stages A and B provide browser-local per-application campaign drafts, editable comparison scenarios, and scoped read-only fixture reports. Stage C is pending separate approval. See the [implementation and Stage C checklist](V0.8.md#stage-c-approval-checklist).

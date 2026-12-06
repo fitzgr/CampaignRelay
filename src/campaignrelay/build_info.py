@@ -17,7 +17,9 @@ REPOSITORY = "https://github.com/fitzgr/CampaignRelay"
 SHA = re.compile(r"[0-9a-f]{40}")
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("version", "environment", "branch", "commit", "built_at")
-DEMO_SCRIPTS = ("onboarding.js", "campaign.js", "ads.js", "advertising-ui.js")
+DEMO_SCRIPTS = (
+    "onboarding.js", "campaign.js", "ads.js", "advertising-ui.js", "marketing.js", "marketing-ui.js"
+)
 
 
 def git(root: Path, *args: str, fallback: str = "") -> str:

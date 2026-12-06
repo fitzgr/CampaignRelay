@@ -23,20 +23,31 @@
     return Math.round(amount * scale);
   }
 
+  function conversionValue(value) {
+    if (value === '' || value === null || value === undefined) return null;
+    return number(value, 'Estimated conversion value', 0, 1000000, 2) / 100;
+  }
+
   function calculate(input) {
     const days = number(input.days, 'Duration', 1, 90, 0);
     if (!['daily', 'total'].includes(input.budgetBasis)) throw new Error('Select a budget basis.');
     const budgetCents = number(input.budget, 'Hypothetical budget', 0, MAX_TOTAL, 2);
     const totalCents = input.budgetBasis === 'daily' ? budgetCents * days : budgetCents;
     if (totalCents > MAX_TOTAL * 100) throw new Error('The hypothetical total exceeds 10,000.');
+    const valuePerConversion = conversionValue(input.conversionValue);
     const scenarios = Object.fromEntries(CASES.map(label => {
       const assumptions = input.scenarios?.[label];
       const cpcCents = number(assumptions?.cpc, label + ' CPC', 0.01, 1000, 2);
       const basisPoints = number(assumptions?.rate, label + ' conversion rate', 0, 100, 2);
       const clicks = totalCents / cpcCents;
       const conversions = clicks * basisPoints / 10000;
-      return [label, { cpc: cpcCents / 100, rate: basisPoints / 100, clicks, conversions,
-        cpa: conversions > 0 ? (totalCents / 100) / conversions : null }];
+      const result = { cpc: cpcCents / 100, rate: basisPoints / 100, clicks, conversions,
+        cpa: conversions > 0 ? (totalCents / 100) / conversions : null };
+      if (valuePerConversion !== null) {
+        result.modeledValue = conversions * valuePerConversion;
+        result.valueToCost = totalCents > 0 ? result.modeledValue / (totalCents / 100) : null;
+      }
+      return [label, result];
     }));
     return { daily: totalCents / 100 / days, total: totalCents / 100, actualSpend: 0, scenarios };
   }
@@ -64,6 +75,7 @@
     return {
       ...plan, channel: input.channel, currency: input.currency, days: Number(input.days),
       budgetBasis: input.budgetBasis, budget: Number(input.budget),
+      conversionValue: conversionValue(input.conversionValue),
       scenarios: Object.fromEntries(CASES.map(label => [label, {
         cpc: projection.scenarios[label].cpc, rate: projection.scenarios[label].rate
       }]))
@@ -131,7 +143,7 @@
     return { list, save };
   }
 
-  const api = { CASES, FIELDS, calculate, normalize, examples, createStore };
+  const api = { CASES, FIELDS, calculate, conversionValue, normalize, examples, createStore };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CampaignRelayCampaigns = api;
 })(globalThis);

@@ -55,6 +55,8 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.8 — Google Ads integration and zero-spend campaign simulation
 
+- A2–A4 add editable marketing profiles, application-neutral discovery, modeled conversion value, and the guided advisor in the synthetic workspace. The shared intelligence contract is ready for fixture use. Hosted MCP and model adapters remain follow-up work.
+
 - Stages A and B implement per-application editable simulations and fixture-backed read-only reports, with explicit app-to-campaign mappings and independent DEV/PROD bindings.
 - Gate Google Ads test-account and authorized real-account reads separately. Keep public builds synthetic and retain the private v0.7 pilot as the hosted baseline. [v0.8 development plan](V0.8.md)
 

@@ -28,12 +28,13 @@
     const reporting = root.CampaignRelayAds.demoReporting();
     const form = byId('campaignForm');
     const chooser = byId('scenarioChoice');
-    const fields = [...Object.keys(campaigns.FIELDS), 'channel', 'currency', 'days', 'budgetBasis', 'budget'];
+    const fields = [...Object.keys(campaigns.FIELDS), 'channel', 'currency', 'days', 'budgetBasis', 'budget', 'conversionValue'];
     const campaignResults = byId('campaignResult');
     let workspace, editing, scope, adRequest = 0;
 
     function updateReadiness() {
-      byId('plannerReadiness').textContent = form.elements.conversionEvent.value === workspace.primaryConversionGoal
+      const goal = workspace.marketingProfile?.primary || workspace.primaryConversionGoal;
+      byId('plannerReadiness').textContent = goal && form.elements.conversionEvent.value === goal
         ? 'Matches the application’s configured primary goal. Verify collection and attribution before using it for optimization.'
         : 'This proposed event differs from the application’s configured primary goal. Verify collection and attribution before optimization.';
     }
@@ -58,7 +59,8 @@
         return [
           labelCase(item), money(scenario.cpc), number.format(scenario.rate) + '%',
           number.format(scenario.clicks), number.format(scenario.conversions),
-          scenario.cpa === null ? 'Unavailable' : money(scenario.cpa)
+          format(scenario.cpa, money), format(scenario.modeledValue, money),
+          format(scenario.valueToCost, amount => number.format(amount) + '×')
         ];
       }));
       byId('actualSpend').textContent = 'Actual expenditure: ' + money(report.actualSpend);
@@ -99,7 +101,7 @@
     function planner(app, environment) {
       const website = app.environments[environment].websiteUrl;
       const identity = JSON.stringify([app.id, environment, website, app.name,
-        app.businessObjective, app.primaryConversionGoal, app.currency]);
+        app.businessObjective, app.primaryConversionGoal, app.marketingProfile?.primary, app.currency]);
       if (identity === scope) return;
       scope = identity;
       workspace = app;
@@ -196,7 +198,15 @@
       fillRows('adsTotals', [['Application total', ...cells(result.totals || {})]]);
     }
 
-    return { planner, ads };
+    function transfer(app, environment, draft) {
+      planner(app, environment);
+      chooser.value = '';
+      load({ ...draft, id: null });
+      byId('campaignStatus').textContent = 'Suggestion loaded as a new unsaved simulation.';
+      form.elements.name.focus();
+    }
+
+    return { planner, ads, transfer };
   }
 
   root.CampaignRelayAdvertisingUI = { create };

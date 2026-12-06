@@ -1,6 +1,7 @@
 /* Browser-only demonstration app settings. Never place credentials or tokens here. */
 (function (root) {
   'use strict';
+  const marketing = typeof module === 'object' && module.exports ? require('./marketing.js') : root.CampaignRelayMarketing;
   const KEY = 'campaignrelay.demo.apps.v1';
   const selectedKey = 'campaignrelay.demo.selected.v1';
   const environmentKey = 'campaignrelay.demo.environment.v1';
@@ -152,6 +153,7 @@
       demoProfile: value.demoProfile === 'brush' ? 'brush' : 'sample',
       name: string(value.name, 120).trim(),
       description: string(value.description, 1000),
+      marketingProfile: marketing.normalize(value.marketingProfile),
       type: ['web_app', 'saas', 'mobile_app', 'business_website'].includes(value.type) ? value.type : 'web_app',
       environments: Object.fromEntries(environments.map(env => [env, cleanEnvironment(settings[env], env)])),
       businessObjective: string(value.businessObjective, 500),
@@ -200,6 +202,8 @@
       validateProviderIds(value);
       const app = clean({
         ...value, id,
+        marketingProfile: Object.hasOwn(value, 'marketingProfile')
+          ? marketing.normalize(value.marketingProfile, true) : existing?.marketingProfile,
         demoProfile: existing?.demoProfile ?? 'sample',
         lastSavedAt: new Date(clock()).toISOString()
       });
@@ -233,5 +237,7 @@
       environment: () => environment, setEnvironment: value => { if (!environments.includes(value)) throw new Error('Invalid environment.'); environment = value; storage.setItem(environmentKey, value); }
     };
   }
-  root.CampaignRelayOnboarding = { createStore, providerIdError, discoverProperties, simulatedTest, connectionState, formatToronto };
+  const api = { createStore, providerIdError, discoverProperties, simulatedTest, connectionState, formatToronto };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CampaignRelayOnboarding = api;
 })(typeof window === 'undefined' ? globalThis : window);

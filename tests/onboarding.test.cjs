@@ -10,7 +10,9 @@ function storage() {
   return { getItem: key => data.has(key) ? data.get(key) : null, setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
 }
 function makeStore(local = storage(), clock) {
-  const context = { window: { localStorage: local }, globalThis: {} };
+  const context = { window: { localStorage: local,
+    CampaignRelayMarketing: require('../docs/marketing.js')
+  } };
   vm.runInNewContext(source, context);
   const api = context.window.CampaignRelayOnboarding;
   return { store: api.createStore(local, clock), local, api };
@@ -52,11 +54,12 @@ test('persists no credential, API key or access token fields', () => {
     ...sample('Safe'),
     accessToken: 'must-not-store',
     apiKey: 'must-not-store',
-    oauthCredential: 'must-not-store'
+    oauthCredential: 'must-not-store',
+    marketingProfile: { type: 'saas', apiKey: 'must-not-store' }
   });
   const saved = local.getItem('campaignrelay.demo.apps.v1');
   assert.equal(saved.includes('must-not-store'), false);
-  assert.deepEqual(Object.keys(app).sort(), ['businessObjective', 'currency', 'demoProfile', 'description', 'environments', 'id', 'lastSavedAt', 'monthlyBudgetCAD', 'name', 'primaryConversionGoal', 'timeZone', 'type'].sort());
+  assert.deepEqual(Object.keys(app).sort(), ['businessObjective', 'currency', 'demoProfile', 'description', 'environments', 'id', 'lastSavedAt', 'marketingProfile', 'monthlyBudgetCAD', 'name', 'primaryConversionGoal', 'timeZone', 'type'].sort());
 });
 
 test('rejects invalid IDs in either environment without replacing saved settings', () => {

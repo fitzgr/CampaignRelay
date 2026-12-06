@@ -2,6 +2,9 @@
 
 ## v0.8.0 — development
 
+- Added editable marketing profiles, five deterministic campaign hypotheses per profile, and guided advisor prompts that open new, editable simulations. Included synthetic BrushBeats, retail, local service and subscription SaaS examples.
+- Added optional modeled conversion value and value-to-ad-cost comparisons. Documented the shared intelligence tool contract and the approval gates for future MCP and model integrations.
+
 - Refreshed the synthetic landing page with the intelligent marketing workspace positioning and a compact About section that distinguishes current capabilities from planned conversational AI and MCP integrations.
 
 - Added multiple local campaign drafts per application, five BrushBeats promotion examples, an application-neutral example, and editable low, base and high comparisons with zero actual expenditure.

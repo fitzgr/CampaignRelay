@@ -101,7 +101,7 @@ def pilot_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespac
     write_text(tmp_path / "history.json", '{"development": [], "production": []}')
     write_text(tmp_path / "index.html", "<body>Fixture frontend</body>")
     write_text(tmp_path / "history.html", "<body>Fixture history</body>")
-    for script in ("onboarding.js", "campaign.js", "ads.js", "advertising-ui.js"):
+    for script in ("onboarding.js", "campaign.js", "ads.js", "advertising-ui.js", "marketing.js", "marketing-ui.js"):
         write_text(tmp_path / script, "")
 
     private_key = ec.generate_private_key(ec.SECP256R1())
@@ -273,7 +273,7 @@ def test_hosted_demo_and_analytics_keep_independent_authorization(
     assert f"'sha256-{digest}'" in demo.headers["Content-Security-Policy"]
     assert "connect-src 'self'" in demo.headers["Content-Security-Policy"]
     assert "no-store" in demo.headers["Cache-Control"]
-    for script in ("campaign.js", "ads.js", "advertising-ui.js"):
+    for script in ("campaign.js", "ads.js", "advertising-ui.js", "marketing.js", "marketing-ui.js"):
         assert f'<script src="{script}">' in demo.text
         assert client.get(f"/demo/{script}").status_code == 401
         asset = client.get(f"/demo/{script}", headers=headers)
