@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Pinned Stage D to the created reporting project and added optional private historical report output with explicit missing and zero states. Updated the service-account access instructions and verified the report with synthetic fixtures.
+
 - Recorded Grant's acceptance of the Lighthouse trial and documented the Stage D reporting project, read-only advertiser grant and keyless PowerShell credential handoff.
 
 - Recorded the approved Lighthouse 13.0.0 BrushBeats mobile and desktop audit results, isolation checks, blocked resource effects and developer prompts.

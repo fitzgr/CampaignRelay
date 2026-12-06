@@ -7,7 +7,7 @@
 - **Ads and organic growth.** The v0.8 Stage C test-account read and access cleanup are recorded. The Stage D real-advertiser adapter is mock-tested. The v0.9 development preview includes synthetic Organic Growth and Website Health reports. [Stage C](STAGE-C.md) · [Stage D](STAGE-D.md) · [v0.9 plan](V0.9.md)
 - **Search Console.** The approved BrushBeats DEV connectivity test made one request and returned HTTP 200 in 607.8 ms with an empty response. The operator visually confirmed Cloud IAM impersonation grant revocation. Search Console Restricted reader removal is still pending confirmation. [Trial record](SEARCH-CONSOLE.md)
 - **Lighthouse.** Grant accepted the completed Website Health trial at `dac9d4a8431d7e02766261f123343e973e87142e`. Performance scored 88 mobile and 98 desktop. Both scored 100 accessibility, 96 best practices and 91 SEO. Raw reports remain in ignored local storage. [Acceptance results](WEBSITE-HEALTH.md#brushbeats-bounded-trial-acceptance--december-6-2026)
-- **Next milestone.** Google Ads Stage D is at operator setup review. The adapter and guarded runner already exist. The runner can verify the bounded historical read and emits only status, request count and timing. Private delivery of campaign totals is a follow-up implementation decision. [Stage D runbook](STAGE-D.md)
+- **Next milestone.** Grant created the dedicated Google Ads Stage D project `campaignrelay-ads-reporting`. The guarded runner pins the new project and reader identity and can optionally save a private historical aggregate. Synthetic tests cover the report and its distinction between missing and explicit zero values. [Stage D runbook](STAGE-D.md)
 
 ## Outstanding confirmations and approvals
 
@@ -18,6 +18,6 @@
 
 ## Next development actions
 
-1. Grant checks the Cloud project picker and privately identifies the authorized advertiser, one historical campaign and seven completed advertiser-local dates. Then approve the isolated Cloud and Ads setup separately. [Stage D setup](STAGE-D.md#approval-1--isolated-configuration)
+1. Grant verifies the existing reporting project in the Cloud project picker and privately identifies the authorized advertiser, one historical campaign and seven completed advertiser-local dates. The remaining Console setup requires separate approval. [Stage D setup](STAGE-D.md#approval-1--isolated-configuration)
 2. After setup is verified, request separate approval for the bounded historical read. Use the reporting-only operator context and the documented PowerShell stdin handoff. [Stage D execution](STAGE-D.md#approval-2--bounded-dev-reporting-trial)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)
