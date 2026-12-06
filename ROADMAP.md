@@ -51,10 +51,16 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 - Stage D starts with measurement readiness and an experiment checklist. Keyword themes, messaging hypotheses and hypothetical budget scenarios are follow-ups.
 - Stage E adds a same-origin Growth Intelligence dashboard and a synthetic public preview. Hosted rollout requires approval of the exact scanned image.
 
-See the [v0.7 implementation plan](V0.7.md). The approved v0.6 live revision and fixture rollback revisions remain the hosted baselines. The BrushBeats reminder and historical processing investigations are independent.
+v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The approved v0.6 live and fixture revisions remain available for rollback. The BrushBeats reminder and historical processing investigations are independent. [v0.7 acceptance](V0.7.md#sustained-rollout-gate)
+
+## v0.8 — Google Ads integration and zero-spend campaign simulation
+
+- Develop a fixture-backed, read-only advertising reporting interface with explicit app-to-campaign mappings. Support multiple apps on one authorized account and independent DEV/PROD bindings.
+- Extend the deterministic simulator with assumptions, scenario comparisons and conversion-measurement checks. Keep simulation separate from provider reads and campaign execution.
+- Gate Google Ads test-account and authorized real-account reads separately. Keep public builds synthetic and retain the private v0.7 pilot as the hosted baseline. [v0.8 development plan](V0.8.md)
 
 ## Later release milestones (planning)
-- v0.8: Google Ads integration, read-only first; spending separately approved.
+
 - v0.9: customer subscriptions, subject to billing approval.
 - v1.0: commercial SaaS launch.
 

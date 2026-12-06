@@ -2,6 +2,9 @@
 
 ## v0.7.0 — development
 
+- Closed hosted DEV pilot acceptance after correlating the signed-in post-cutover Daily load with its build, DEV connectivity, timing and quota evidence.
+- Documented the v0.8 read-only Google Ads and zero-spend simulation development plan.
+
 - Routed the approved operational revision to 100% of the private pilot and completed the initial observation. Signed-in post-cutover verification remains pending.
 
 - Recorded the final bounded operational test with measured provider quota and processing time, corroborated denial categories, and removal of the temporary review route.

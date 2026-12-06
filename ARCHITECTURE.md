@@ -78,6 +78,8 @@ Use a provider identity with read-only Ads permissions and a server adapter that
 
 Simulation remains a local calculation using assumed budget, CPC and conversion rate. The simulated approval state records a browser-local decision. There is no execution route, provider request, account binding, or spending authority associated with it. Tests for shared-account isolation, mapping collisions, discovery and revoked access must use mocks or fixtures before any real-account access is considered.
 
+See the [v0.8 plan](V0.8.md) for current Google Cloud project access, the read-only adapter and the simulation acceptance gates.
+
 ## v0.6 hosted pilot boundary
 
 On the future pilot origin, **Pilot analytics** serves authenticated, server-bound BrushBeats development reporting. **Synthetic workspace** serves the existing browser-local demo and cannot change server authorization. The application permits authenticated top-level browser navigations after IAP redirects and rejects cross-site analytics API reads. IAP identity and scope checks still run on the navigated pages. Fixture mode remains the hosted default. Hosted live code already reuses the read-only ADC impersonation adapter, but remains behind the server's explicit live gate. [Provisioning proposal](DEPLOYMENT.md)

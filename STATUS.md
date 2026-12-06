@@ -11,6 +11,7 @@
 | v0.4 build transparency | Production Pages deployment and visible build identity verified | `main` at `e4d9c447b53a66ef699b21aaacdad16ccaaffd96` |
 | v0.5 | Production Pages deployment and visible identity verified | [PR #3](https://github.com/fitzgr/CampaignRelay/pull/3), `24fe6d5ba4f3512560a4aee0ba5162298ddf1ccb` |
 | v0.6 | Synthetic pilot preparation and read-only Cloud Run review | `develop` |
+| v0.7 | Hosted acceptance complete for the private, single-user DEV pilot | `campaignrelay-dev-pilot-v07-ops-93ed4bc` |
 
 The [production Pages workflow](https://github.com/fitzgr/CampaignRelay/actions/runs/47472614020) completed successfully for the v0.2 merge commit. The production URL returned HTTP 200 and included v0.2.0. The development preview also returned HTTP 200. Its Cloudflare deployment SHA was not verified in this pass.
 
@@ -202,7 +203,9 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - The operator accepted the environment-denial browser and isolated regression evidence. The operator reverified both C$7.10 safeguards through Console. The project budget displayed C$0.00 expenditure and the enforcement cap displayed approximately C$0.01 estimated expenditure with status Configured.
 - Verified the approved registry index and AMD64 manifest, keyless DEV binding, scoped token role, IAP and invoker policy, 30-day retention, query exclusion, resource limits and rollback availability. The refreshed exact-image scan matched 47 high findings across 11 advisories with zero critical and zero fixable high. Keep the January 4, 2027 reassessment deadline, or review sooner if a fix appears.
 - Routed 100% of private pilot traffic to `campaignrelay-dev-pilot-v07-ops-93ed4bc` at 18:40:27 EST. The 15-minute observation ended at 18:55:27 EST with routing and anonymous IAP enforcement intact and no observed rollback trigger. The approved v0.6 revision remains the immediate rollback target.
-- The window yielded no signed-in dashboard requests, application audit entries, retained platform requests or billable instance-time samples. It produced no new authenticated latency, connectivity, partial-coverage, quota or cost measurements. One signed-in request on the normal URL remains outstanding before closing post-cutover acceptance.
+- The initial observation window yielded no signed-in dashboard requests, application audit entries, retained platform requests or billable instance-time samples. It produced no new authenticated latency, connectivity, partial-coverage, quota or cost measurements.
+- After the window, the invited operator confirmed both build headers showed v0.7.0-dev at `93ed4bc` and the Daily dashboard showed LIVE GA4. The matching redacted Daily record completed at approximately 19:08:12 EST with application HTTP 200, 3.945 seconds of server processing, six successful RPCs, and complete provider quota accounting of seven Core and one Funnel token. The separate seven-day and thirty-day entries also returned application HTTP 200 with successful RPCs and partial coverage. They took 4.465 and 5.948 seconds and consumed seven Core and one Funnel token each. The six application audit entries matched the expected redacted format. None of the three retained platform request entries contained query strings.
+- Hosted acceptance is complete for the single-user DEV pilot. The v0.7 operational revision remains at 100%, with v0.6 and the fixture revisions available for rollback. [v0.8 plan](V0.8.md) is ready for development review.
 
 ## Development synchronization
 
