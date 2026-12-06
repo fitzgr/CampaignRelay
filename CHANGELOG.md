@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Recorded the completed two-request Stage D historical reporting trial, private Console baseline match, and pending manual access revocation.
+
 - Verified the authorized Stage D advertiser and reporting time zone through one separately approved metadata Search. The historical reporting approval remains closed.
 
 - Aligned Stage D with the provisioned keyless reader and recorded the read-only Cloud preflight, pending exact advertiser time zone, and mandatory manual revocation.
