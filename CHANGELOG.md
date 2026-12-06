@@ -2,6 +2,8 @@
 
 ## v0.8.0 — development
 
+- Refreshed the synthetic landing page with the intelligent marketing workspace positioning and a compact About section that distinguishes current capabilities from planned conversational AI and MCP integrations.
+
 - Added multiple local campaign drafts per application, five BrushBeats promotion examples, an application-neutral example, and editable low, base and high comparisons with zero actual expenditure.
 - Added read-only fixture campaign reporting with shared account connections, independent environments, ownership filtering, conversion mapping readiness and coverage indicators.
 

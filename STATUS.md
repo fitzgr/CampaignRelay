@@ -209,6 +209,8 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 ## v0.8.0-dev local advertising development
 
+- The synthetic workspace introduces CampaignRelay's intelligent marketing positioning. The About disclosure keeps longer descriptions optional and identifies conversational AI and MCP as planned capabilities. The build, application and environment selectors and DEMO DATA notice remain visible when it is closed.
+
 - Stages A and B provide browser-local per-application campaign drafts, editable comparison scenarios, and scoped read-only fixture reports. Stage C is pending separate approval. See the [implementation and Stage C checklist](V0.8.md#stage-c-approval-checklist).
 - The approved v0.7 private pilot, rollback revisions and C$7.10 safeguards remain in place. The v0.8 public build uses synthetic advertising data.
 

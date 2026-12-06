@@ -11,12 +11,30 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 .scenario-inputs input{width:100%}.planner-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
 #campaign table,#ads table{min-width:650px}#ads table tfoot th,#ads table tfoot td{font-weight:700}
 #campaign .fields>div,#ads article{min-width:0}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,300px);align-items:start;gap:16px 32px}
+.intro-copy{max-width:730px}.intro-copy p{margin:8px 0}.intro-copy .tagline{color:var(--accent);font-weight:750}
+.workspace-controls{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;min-width:0}.workspace-controls select{width:100%}
+.about{border-bottom:1px solid var(--line);padding:10px 0}.about summary{color:var(--accent);font-weight:700;cursor:pointer;width:fit-content}.about summary:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
+.about .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.about .card{padding:12px}.about .card p{margin:0}
+@media(max-width:650px){.intro{grid-template-columns:minmax(0,1fr);gap:10px}.workspace-controls{grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style></head><body>
 <!-- BUILD HEADER START -->
 <aside aria-label="Build identification" style="padding:.6rem 1rem">CampaignRelay frontend · UNKNOWN · Version UNKNOWN · Branch UNKNOWN · Commit UNKNOWN · Build time UNKNOWN · <strong>DEMO DATA</strong></aside>
 <!-- BUILD HEADER END -->
-<main class="shell"><div class="intro"><div><div class="eyebrow">Application growth workspace</div><h1>Make your next move count.</h1><p class="muted">Understand users, improve your app and plan advertising from one place.</p></div><div><label for="workspace">Application</label><select id="workspace"></select><label for="env">Environment</label><select id="env"><option value="prod">Production</option><option value="dev">Development</option></select></div></div>
-<div class="notice"><strong>Safe testing mode.</strong> Analytics are fictional. No external provider is connected. This browser saves only your demo settings; no ads or payments can be submitted.</div>
+<main class="shell">
+<div class="intro">
+<div class="intro-copy"><div class="eyebrow">Your intelligent marketing workspace</div><h1>You built something great. Now help people discover it.</h1><p class="muted">CampaignRelay helps website and application owners discover how to market their products, evaluate advertising strategies before spending money, and use analytics to continuously improve their marketing decisions.</p><p class="tagline">Discover. Simulate. Measure. Grow.</p></div>
+<div class="workspace-controls"><div><label for="workspace">Application</label><select id="workspace"></select></div><div><label for="env">Environment</label><select id="env"><option value="prod">Production</option><option value="dev">Development</option></select></div></div>
+</div>
+<div class="notice"><strong>DEMO DATA.</strong> This workspace uses fictional analytics and saves demo settings in this browser. Campaign simulations have zero actual expenditure.</div>
+<details class="about"><summary>About CampaignRelay</summary>
+<p class="muted">For independent developers, entrepreneurs, SaaS businesses, online retailers, local service businesses, and other website owners.</p>
+<div class="grid">
+<article class="card"><h3>Discover opportunities</h3><p>Explore example campaigns and use rule-based growth recommendations to decide what to investigate next.</p></article>
+<article class="card"><h3>Simulate before spending</h3><p>Compare low, base and high scenarios with editable budgets, click costs and conversion assumptions.</p></article>
+<article class="card"><h3>Understand your performance</h3><p>Explore adoption funnels, event diagnostics and campaign reports with demo data.</p></article>
+<article class="card"><h3>Your intelligent marketing advisor</h3><p>Rule-based guidance is available in the demo today. Conversational AI and Model Context Protocol (MCP) integrations are planned.</p></article>
+</div></details>
 <nav aria-label="Workspace sections"><button data-tab="overview" aria-current="page">Overview</button><button data-tab="events">Event diagnostics</button><button data-tab="campaign">Campaign Planner</button><button data-tab="ads">Advertising</button><button data-tab="applications">Applications</button><button data-tab="integrations">Integrations</button><button data-tab="pricing">Plans</button></nav>
 <div id="appSummary" class="card" aria-live="polite"></div>
 <section id="overview"><div class="grid" id="metrics"></div><div class="two"><article class="card"><h2>Adoption funnel</h2><p class="small">Simulated unique users · illustrative seven-day cohort</p><div id="funnel"></div></article><article class="card"><span class="pill">Rule-based demo</span><h2>Next best action</h2><p id="recommend"></p><button class="primary" id="goEvents">Investigate event tracking</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Plan your first experiment</h3><p>Optimize for meaningful usage, not just visits.</p><button class="secondary" id="goCampaign">Open campaign planner</button></article></div></section>
