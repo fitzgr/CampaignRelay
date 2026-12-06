@@ -1,0 +1,7 @@
+services:
+  gateway:
+    networks:
+      uplink:
+        gw_priority: 1
+networks:
+  uplink: {}

@@ -4,7 +4,11 @@
 
 - The initial local credential preflight stopped before dispatch. The subsequent approved BrushBeats DEV connectivity test made one request and returned HTTP 200 in 607.8 ms with an empty response. This confirms connectivity only. Search activity and finalized data availability remain undetermined.
 - The operator visually confirmed removal of the trial service-account impersonation grant in Cloud IAM. Removal of the Restricted reader from the Search Console DEV URL-prefix property remains pending confirmation. [Trial record](SEARCH-CONSOLE.md#connectivity-only-trial--2026-12-06)
-- Lighthouse development is on hold. Google Ads Stage D remains separately gated. [Handoff](HANDOFF.md)
+- Google Ads Stage D remains separately gated. [Handoff](HANDOFF.md)
+
+## 2026-12-06 Lighthouse audit preparation
+
+- Prepared the isolated Lighthouse 13.0.0 environment for one mobile and one desktop BrushBeats homepage audit. Both local device fixtures passed the network, blocked redirect and sanitized findings checks. Public execution awaits Grant's approval. [Website Health runbook](WEBSITE-HEALTH.md)
 
 ## Releases and branches
 

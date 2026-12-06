@@ -1,0 +1,53 @@
+services:
+  gateway:
+    image: python:3.13-slim
+    command: ["python", "-B", "/audit/gateway.py", "${AUDIT_MODE:?}"]
+    user: "65534:65534"
+    volumes:
+      - ./gateway.py:/audit/gateway.py:ro
+    networks:
+      sealed:
+        ipv4_address: 172.30.247.2
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.30.247.2', 8080), 1).close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 15
+  audit:
+    image: campaignrelay-lighthouse:13.0.0
+    build: .
+    networks: [sealed]
+    dns: [127.0.0.1]
+    environment:
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      NO_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      no_proxy: ""
+    depends_on:
+      gateway:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp:exec, /home/node]
+    shm_size: 512mb
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${AUDIT_OUTPUT:?}
+        target: /reports
+networks:
+  sealed:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.30.247.0/28

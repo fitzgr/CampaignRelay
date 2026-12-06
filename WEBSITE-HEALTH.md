@@ -1,26 +1,25 @@
 # Website Health · isolated Lighthouse workflow
 
-This workflow prepares laboratory audits separately from field measurements. The new CLI only reads a saved Lighthouse JSON artifact. It makes no network requests, checks the exact approved requested and final URLs and device, and outputs only allowlisted scores, findings and developer prompts. It refuses arbitrary lab report titles, raw traces, screenshots and payloads. Missing field evidence remains unavailable.
+The runner uses Lighthouse **13.0.0** and a fresh Chromium container and profile per device. It checks the requested and final URLs, device and version before saving allowlisted scores, findings and developer recommendations. Field evidence remains unavailable.
 
-## Run a loopback fixture audit
+## Prepare and validate locally
 
-1. In a fresh command shell or isolated workstation with no application credentials and no signed-in Chrome session, pin an approved official Lighthouse CLI version locally and use its fresh Chrome profile. The procedure does not need Docker. Stop any shared remote-debugging browser attachment. Disable Lighthouse error reporting and Chrome background networking. Deny external egress for the fixture. Do not use browser cookies or API keys. [Lighthouse CLI](https://github.com/GoogleChrome/lighthouse#using-the-node-cli)
-2. Place a simple static synthetic page called `fixture.html` in an isolated fixture directory. Use inline styles and no external scripts or images. Serve only that directory on loopback with `python -m http.server 8098 --bind 127.0.0.1 --directory <fixture-directory>`. Use a clean Chrome process for each run. From the isolated shell, use the locally pinned executable:
+Use Docker Engine 28+ with Compose 2.33.1+ and Python 3.11+. Run from the repository root in the shell with access to the local Docker engine. [Lighthouse 13.0.0](https://github.com/GoogleChrome/lighthouse/tree/v13.0.0) · [Docker internal networks](https://docs.docker.com/reference/cli/docker/network/create/#network-internal-mode---internal)
 
-   ```powershell
-   $fixtureUrl = 'http://127.0.0.1:8098/fixture.html'
-   lighthouse $fixtureUrl --chrome-flags='--headless --disable-background-networking' --no-enable-error-reporting --output=json --output-path=.tokens/mobile-lab.json
-   lighthouse $fixtureUrl --preset=desktop --chrome-flags='--headless --disable-background-networking' --no-enable-error-reporting --output=json --output-path=.tokens/desktop-lab.json
-   python scripts/review_lighthouse.py .tokens/mobile-lab.json --url $fixtureUrl --device mobile --local-fixture
-   python scripts/review_lighthouse.py .tokens/desktop-lab.json --url $fixtureUrl --device desktop --local-fixture
-   ```
-3. Compare the lab findings and manual acceptance steps within the same version and device profile. Stop the server and Chrome processes. Keep raw artifacts in ignored local storage and delete them under the applicable retention policy. Do not publish private page content or traces.
+```sh
+python3 scripts/run_lighthouse_audit.py --prepare
+python3 scripts/run_lighthouse_audit.py
+```
 
-The handoff maps known failures to a fix and verification. An unlabeled input calls for a visible, associated label and keyboard/screen-reader verification. Layout shift calls for reserved media dimensions and a repeat run with the same profile. High Total Blocking Time calls for investigation of long tasks and script scheduling. It does not measure real-user INP.
+Preparation fetches dependencies and builds the images. During validation, the fixture gateway and browser join an isolated network without external egress. The runner checks the browser container's routing table and probes gateway denials before auditing a synthetic page once per device. No credentials or shared browser profiles are mounted. Chromium runs with its native sandbox disabled inside the restricted container.
 
-## Separate approval for a public URL
+Raw reports and sanitized findings stay under `.tokens/lighthouse/`. The fixture intentionally has an unlabeled input and no document title. Findings map these failures to concrete fixes and verification steps. Lab metrics do not substitute for field measurements.
 
-Ask the owner to confirm one exact public HTTPS page, device profiles, authorization window and maximum of one mobile and one desktop lab run. Exclude authenticated previews, credentials, tracking/query parameters, redirects to other origins and private-network targets. Before any live run, use an isolated browser with no shared profile or secrets and enforce egress through an allowlisted network boundary that checks all origins, redirects, resolved IP addresses and subresources. Reviewer checks on the final JSON do not replace network containment. No public URL audit has been run.
+## Separate approval for the public audit
+
+Preparation is approved for `https://brushbeats.ca/`, one mobile audit and one desktop audit. After Grant approves execution, run `python3 scripts/run_lighthouse_audit.py --execute-approved-public`. The command requires a successful fixture pair and claims a single local attempt for the public pair. If execution fails, record any partial results and obtain approval before retrying.
+
+Only the public gateway has an uplink. It accepts HTTPS tunnels exclusively to `brushbeats.ca:443`, rejects private or special DNS answers, and connects using the checked numeric address. Plain HTTP, cross-origin redirects and third-party subresources are blocked. Same-origin requests can traverse the tunnel, and reports are accepted only when the final page exactly matches the approved homepage. Blocked third-party resources may affect results. Browser TLS verification remains enabled.
 
 | Source | Role and limits |
 | --- | --- |

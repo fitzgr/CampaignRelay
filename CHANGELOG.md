@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Prepared and fixture-tested an isolated Lighthouse 13.0.0 runner for one mobile and one desktop BrushBeats homepage audit. Reports stay local, with sanitized recommendations generated alongside the raw evidence. Public execution awaits approval.
+
 - Recorded the successful one-request Search Console DEV connectivity test with HTTP 200, 607.8 ms and an empty response. The operator visually confirmed Cloud IAM impersonation grant revocation. Search Console reader removal remains pending confirmation. Added a handoff for outstanding approvals and development.
 - Prepared a guarded Stage D operator runner, an exact-scope Search Console aggregate adapter, offline Lighthouse finding summaries, and a typed shared evidence contract. Provider setup, live reads and audits remain gated.
 
