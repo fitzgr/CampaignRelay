@@ -2,6 +2,8 @@
 
 ## v0.8.0 — development
 
+- Prepared a single-request server-side test advertiser probe and documented the isolated Google Cloud and Google Ads setup, read approval and revocation procedure. Local tests use an injected mock.
+
 - Added editable marketing profiles, five deterministic campaign hypotheses per profile, and guided advisor prompts that open new, editable simulations. Included synthetic BrushBeats, retail, local service and subscription SaaS examples.
 - Added optional modeled conversion value and value-to-ad-cost comparisons. Documented the shared intelligence tool contract and the approval gates for future MCP and model integrations.
 

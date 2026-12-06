@@ -55,6 +55,9 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.8 — Google Ads integration and zero-spend campaign simulation
 
+- Stage C is ready for review. The [operator runbook](STAGE-C.md) separates isolated test setup from approval of one bounded read. A real-account trial remains Stage D.
+- Upcoming: add a genuine natural-language advisor over the scoped intelligence tools, subject to model, privacy and cost approval. Implement CampaignRelay's own authenticated MCP server as a separate transport milestone, with per-call authorization and no provider write tools.
+
 - A2–A4 add editable marketing profiles, application-neutral discovery, modeled conversion value, and the guided advisor in the synthetic workspace. The shared intelligence contract is ready for fixture use. Hosted MCP and model adapters remain follow-up work.
 
 - Stages A and B implement per-application editable simulations and fixture-backed read-only reports, with explicit app-to-campaign mappings and independent DEV/PROD bindings.

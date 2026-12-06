@@ -82,6 +82,8 @@ See the [v0.8 plan](V0.8.md) for current Google Cloud project access, the read-o
 
 v0.8 keeps the simulation calculation and draft store separate from the synthetic reporting service. The read-only reporting service validates scoped fixture bindings and ownership before issuing a fixture request and validates returned campaigns before aggregating. Any later real adapter must run behind server-side authorization and use private configuration.
 
+The Stage C server-side probe in `campaignrelay.ads_trial` is a standalone boundary around an injected Google Ads Search method. The approved local runner would supply the privately bound advertiser and authorized scope. The probe checks scope and expiry, consumes one attempt, and validates the first page against the expected test advertiser without returning row data. The browser, API and approved v0.7 deployment have no path to this probe. [Stage C runbook](STAGE-C.md)
+
 The browser Marketing Advisor and profile editor use the shared deterministic service in `docs/marketing.js`. A request checks its tenant, application and environment against the service context before running an allowlisted operation. Suggestions consume saved profile inputs and call the existing local simulator. Future web, model and MCP clients should share server-issued scope and the same versioned input and output contracts. The browser's context is for demo isolation. See the [v0.8 tool contract](V0.8.md#shared-intelligence-and-future-mcp).
 
 ## v0.6 hosted pilot boundary
