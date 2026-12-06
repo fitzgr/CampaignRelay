@@ -1,5 +1,11 @@
 # Roadmap
 
+CampaignRelay helps website and application owners find paid and organic growth opportunities, evaluate strategies before spending, and use evidence to improve their decisions. It serves independent developers, entrepreneurs, SaaS businesses, online retailers, local services and other website owners.
+
+**You built something great. Now help people discover it.**
+
+Discover. Simulate. Measure. Grow.
+
 ## v0.1.0 — completed
 
 - Static, dependency-free SaaS prototype at `docs/index.html`.
@@ -53,20 +59,42 @@ The onboarding review fixes have local automated and Chrome interaction coverage
 
 v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The approved v0.6 live and fixture revisions remain available for rollback. The BrushBeats reminder and historical processing investigations are independent. [v0.7 acceptance](V0.7.md#sustained-rollout-gate)
 
-## v0.8 — Google Ads integration and zero-spend campaign simulation
+## v0.8 — Advertising Intelligence
 
 - Stage C is ready for review. The [operator runbook](STAGE-C.md) separates isolated test setup from approval of one bounded read. A real-account trial remains Stage D.
-- Upcoming: add a genuine natural-language advisor over the scoped intelligence tools, subject to model, privacy and cost approval. Implement CampaignRelay's own authenticated MCP server as a separate transport milestone, with per-call authorization and no provider write tools.
-
 - A2–A4 add editable marketing profiles, application-neutral discovery, modeled conversion value, and the guided advisor in the synthetic workspace. The shared intelligence contract is ready for fixture use. Hosted MCP and model adapters remain follow-up work.
 
 - Stages A and B implement per-application editable simulations and fixture-backed read-only reports, with explicit app-to-campaign mappings and independent DEV/PROD bindings.
 - Gate Google Ads test-account and authorized real-account reads separately. Keep public builds synthetic and retain the private v0.7 pilot as the hosted baseline. [v0.8 development plan](V0.8.md)
 
-## Later release milestones (planning)
+## v0.9 — Organic Growth Intelligence
 
-- v0.9: customer subscriptions, subject to billing approval.
-- v1.0: commercial SaaS launch.
+- Add read-only Google Search Console, PageSpeed Insights and Lighthouse evidence with actionable SEO, accessibility and website health recommendations. Use fixtures to demonstrate organic opportunities that require zero ad spend.
+- Gate Search Console access by exact property and URL. Restrict audits to approved public URLs, separate field and lab evidence, and review data handling, quotas and rollback before any private deployment. [Implementation plan](V0.9.md)
+
+## v0.10 — Market and Keyword Intelligence
+
+- Add Google Keyword Planner and Google Trends for search demand, seasonality and more informed advertising assumptions. Keep measured demand, forecasts and CampaignRelay simulations distinct.
+- Confirm Keyword Planner entitlement independently of the Stage C Ads project. Validate scope, provenance, quotas and charges. Keep Trends fixture-only until approved alpha access and terms support the application. Deploy only after scoped acceptance and rollback review.
+
+## v0.11 — Conversational Marketing Advisor
+
+- Add genuine natural-language interaction and CampaignRelay's authenticated MCP server. An optional language-model adapter can interpret questions and summarize results from the same scoped intelligence logic as the web UI.
+- Approve model data use, credentials, spending, retention and consent before enabling an external model. Verify token audience, tenant isolation, tool authorization, prompt-injection resistance, redaction and rollback before hosted access.
+
+## v0.12 — Specialized Business Intelligence
+
+- Add Google Merchant Center for retailers, and Google Business Profile and Google Maps for local businesses.
+- Verify account and location ownership, read permissions, API access and product-specific terms. Review Maps billing, attribution and caching restrictions separately. Gate deployment on mock isolation tests, one authorized bounded read per integration, and revocation and rollback checks.
+
+## v0.13 — Commercial Platform
+
+- Add secure customer accounts, tenant persistence, subscription management and server-side entitlement enforcement.
+- Require tenant migration and deletion tests, backup restoration, redacted audit, consent and support procedures. Test payment flows with sandbox credentials. Activate billing only with separate approval after replay, webhook and entitlement tests.
+
+## v1.0 — Commercial SaaS launch
+
+- Require release acceptance for security, privacy, accessibility, resilience, incident response, support and cost controls. Approve the production revision, rollback target, data migrations and public release separately.
 
 ## Hosted pilot follow-up
 
@@ -76,6 +104,7 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 - Add secure tenant persistence and migration/export paths before replacing browser-local settings.
 - Specify observability, incident response, backups, and cost limits before a hosted pilot.
 - Keep Ads mutations and Stripe checkout disabled until separately approved safety and billing designs exist.
+- Every integration starts with fixtures and negative authorization tests. Approve API enablement, the first bounded DEV operation, and private deployment as separate steps. Record exact build, security assessment, usage limits and a tested rollback before any promotion. Public previews remain synthetic. The private v0.7 pilot, rollback revisions, both C$7.10 safeguards and January 4, 2027 vulnerability reassessment deadline remain in force. [Provider capability registry](PROVIDERS.md)
 
 ## Out of scope until explicit authorization
 

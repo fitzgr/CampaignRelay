@@ -84,6 +84,12 @@ v0.8 keeps the simulation calculation and draft store separate from the syntheti
 
 The Stage C server-side probe in `campaignrelay.ads_trial` is a standalone boundary around an injected Google Ads Search method. The approved local runner would supply the privately bound advertiser and authorized scope. The probe checks scope and expiry, consumes one attempt, and validates the first page against the expected test advertiser without returning row data. The browser, API and approved v0.7 deployment have no path to this probe. [Stage C runbook](STAGE-C.md)
 
+## Unified marketing intelligence
+
+The [provider capability registry](PROVIDERS.md) separates server-owned capability descriptors from private resource bindings. Adapters translate bounded reads from official APIs, suitable official MCPs or future approved third-party services into typed evidence. The intelligence service checks the authenticated tenant, application, environment, approval and capability before any provider call. Keep source, reporting window, freshness, scope and coverage attached to each record so GA4, Ads, organic search and site health evidence can be evaluated together without combining unlike metrics.
+
+The web workspace and the future CampaignRelay MCP service use the same intelligence operations and authorization rules. Organize the UI around the owner's goals and use expandable source details. A model, if separately approved, interprets questions and explains validated results. Provider permissions and expenditure remain outside the model and MCP tool surface. [v0.9 implementation plan](V0.9.md) · [Roadmap](ROADMAP.md)
+
 The browser Marketing Advisor and profile editor use the shared deterministic service in `docs/marketing.js`. A request checks its tenant, application and environment against the service context before running an allowlisted operation. Suggestions consume saved profile inputs and call the existing local simulator. Future web, model and MCP clients should share server-issued scope and the same versioned input and output contracts. The browser's context is for demo isolation. See the [v0.8 tool contract](V0.8.md#shared-intelligence-and-future-mcp).
 
 ## v0.6 hosted pilot boundary
