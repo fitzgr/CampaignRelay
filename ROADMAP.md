@@ -69,6 +69,8 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.9 — Organic Growth Intelligence
 
+- The first fixture slice is available on develop, with search reports, mobile/desktop health diagnostics and evidence-backed zero-spend actions.
+
 - Add read-only Google Search Console, PageSpeed Insights and Lighthouse evidence with actionable SEO, accessibility and website health recommendations. Use fixtures to demonstrate organic opportunities that require zero ad spend.
 - Gate Search Console access by exact property and URL. Restrict audits to approved public URLs, separate field and lab evidence, and review data handling, quotas and rollback before any private deployment. [Implementation plan](V0.9.md)
 

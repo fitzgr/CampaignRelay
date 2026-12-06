@@ -23,6 +23,7 @@ jobs:
       - run: node --test tests/onboarding.test.cjs
       - run: node --test tests/advertising.test.cjs
       - run: node --test tests/marketing.test.cjs
+      - run: node --test tests/organic.test.cjs
 
 
   container:

@@ -16,6 +16,7 @@
 !dist/advertising-ui.js
 !dist/marketing.js
 !dist/marketing-ui.js
+!dist/organic.js
 !dist/history.html
 !dist/growth.html
 !dist/build.json

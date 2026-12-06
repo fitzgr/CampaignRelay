@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.0 — development
+
+- Added synthetic 7-day and 28-day Organic Growth reports, query and page opportunities, lab and field website evidence, and effort-filtered recommendations with zero ad spend.
+- Added and mock-tested the Stage D bounded real-advertiser reporting adapter. Recorded completed Stage C access cleanup.
+
 ## v0.8.0 — development
 
 - Recorded the successful one-request Google Ads test-account trial, documented pending Console revocation, and proposed a separately authorized read-only real advertiser trial.

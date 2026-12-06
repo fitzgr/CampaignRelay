@@ -21,7 +21,7 @@ RUN python -m pip uninstall -y setuptools wheel pip \
     && rm -rf /usr/local/lib/python3.13/ensurepip \
     && useradd --uid 10001 --no-create-home campaignrelay
 COPY --from=builder /opt/venv /opt/venv
-COPY dist/index.html dist/onboarding.js dist/campaign.js dist/ads.js dist/advertising-ui.js dist/marketing.js dist/marketing-ui.js dist/history.html dist/growth.html dist/build.json dist/backend.json dist/history.json ./web/
+COPY dist/index.html dist/onboarding.js dist/campaign.js dist/ads.js dist/advertising-ui.js dist/marketing.js dist/marketing-ui.js dist/organic.js dist/history.html dist/growth.html dist/build.json dist/backend.json dist/history.json ./web/
 RUN test -s web/build.json && test -s web/backend.json && test -s web/history.html && test -s web/growth.html
 USER 10001
 EXPOSE 8080

@@ -207,20 +207,25 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - After the window, the invited operator confirmed both build headers showed v0.7.0-dev at `93ed4bc` and the Daily dashboard showed LIVE GA4. The matching redacted Daily record completed at approximately 19:08:12 EST with application HTTP 200, 3.945 seconds of server processing, six successful RPCs, and complete provider quota accounting of seven Core and one Funnel token. The separate seven-day and thirty-day entries also returned application HTTP 200 with successful RPCs and partial coverage. They took 4.465 and 5.948 seconds and consumed seven Core and one Funnel token each. The six application audit entries matched the expected redacted format. None of the three retained platform request entries contained query strings.
 - Hosted acceptance is complete for the single-user DEV pilot. The v0.7 operational revision remains at 100%, with v0.6 and the fixture revisions available for rollback. [v0.8 plan](V0.8.md) is ready for development review.
 
+## v0.9.0-dev organic fixtures and v0.8 Stage D preparation
+
+- The develop preview adds synthetic Organic Growth reporting, lab and field Website Health evidence, and zero-ad-spend recommendations for four example businesses. Live Search Console, website audits and cross-provider evidence remain gated. [v0.9 plan](V0.9.md)
+- The Stage D read-only reporting adapter passes mock tests. The real-account configuration, trial request and hosted deployment retain independent approval gates. [Stage D proposal](STAGE-D.md)
+
 ## v0.8.0-dev local advertising development
 
-- Stage C passed its single approved non-serving test advertiser read on December 5, 2026. One Search returned exactly one matching test, non-manager advertiser row in 707.5 ms. The trial process has exited. Console revocation remains pending. [Stage C acceptance](STAGE-C.md#revocation-and-completion) · [Stage D proposal](STAGE-D.md)
+- Stage C passed its single approved non-serving test advertiser read on December 5, 2026. One Search returned exactly one matching test, non-manager advertiser row in 707.5 ms. The operator removed the Ads grant and the Cloud impersonation grant. Cloud IAM revocation and unlinked billing were independently verified without another token or Ads call. [Stage C acceptance](STAGE-C.md#revocation-and-completion)
 
-- The expanded product roadmap covers paid and organic growth through v1.0. [v0.9 Organic Growth Intelligence](V0.9.md) and the [provider capability registry](PROVIDERS.md) are design work. No v0.9 implementation or new provider access is active.
-- Stage C preparation is accepted. The [Approval 1 proposal](STAGE-C.md#approval-1--provision-the-isolated-test-setup) awaits confirmation of the exact isolated project, human identities, APIs and IAM/Ads permissions. Approval 2 for the first bounded read and Stage D for any real account are separate decisions.
+- The expanded product roadmap covers paid and organic growth through v1.0. The [provider capability registry](PROVIDERS.md) documents access boundaries and deployment gates.
+- Stage C's setup and bounded test read were separately approved and completed. Stage D for any real account remains a separate decision.
 
 - Stage C preparation adds an unregistered, mock-tested server adapter for a single scoped Google Ads test-account metadata read. The [operator runbook](STAGE-C.md) gates Console setup and the first read separately. No APIs, credentials, Ads accounts or hosted revisions were changed.
 
-- Stages A2–A4 add browser-local marketing profiles, four synthetic example businesses, deterministic recommendations, and guided prompts in the Marketing Advisor. Opening a suggestion creates an unsaved simulation and preserves saved drafts. Stage C remains gated, along with hosted MCP and natural-language model access.
+- Stages A2–A4 add browser-local marketing profiles, four synthetic example businesses, deterministic recommendations, and guided prompts in the Marketing Advisor. Opening a suggestion creates an unsaved simulation and preserves saved drafts. Hosted MCP and natural-language model access remain gated.
 
 - The synthetic workspace introduces CampaignRelay's intelligent marketing positioning. The About disclosure keeps longer descriptions optional and identifies conversational AI and MCP as planned capabilities. The build, application and environment selectors and DEMO DATA notice remain visible when it is closed.
 
-- Stages A and B provide browser-local per-application campaign drafts, editable comparison scenarios, and scoped read-only fixture reports. Stage C is pending separate approval. See the [implementation and Stage C checklist](V0.8.md#stage-c-approval-checklist).
+- Stages A and B provide browser-local per-application campaign drafts, editable comparison scenarios, and scoped read-only fixture reports. See the [implementation and Stage C checklist](V0.8.md#stage-c-approval-checklist).
 - The approved v0.7 private pilot, rollback revisions and C$7.10 safeguards remain in place. The v0.8 public build uses synthetic advertising data.
 
 ## Development synchronization
