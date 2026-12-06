@@ -20,7 +20,7 @@ def configured_runner(tmp_path, monkeypatch):
     path.parent.mkdir(parents=True)
     sample = dict(
         reference_application="BrushBeats", project_id="campaignrelay-ads-reporting",
-        reader="campaignrelay-ads-reporting-reader@campaignrelay-ads-reporting.iam.gserviceaccount.com",
+        reader="campaignrelay-ads-reader@campaignrelay-ads-reporting.iam.gserviceaccount.com",
         source_principal="operator@example.org", api_version="v26", tenant="demo",
         application="brushbeats-dev", environment="development", customer_id="1234567890",
         campaign_id="123", currency="CAD", time_zone="America/Toronto",
@@ -44,6 +44,7 @@ def test_stage_d_runner_config_and_execution_gate(configured_runner):
 
 @pytest.mark.parametrize("overrides", [
     {"project_id": "campaignrelay-ads-reporting-trial"},
+    {"reader": "campaignrelay-ads-reporting-reader@campaignrelay-ads-reporting.iam.gserviceaccount.com"},
     {"reader": "campaignrelay-ads-test-reader@campaignrelay-ads-reporting.iam.gserviceaccount.com"},
     {"reader": "campaignrelay-ads-reporting-reader@campaignrelay-ads-reporting-trial.iam.gserviceaccount.com"},
 ])
@@ -52,6 +53,14 @@ def test_stage_d_rejects_other_project_or_reader(configured_runner, overrides):
     path.write_text(json.dumps(sample | overrides), encoding="utf-8")
     with pytest.raises(ValueError, match="approved shape"):
         runner._configuration(path)
+
+
+def test_stage_d_unverified_time_zone_never_creates_binding(configured_runner):
+    runner, path, sample = configured_runner
+    path.write_text(json.dumps(sample | {"time_zone": None}), encoding="utf-8")
+    with pytest.raises(runner.UnverifiedTimeZone):
+        runner._configuration(path)
+    assert not path.with_name("attempted").exists()
 
 
 @pytest.mark.parametrize(("result", "expected"), [

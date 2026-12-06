@@ -23,8 +23,12 @@ from campaignrelay.ads_reporting import AdsReportingTrial, Report, ReportingBind
 from campaignrelay.ads_trial import API_VERSION, AdsScope  # noqa: E402
 
 PROJECT_ID = "campaignrelay-ads-reporting"
-READER = f"campaignrelay-ads-reporting-reader@{PROJECT_ID}.iam.gserviceaccount.com"
+READER = f"campaignrelay-ads-reader@{PROJECT_ID}.iam.gserviceaccount.com"
 SDK_VERSION = "34.0.0"
+
+
+class UnverifiedTimeZone(ValueError):
+    """The operator has not supplied the exact reporting time zone."""
 
 
 def _configuration(path: Path) -> tuple[dict[str, Any], ReportingBinding]:
@@ -40,6 +44,8 @@ def _configuration(path: Path) -> tuple[dict[str, Any], ReportingBinding]:
         or not re.fullmatch(r"[^@\s]+@[^@\s]+", config["source_principal"])
     ):
         raise ValueError("Stage D configuration did not match the approved shape")
+    if not config.get("time_zone"):
+        raise UnverifiedTimeZone("Stage D requires the exact advertiser time zone.")
     scope = AdsScope(config["tenant"], config["application"], config["environment"])
     binding = ReportingBinding(
         scope, config["customer_id"], config["campaign_id"], config["currency"],
@@ -221,6 +227,9 @@ def main() -> int:
             print("Stage D configuration shape verified offline.")
             return 0
         return _execute(args.config, config, binding, write_report=args.write_report)
+    except UnverifiedTimeZone as error:
+        print(str(error), file=sys.stderr)
+        return 2
     except Exception:
         print("Stage D stopped at a local or credential precondition.", file=sys.stderr)
         return 2

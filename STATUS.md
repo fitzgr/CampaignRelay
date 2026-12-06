@@ -15,6 +15,9 @@ Grant accepted the Lighthouse trial at `dac9d4a8431d7e02766261f123343e973e87142e
 
 ## 2026-12-06 Google Ads Stage D private reporting
 
+- Grant completed Console setup and verified Explorer access and direct Ads Read-only access. Read-only Cloud preflight confirmed the active reporting project, unlinked billing, both enabled APIs, an active reader with no user-managed keys, and one direct grant to the approved operator with only `iam.serviceAccounts.getAccessToken`. The actual reader is `campaignrelay-ads-reader`.
+- The private configuration and Console baseline are staged under ignored storage. The dedicated local gcloud configuration and optional report handoff are ready. Execution remains disabled pending the exact account time zone and separate approval. The Ads grant displays **Never** for expiry and requires manual revocation along with the IAM grant. No reader token was minted and no Ads request was made. [Stage D runbook](STAGE-D.md)
+
 - Grant created **CampaignRelay Ads Reporting** (`campaignrelay-ads-reporting`). The runner accepts only that project and its dedicated reader. Remaining Console setup and the live trial retain separate approval gates.
 - The opt-in local JSON report preserves campaign scope, period, currency, provenance and completeness. Synthetic fixtures distinguish a missing aggregate from a zero-activity row. Reports stay under ignored `.tokens/ads-stage-d/`. [Stage D runbook](STAGE-D.md)
 

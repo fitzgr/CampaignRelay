@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Aligned Stage D with the provisioned keyless reader and recorded the read-only Cloud preflight, pending exact advertiser time zone, and mandatory manual revocation.
+
 - Pinned Stage D to the created reporting project and added optional private historical report output with explicit missing and zero states. Updated the service-account access instructions and verified the report with synthetic fixtures.
 
 - Recorded Grant's acceptance of the Lighthouse trial and documented the Stage D reporting project, read-only advertiser grant and keyless PowerShell credential handoff.
