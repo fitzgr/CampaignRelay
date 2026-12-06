@@ -90,6 +90,8 @@ The [provider capability registry](PROVIDERS.md) separates server-owned capabili
 
 The web workspace and the future CampaignRelay MCP service use the same intelligence operations and authorization rules. Organize the UI around the owner's goals and use expandable source details. A model, if separately approved, interprets questions and explains validated results. Provider permissions and expenditure remain outside the model and MCP tool surface. [v0.9 implementation plan](V0.9.md) · [Roadmap](ROADMAP.md)
 
+`campaignrelay.intelligence_evidence` is the initial typed server contract for the future advisor. It validates source-specific metric names, collection context, reporting timezone, coverage, and currency on monetary values. A scoped review separates measured facts from fixtures and hypothetical estimates and flags differing report windows. It preserves each source independently so results cannot implicitly become funnel attribution or summed conversions. The current browser still uses its existing fixture service. Future web and authenticated MCP tools can share this contract after server authorization and adapter mapping.
+
 The browser Marketing Advisor and profile editor use the shared deterministic service in `docs/marketing.js`. A request checks its tenant, application and environment against the service context before running an allowlisted operation. Suggestions consume saved profile inputs and call the existing local simulator. Future web, model and MCP clients should share server-issued scope and the same versioned input and output contracts. The browser's context is for demo isolation. See the [v0.8 tool contract](V0.8.md#shared-intelligence-and-future-mcp).
 
 ## v0.6 hosted pilot boundary

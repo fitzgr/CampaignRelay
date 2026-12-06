@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Prepared a guarded Stage D operator runner, an exact-scope Search Console aggregate adapter, offline Lighthouse finding summaries, and a typed shared evidence contract. Provider setup, live reads and audits remain gated.
+
 - Added synthetic 7-day and 28-day Organic Growth reports, query and page opportunities, lab and field website evidence, and effort-filtered recommendations with zero ad spend.
 - Added and mock-tested the Stage D bounded real-advertiser reporting adapter. Recorded completed Stage C access cleanup.
 

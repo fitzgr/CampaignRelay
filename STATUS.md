@@ -209,6 +209,8 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 ## v0.9.0-dev organic fixtures and v0.8 Stage D preparation
 
+- Prepared the isolated Stage D runner, one-request exact-scope Search Console adapter, offline Lighthouse report workflow and typed evidence review for the future advisor. Search Console property existence awaits owner confirmation. Ads setup, live reads and public URL audits remain separately gated. [Ads](STAGE-D.md) · [Search Console](SEARCH-CONSOLE.md) · [Website Health](WEBSITE-HEALTH.md)
+
 - The develop preview adds synthetic Organic Growth reporting, lab and field Website Health evidence, and zero-ad-spend recommendations for four example businesses. Live Search Console, website audits and cross-provider evidence remain gated. [v0.9 plan](V0.9.md)
 - The Stage D read-only reporting adapter passes mock tests. The real-account configuration, trial request and hosted deployment retain independent approval gates. [Stage D proposal](STAGE-D.md)
 
