@@ -14,10 +14,10 @@
 - Confirm in Search Console that the trial reader is absent from **Settings → Users and permissions** for the DEV URL-prefix property. Record the confirmation once available.
 - Obtain separate approval for any further Search Console read or hosted integration. The completed connectivity test used its one-request allowance.
 - The approved Lighthouse pair is complete. Any follow-up audit or retry requires separate approval. [Website Health runbook](WEBSITE-HEALTH.md)
-- Google Ads Stage D is blocked on the advertiser's exact IANA time zone and separate execution approval. The Ads grant displays **Never** for expiry. Manually revoke both the Ads grant and the Cloud impersonation binding at the end of the trial or if it is abandoned. Hosted rollout remains separately gated. [Stage D runbook](STAGE-D.md)
+- Google Ads Stage D metadata verification is complete. The exact time zone is recorded privately and historical execution awaits separate approval. The Ads grant displays **Never** for expiry. Manually revoke both the Ads grant and the Cloud impersonation binding at the end of the reporting trial or if it is abandoned. Hosted rollout remains separately gated. [Stage D runbook](STAGE-D.md)
 
 ## Next development actions
 
-1. Confirm the exact advertiser time zone from an authoritative existing record or separately approve a metadata-only verification plan. The Console's Eastern Time label alone leaves the exact identifier unverified. Execution stays disabled in the private configuration. [Stage D execution](STAGE-D.md#approval-2--bounded-dev-reporting-trial)
+1. Keep historical execution disabled until Grant approves the reporting trial. The separate metadata approval is closed and its attempt marker is retained. [Stage D execution](STAGE-D.md#approval-2--bounded-dev-reporting-trial)
 2. After separate execution approval, use the dedicated reporting context for up to two Search calls and compare the optional private report with the saved Console baseline. Verify manual revocation in both consoles. [Stage D runbook](STAGE-D.md)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

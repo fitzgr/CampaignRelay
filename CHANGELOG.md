@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Verified the authorized Stage D advertiser and reporting time zone through one separately approved metadata Search. The historical reporting approval remains closed.
+
 - Aligned Stage D with the provisioned keyless reader and recorded the read-only Cloud preflight, pending exact advertiser time zone, and mandatory manual revocation.
 
 - Pinned Stage D to the created reporting project and added optional private historical report output with explicit missing and zero states. Updated the service-account access instructions and verified the report with synthetic fixtures.
