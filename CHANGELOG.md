@@ -2,7 +2,7 @@
 
 ## v0.9.0 — development
 
-- Recorded Search Console operator property verification and the approved-but-not-executed connectivity preflight. Local CLI credential delivery blocked the runner before token exchange; no provider request occurred. Added sanitized revocation steps.
+- Recorded the successful one-request Search Console DEV connectivity test with HTTP 200, 607.8 ms and an empty response. The operator visually confirmed Cloud IAM impersonation grant revocation. Search Console reader removal remains pending confirmation. Added a handoff for outstanding approvals and development.
 - Prepared a guarded Stage D operator runner, an exact-scope Search Console aggregate adapter, offline Lighthouse finding summaries, and a typed shared evidence contract. Provider setup, live reads and audits remain gated.
 
 - Added synthetic 7-day and 28-day Organic Growth reports, query and page opportunities, lab and field website evidence, and effort-filtered recommendations with zero ad spend.

@@ -1,11 +1,10 @@
-# CampaignRelay project status — 2026-12-05
+# CampaignRelay project status — 2026-12-06
 
-## 2026-12-06 Search Console connectivity preflight
+## 2026-12-06 Search Console connectivity and revocation
 
-- Operator-approved one-request connectivity trial was not dispatched because the local Google Cloud CLI did not supply a source credential to the guarded runner. No impersonated token was minted and no Search Console API request was made; HTTP status, duration and response contents are therefore unavailable.
-- Operator Console verification confirms the BrushBeats DEV URL-prefix property is ownership-verified with Restricted reader access; production access is not granted. Google is still processing the new property, so a later empty response must not be called zero activity or finalized data availability.
-- The private runner's approval flag and date window were reset. No public identity, credential, property report or provider payload was added. The next action is to restore/verify local CLI credential delivery, then obtain renewed approval before any request if needed.
-- The prepared Lighthouse trial remains offline and fixture-only. Google Ads Stage D remains a separate guarded proposal; no new provider calls or configuration changes were made.
+- The initial local credential preflight stopped before dispatch. The subsequent approved BrushBeats DEV connectivity test made one request and returned HTTP 200 in 607.8 ms with an empty response. This confirms connectivity only. Search activity and finalized data availability remain undetermined.
+- The operator visually confirmed removal of the trial service-account impersonation grant in Cloud IAM. Removal of the Restricted reader from the Search Console DEV URL-prefix property remains pending confirmation. [Trial record](SEARCH-CONSOLE.md#connectivity-only-trial--2026-12-06)
+- Lighthouse development is on hold. Google Ads Stage D remains separately gated. [Handoff](HANDOFF.md)
 
 ## Releases and branches
 
@@ -216,7 +215,7 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 ## v0.9.0-dev organic fixtures and v0.8 Stage D preparation
 
-- Prepared the isolated Stage D runner, one-request exact-scope Search Console adapter, offline Lighthouse report workflow and typed evidence review for the future advisor. Search Console property existence awaits owner confirmation. Ads setup, live reads and public URL audits remain separately gated. [Ads](STAGE-D.md) · [Search Console](SEARCH-CONSOLE.md) · [Website Health](WEBSITE-HEALTH.md)
+- Prepared the isolated Stage D runner, one-request exact-scope Search Console adapter, offline Lighthouse report workflow and typed evidence review for the future advisor. The operator confirmed ownership verification of the Search Console DEV URL-prefix property. Ads setup, further live reads and public URL audits remain separately gated. [Ads](STAGE-D.md) · [Search Console](SEARCH-CONSOLE.md) · [Website Health](WEBSITE-HEALTH.md)
 
 - The develop preview adds synthetic Organic Growth reporting, lab and field Website Health evidence, and zero-ad-spend recommendations for four example businesses. Live Search Console, website audits and cross-provider evidence remain gated. [v0.9 plan](V0.9.md)
 - The Stage D read-only reporting adapter passes mock tests. The real-account configuration, trial request and hosted deployment retain independent approval gates. [Stage D proposal](STAGE-D.md)
