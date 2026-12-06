@@ -21,6 +21,36 @@ Preparation is approved for `https://brushbeats.ca/`, one mobile audit and one d
 
 Only the public gateway has an uplink. It accepts HTTPS tunnels exclusively to `brushbeats.ca:443`, rejects private or special DNS answers, and connects using the checked numeric address. Plain HTTP, cross-origin redirects and third-party subresources are blocked. Same-origin requests can traverse the tunnel, and reports are accepted only when the final page exactly matches the approved homepage. Blocked third-party resources may affect results. Browser TLS verification remains enabled.
 
+## BrushBeats bounded trial acceptance — December 6, 2026
+
+The approved trial completed at approximately 05:26 EST using Lighthouse 13.0.0. The mobile and desktop runs each used a fresh credential-free Chromium profile and received HTTP 200 for the exact approved homepage. Before launch, Docker inspection confirmed non-root containers, read-only root filesystems, dropped Linux capabilities, no new privileges, no published ports, and only the expected mounts. The browser had no default route or uplink, and gateway probes rejected unapproved origins, plaintext HTTP and loopback targets. The runner repeated the network preflight before opening the homepage. Chromium's native sandbox was disabled as approved. Both containers and networks were removed after the trial. Raw reports and sanitized JSON are in ignored local storage. The one-run-per-device allowance is spent.
+
+| Lighthouse result | Mobile | Desktop |
+| --- | ---: | ---: |
+| Performance | 88 | 98 |
+| Accessibility | 100 | 100 |
+| Best practices | 96 | 96 |
+| SEO | 91 | 91 |
+| First Contentful Paint | 2.61 s | 0.70 s |
+| Largest Contentful Paint | 3.39 s | 0.93 s |
+| Speed Index | 2.61 s | 0.70 s |
+| Total Blocking Time | 14 ms | 0 ms |
+| Cumulative Layout Shift | 0.000 | 0.053 |
+| Main-document server response | 112 ms | 142 ms |
+
+Mobile trailed desktop by 10 performance points and painted its largest visible content about 2.46 seconds later under its simulated profile. Lighthouse identified paragraph text as the mobile LCP element and a heading on desktop. Only desktop recorded measurable layout shift. Accessibility scores cover automated checks only. These are single-run lab results, with no field INP measurement.
+
+### Developer prompts
+
+1. **Serve a valid `/robots.txt`.** Both audits reported 16 parsing errors, with HTML present in the response. Serve a dedicated plain-text file ahead of the SPA fallback. Preserve the intended crawl policy and verify the route returns that file and parses cleanly.
+2. **Prioritize the mobile first paint.** Trace the first-party blocking stylesheet and the above-the-fold paragraph that became the mobile LCP element. Reduce CSS needed before first paint and defer styles that the initial viewport does not use. Lighthouse identified approximately 21 kB of unused CSS and 78 kB of unused JavaScript in both runs. Review bundle coverage, split route-only features, and verify the initial layout and interactions on mobile before comparing lab timings.
+3. **Handle unavailable dependencies.** Check font fallback metrics and reserve space for content that depends on the backend response. Exercise the landing page with mocked font, backend and telemetry failures in development, then verify that the page stays readable and avoids avoidable shifts or errors in affected interactions.
+4. **Check the first-party source map reference.** Both runs flagged the landing-page bundle. Verify that release tooling emits a valid map where intended or removes the stale reference if maps are kept private.
+
+### Effects of the origin restriction
+
+Each run blocked a Google Fonts stylesheet, a Cloudflare telemetry script and a request to the separate BrushBeats backend origin. All three console resource-load errors per run matched the blocked tunnel requests, which affected the Best practices score. The blocked font stylesheet also appeared in the render-blocking insight, so its modeled savings cannot be attributed entirely to first-party code. Fallback fonts and missing backend content can affect which element is largest, paint timing, desktop layout shift and the UI states covered by accessibility checks. Excluding telemetry also leaves its network and script cost outside this measurement. The same-origin robots response remains an actionable finding in this trial.
+
 | Source | Role and limits |
 | --- | --- |
 | Local Lighthouse | First proposed lab implementation. Audit performance, automated accessibility, SEO and best practices with a pinned version and separate device profiles. Tool scores are diagnostic, and manual accessibility verification remains necessary. |
