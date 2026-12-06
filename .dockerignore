@@ -11,6 +11,9 @@
 !dist/
 !dist/index.html
 !dist/onboarding.js
+!dist/campaign.js
+!dist/ads.js
+!dist/advertising-ui.js
 !dist/history.html
 !dist/growth.html
 !dist/build.json

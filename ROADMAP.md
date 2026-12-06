@@ -55,8 +55,7 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.8 — Google Ads integration and zero-spend campaign simulation
 
-- Develop a fixture-backed, read-only advertising reporting interface with explicit app-to-campaign mappings. Support multiple apps on one authorized account and independent DEV/PROD bindings.
-- Extend the deterministic simulator with assumptions, scenario comparisons and conversion-measurement checks. Keep simulation separate from provider reads and campaign execution.
+- Stages A and B implement per-application editable simulations and fixture-backed read-only reports, with explicit app-to-campaign mappings and independent DEV/PROD bindings.
 - Gate Google Ads test-account and authorized real-account reads separately. Keep public builds synthetic and retain the private v0.7 pilot as the hosted baseline. [v0.8 development plan](V0.8.md)
 
 ## Later release milestones (planning)

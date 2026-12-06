@@ -80,6 +80,8 @@ Simulation remains a local calculation using assumed budget, CPC and conversion 
 
 See the [v0.8 plan](V0.8.md) for current Google Cloud project access, the read-only adapter and the simulation acceptance gates.
 
+v0.8 keeps the simulation calculation and draft store separate from the synthetic reporting service. The read-only reporting service validates scoped fixture bindings and ownership before issuing a fixture request and validates returned campaigns before aggregating. Any later real adapter must run behind server-side authorization and use private configuration.
+
 ## v0.6 hosted pilot boundary
 
 On the future pilot origin, **Pilot analytics** serves authenticated, server-bound BrushBeats development reporting. **Synthetic workspace** serves the existing browser-local demo and cannot change server authorization. The application permits authenticated top-level browser navigations after IAP redirects and rejects cross-site analytics API reads. IAP identity and scope checks still run on the navigated pages. Fixture mode remains the hosted default. Hosted live code already reuses the read-only ADC impersonation adapter, but remains behind the server's explicit live gate. [Provisioning proposal](DEPLOYMENT.md)

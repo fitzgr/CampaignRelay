@@ -70,6 +70,8 @@ On December 5, 2026 the operator accepted the exact v0.7 image for fixture stagi
 
 ## Google Ads boundaries
 
+- v0.8 fixture reporting uses a read-only mock transport and explicit tenant, application, environment and campaign checks. The simulator has no transport dependency. Hypothetical budgets do not activate campaigns or billing. Public fixtures contain fictional campaign and account references. An approved Stage C test must separately verify a non-serving Ads test advertiser and the scoped credentials.
+
 - Keep real Ads customer, manager and campaign identifiers in private server storage. Browser-local demo settings accept fictional identifiers only. Store credentials separately and redact identifiers, credentials and provider rows from logs.
 - Google Ads remains synthetic in v0.5. No discovery, reads, campaign creation, mutations or spend during this version. Future read-only discovery requires specific account and environment approval, followed by explicit campaign-to-application mappings.
 

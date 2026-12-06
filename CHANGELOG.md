@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.0 — development
+
+- Added multiple local campaign drafts per application, five BrushBeats promotion examples, an application-neutral example, and editable low, base and high comparisons with zero actual expenditure.
+- Added read-only fixture campaign reporting with shared account connections, independent environments, ownership filtering, conversion mapping readiness and coverage indicators.
+
 ## v0.7.0 — development
 
 - Closed hosted DEV pilot acceptance after correlating the signed-in post-cutover Daily load with its build, DEV connectivity, timing and quota evidence.

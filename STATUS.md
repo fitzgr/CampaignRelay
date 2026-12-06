@@ -207,6 +207,11 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 - After the window, the invited operator confirmed both build headers showed v0.7.0-dev at `93ed4bc` and the Daily dashboard showed LIVE GA4. The matching redacted Daily record completed at approximately 19:08:12 EST with application HTTP 200, 3.945 seconds of server processing, six successful RPCs, and complete provider quota accounting of seven Core and one Funnel token. The separate seven-day and thirty-day entries also returned application HTTP 200 with successful RPCs and partial coverage. They took 4.465 and 5.948 seconds and consumed seven Core and one Funnel token each. The six application audit entries matched the expected redacted format. None of the three retained platform request entries contained query strings.
 - Hosted acceptance is complete for the single-user DEV pilot. The v0.7 operational revision remains at 100%, with v0.6 and the fixture revisions available for rollback. [v0.8 plan](V0.8.md) is ready for development review.
 
+## v0.8.0-dev local advertising development
+
+- Stages A and B provide browser-local per-application campaign drafts, editable comparison scenarios, and scoped read-only fixture reports. Stage C is pending separate approval. See the [implementation and Stage C checklist](V0.8.md#stage-c-approval-checklist).
+- The approved v0.7 private pilot, rollback revisions and C$7.10 safeguards remain in place. The v0.8 public build uses synthetic advertising data.
+
 ## Development synchronization
 
 - Published tested implementation to `origin/develop` only. The preceding development pass did not merge or deploy to main. Grant subsequently approved promotion of v0.2.0; see the release PR and deployment history for the authoritative status. Rollback baseline: `f6e85bcf73c02212438ac48a22fc7fa0de37e2ba`. Next development: v0.5 authenticated hosted pilot and onboarding UX improvements. v0.4 promotion approved on December 5; rollback baseline `df5b7101901e26302bb0aed7d58f5cb4788647a7`. v0.4.0 production publication was verified and recorded in `releases.json` on `develop`. The production site's generated history picks up the ledger entry on a later approved release.

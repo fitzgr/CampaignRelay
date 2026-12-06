@@ -14,6 +14,8 @@ from urllib.request import urlopen
 
 from google.auth import jwt
 
+from campaignrelay.build_info import DEMO_SCRIPTS
+
 CERTIFICATE_URL = "https://www.gstatic.com/iap/verify/public_key"
 ISSUER = "https://cloud.google.com/iap"
 BINDING = ("brushbeats", "brushbeats", "development")
@@ -22,6 +24,7 @@ _ALLOWED_DIAGNOSTICS = frozenset({"connection", "report", "realtime"})
 PAGES = frozenset({
     "/", "/analytics", "/growth", "/history", "/demo/", "/demo/index.html", "/demo/history.html", "/demo/growth.html",
 })
+DEMO_ASSETS = frozenset({"/demo/build.json", *(f"/demo/{script}" for script in DEMO_SCRIPTS)})
 _assertion = re.compile(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){2}")
 
 
@@ -88,7 +91,7 @@ def route_denial(path: str) -> str | None:
         if segments[3] != BINDING[2]:
             return "environment"
         return None
-    return None if path in PAGES or path in {"/demo/onboarding.js", "/demo/build.json"} else "route"
+    return None if path in PAGES or path in DEMO_ASSETS else "route"
 
 
 class PilotLimit:

@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from starlette.concurrency import run_in_threadpool
 
 from campaignrelay import __version__, pilot
-from campaignrelay.build_info import SHA, runtime_build
+from campaignrelay.build_info import DEMO_SCRIPTS, SHA, runtime_build
 from campaignrelay.build_ui import (
     artifact_directory, content_policy, frontend_build, hosted_frontend, page_header, pilot_runtime,
     status_label, unavailable_page, version_history,
@@ -151,7 +151,7 @@ def readiness() -> Response:
         _mode()
         if pilot_runtime():
             _pilot_configuration()
-            required = ("index.html", "history.html", "history.json", "onboarding.js", "build.json")
+            required = ("index.html", "history.html", "history.json", "build.json", *DEMO_SCRIPTS)
             if not all((artifact_directory() / file).is_file() for file in required):
                 raise ValueError("Pilot assets missing")
             if not all(SHA.fullmatch(info["commit"]) for info in (frontend_build(), runtime_build())):
@@ -178,7 +178,7 @@ def versions() -> str:
 @app.get("/demo/{asset}", include_in_schema=False)
 def demo(asset: str = "index.html") -> Response:
     files = {"index.html": "text/html", "history.html": "text/html", "growth.html": "text/html",
-             "onboarding.js": "text/javascript", "build.json": "application/json"}
+             "build.json": "application/json", **dict.fromkeys(DEMO_SCRIPTS, "text/javascript")}
     if not pilot_runtime() or asset not in files:
         raise HTTPException(404)
     file = artifact_directory() / asset

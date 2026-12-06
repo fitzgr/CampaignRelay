@@ -101,7 +101,8 @@ def pilot_app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespac
     write_text(tmp_path / "history.json", '{"development": [], "production": []}')
     write_text(tmp_path / "index.html", "<body>Fixture frontend</body>")
     write_text(tmp_path / "history.html", "<body>Fixture history</body>")
-    write_text(tmp_path / "onboarding.js", "")
+    for script in ("onboarding.js", "campaign.js", "ads.js", "advertising-ui.js"):
+        write_text(tmp_path / script, "")
 
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key().public_bytes(
@@ -272,6 +273,13 @@ def test_hosted_demo_and_analytics_keep_independent_authorization(
     assert f"'sha256-{digest}'" in demo.headers["Content-Security-Policy"]
     assert "connect-src 'self'" in demo.headers["Content-Security-Policy"]
     assert "no-store" in demo.headers["Cache-Control"]
+    for script in ("campaign.js", "ads.js", "advertising-ui.js"):
+        assert f'<script src="{script}">' in demo.text
+        assert client.get(f"/demo/{script}").status_code == 401
+        asset = client.get(f"/demo/{script}", headers=headers)
+        assert asset.status_code == 200
+        assert asset.headers["Content-Type"].startswith("text/javascript")
+        assert asset.headers["Cache-Control"] == "no-store"
 
     assert client.get(f"{BASE}/report", headers=headers).json()["state"] == "DEMO DATA"
     monkeypatch.setenv("CAMPAIGNRELAY_GA4_MODE", "live")

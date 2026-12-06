@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from campaignrelay.build_info import build_header, history, history_page, source_build  # noqa: E402
+from campaignrelay.build_info import DEMO_SCRIPTS, build_header, history, history_page, source_build  # noqa: E402
 from campaignrelay.growth_ui import DEMO_PROFILE, demo_snapshots, render_growth  # noqa: E402
 
 START, END = "<!-- BUILD HEADER START -->", "<!-- BUILD HEADER END -->"
@@ -42,7 +42,8 @@ def main() -> None:
         1,
     )
     (output / "index.html").write_text(landing, encoding="utf-8")
-    (output / "onboarding.js").write_bytes((ROOT / "docs/onboarding.js").read_bytes())
+    for script in DEMO_SCRIPTS:
+        (output / script).write_bytes((ROOT / "docs" / script).read_bytes())
     (output / "history.html").write_text(
         history_page(info, entries, home="./", header=header), encoding="utf-8",
     )
