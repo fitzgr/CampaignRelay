@@ -2,6 +2,8 @@
 
 ## v0.8.0 — development
 
+- Recorded the successful one-request Google Ads test-account trial, documented pending Console revocation, and proposed a separately authorized read-only real advertiser trial.
+
 - Expanded the roadmap through v1.0, including organic growth, market research, natural-language advising, business-specific intelligence and commercial readiness. Added the v0.9 implementation plan and a provider capability registry. Recorded the proposed isolated Stage C identities and permissions for operator confirmation.
 
 - Prepared a single-request server-side test advertiser probe and documented the isolated Google Cloud and Google Ads setup, read approval and revocation procedure. Local tests use an injected mock.

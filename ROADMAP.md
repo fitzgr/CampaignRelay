@@ -61,7 +61,7 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.8 — Advertising Intelligence
 
-- Stage C is ready for review. The [operator runbook](STAGE-C.md) separates isolated test setup from approval of one bounded read. A real-account trial remains Stage D.
+- Stage C passed its approved bounded test advertiser read. [Acceptance and revocation](STAGE-C.md#revocation-and-completion) · [Stage D real-account proposal](STAGE-D.md)
 - A2–A4 add editable marketing profiles, application-neutral discovery, modeled conversion value, and the guided advisor in the synthetic workspace. The shared intelligence contract is ready for fixture use. Hosted MCP and model adapters remain follow-up work.
 
 - Stages A and B implement per-application editable simulations and fixture-backed read-only reports, with explicit app-to-campaign mappings and independent DEV/PROD bindings.

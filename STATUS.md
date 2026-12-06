@@ -209,6 +209,8 @@ The [development preview](https://campaignrelay-dev.pages.dev/) builds from `dev
 
 ## v0.8.0-dev local advertising development
 
+- Stage C passed its single approved non-serving test advertiser read on December 5, 2026. One Search returned exactly one matching test, non-manager advertiser row in 707.5 ms. The trial process has exited. Console revocation remains pending. [Stage C acceptance](STAGE-C.md#revocation-and-completion) · [Stage D proposal](STAGE-D.md)
+
 - The expanded product roadmap covers paid and organic growth through v1.0. [v0.9 Organic Growth Intelligence](V0.9.md) and the [provider capability registry](PROVIDERS.md) are design work. No v0.9 implementation or new provider access is active.
 - Stage C preparation is accepted. The [Approval 1 proposal](STAGE-C.md#approval-1--provision-the-isolated-test-setup) awaits confirmation of the exact isolated project, human identities, APIs and IAM/Ads permissions. Approval 2 for the first bounded read and Stage D for any real account are separate decisions.
 
