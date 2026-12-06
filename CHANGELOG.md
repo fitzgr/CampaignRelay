@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Recorded Grant's acceptance of the Lighthouse trial and documented the Stage D reporting project, read-only advertiser grant and keyless PowerShell credential handoff.
+
 - Recorded the approved Lighthouse 13.0.0 BrushBeats mobile and desktop audit results, isolation checks, blocked resource effects and developer prompts.
 
 - Prepared and fixture-tested an isolated Lighthouse 13.0.0 runner for one mobile and one desktop BrushBeats homepage audit. Reports stay local, with sanitized recommendations generated alongside the raw evidence. Public execution awaits approval.

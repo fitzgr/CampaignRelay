@@ -11,6 +11,8 @@
 - Completed the approved Lighthouse 13.0.0 trial on the BrushBeats homepage after container and network isolation checks passed. One mobile and one desktop audit received HTTP 200. Performance was 88 mobile and 98 desktop, with accessibility 100, best practices 96 and SEO 91 on both.
 - Mobile LCP was 3.39 s versus 0.93 s on desktop. Both audits identified an HTML response at the robots route and unused first-party assets. Blocked font, telemetry and separate backend requests affected console results and may affect rendering metrics. Raw reports remain ignored locally. Any further audit requires approval. [Metrics and developer prompts](WEBSITE-HEALTH.md#brushbeats-bounded-trial-acceptance--december-6-2026)
 
+Grant accepted the Lighthouse trial at `dac9d4a8431d7e02766261f123343e973e87142e`. The next milestone is Google Ads Stage D. Console setup and PowerShell credential delivery are documented against the existing runner. Isolated configuration and live execution await separate approvals. [Stage D runbook](STAGE-D.md)
+
 ## Releases and branches
 
 | Track | Status | Source |
