@@ -81,6 +81,8 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.11 — Conversational Marketing Advisor
 
+- Start with the rule-based Growth Advisor. The public development preview consolidates six synthetic evidence sources, source-specific reporting windows, coverage, advertising readiness and developer prompts.
+- Validate private evidence intake offline with synthetic artifacts before importing any previously authorized local report. Require an explicit tenant, application, environment, provenance and retention decision for each import. [Private ingestion design](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 - Add genuine natural-language interaction and CampaignRelay's authenticated MCP server. An optional language-model adapter can interpret questions and summarize results from the same scoped intelligence logic as the web UI.
 - Approve model data use, credentials, spending, retention and consent before enabling an external model. Verify token audience, tenant isolation, tool authorization, prompt-injection resistance, redaction and rollback before hosted access.
 

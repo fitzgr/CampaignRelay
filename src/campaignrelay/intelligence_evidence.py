@@ -10,18 +10,23 @@ from zoneinfo import ZoneInfo
 
 from campaignrelay.ads_trial import AdsScope
 
-Source = Literal["ga4", "ads", "search_console", "lighthouse", "crux", "simulation"]
+Source = Literal["ga4", "ads", "search_console", "lighthouse", "pagespeed", "crux", "simulation"]
 Coverage = Literal["complete", "partial", "unavailable"]
 Origin = Literal["measured", "fixture", "hypothetical"]
+LAB_METRICS = {"lab_lcp_ms", "lab_cls", "lab_accessibility_score", "lab_fcp_ms",
+               "lab_speed_index_ms", "lab_tbt_ms", "lab_performance_score",
+               "lab_best_practices_score", "lab_seo_score"}
+LAB_CONTEXT = {"lab_mobile", "lab_desktop"}
 SEMANTICS = {
     "ga4": {"sessions", "engagement_rate", "configured_goal_events"},
     "ads": {"ad_clicks", "ads_conversions", "ad_cost_micros"},
     "search_console": {"organic_clicks", "organic_impressions", "organic_ctr", "average_position"},
-    "lighthouse": {"lab_lcp_ms", "lab_cls", "lab_accessibility_score"},
+    "lighthouse": LAB_METRICS,
+    "pagespeed": LAB_METRICS,
     "crux": {"field_p75_lcp_ms", "field_p75_inp_ms", "field_p75_cls"},
     "simulation": {"estimated_clicks", "estimated_conversions", "hypothetical_cost"},
 }
-CONTEXT = {"lighthouse": {"lab_mobile", "lab_desktop"}, "crux": {"field_mobile", "field_desktop"}}
+CONTEXT = {"lighthouse": LAB_CONTEXT, "pagespeed": LAB_CONTEXT, "crux": {"field_mobile", "field_desktop"}}
 
 
 @dataclass(frozen=True)
@@ -52,7 +57,7 @@ class Evidence:
             or (self.currency is not None and not re.fullmatch(r"[A-Z]{3}", self.currency))
             or self.context not in CONTEXT.get(self.source, {""})
             or (self.value is not None and (not math.isfinite(self.value) or self.value < 0))
-            or (self.metric.endswith("_rate") or self.metric == "organic_ctr")
+            or (self.metric.endswith(("_rate", "_score")) or self.metric == "organic_ctr")
             and self.value is not None and self.value > 1
         ):
             raise ValueError("Invalid evidence semantics")

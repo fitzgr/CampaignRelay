@@ -54,7 +54,7 @@ Both PageSpeed audits returned HTTP 200 with complete normalized lab evidence. A
 
 PageSpeed used managed Lighthouse 13.6.0 and the local run used isolated Lighthouse 13.0.0 with third-party requests blocked. The comparison shows different lab observations, with faster mobile LCP and slower mobile Speed Index in PageSpeed. The different environments prevent attributing those differences to a site change. Both sources flagged the robots file, so serving valid plain-text `/robots.txt` remains a priority.
 
-The trial keys still require operator-confirmed revocation in **APIs & Services → Credentials**. Saved reports and attempt markers remain in ignored local storage.
+Grant accepted Phase 2 at `dd9ca8b5025f69043cacb8c9537b4481feb4b8e2` and confirmed deletion of both temporary API keys. Saved reports and attempt markers remain in ignored local storage.
 
 ## Local Lighthouse workflow
 

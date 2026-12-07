@@ -27,7 +27,12 @@ Grant accepted the Lighthouse trial at `dac9d4a8431d7e02766261f123343e973e87142e
 
 - Added PageSpeed Insights v5 lab and dedicated CrUX v1 field adapters, retained the isolated local Lighthouse workflow, and prepared a unified fixture view with priorities and developer prompts. [Website Health](WEBSITE-HEALTH.md#phase-2--pagespeed-insights-and-crux)
 - Grant completed Cloud Console setup. Read-only preflight verified unlinked billing, both enabled APIs, API-only key restrictions and effective quotas. All four BrushBeats scopes passed offline checks. Execution approval is disabled, and no PageSpeed or CrUX calls were made. [Connectivity plan](WEBSITE-HEALTH.md#bounded-brushbeats-connectivity-plan)
-- Completed all four Website Health trial slots and disabled the local approval. Both PageSpeed lab audits returned complete evidence. CrUX returned insufficient URL-level coverage for both devices. The managed and local lab comparison is recorded, and trial key revocation remains pending confirmation. [Trial acceptance](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
+- Completed all four Website Health trial slots and disabled the local approval. Both PageSpeed lab audits returned complete evidence. CrUX returned insufficient URL-level coverage for both devices. Grant accepted Phase 2 and confirmed deletion of both temporary API keys. [Trial acceptance](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
+
+## Unified Marketing Intelligence
+
+- Added the synthetic Growth Advisor for GA4, Google Ads, Search Console, Lighthouse, PageSpeed and CrUX. It shows an executive summary, scoped evidence, freshness and coverage, advertising readiness, priorities and developer prompts. Sources retain their own periods and metric semantics.
+- Designed an offline, operator-authorized private evidence intake for existing reports. No private report was imported, and the hosted pilot configuration was preserved. [Private evidence ingestion](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 
 - Grant created **CampaignRelay Ads Reporting** (`campaignrelay-ads-reporting`). The runner accepts only that project and its dedicated reader. Remaining Console setup and the live trial retain separate approval gates.
 - The opt-in local JSON report preserves campaign scope, period, currency, provenance and completeness. Synthetic fixtures distinguish a missing aggregate from a zero-activity row. Reports stay under ignored `.tokens/ads-stage-d/`. [Stage D runbook](STAGE-D.md)

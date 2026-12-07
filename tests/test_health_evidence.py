@@ -82,3 +82,14 @@ def test_incompatible_metrics_and_cross_scope_fail_closed():
         evidence("lighthouse", "lab_lcp_ms", context="field_mobile")
     with pytest.raises(ValueError):
         review_evidence(SCOPE, (replace(evidence(), scope=AdsScope("tenant", "app", "production")),), mode="measured")
+
+
+def test_pagespeed_is_a_distinct_lab_source_with_bounded_scores():
+    remote = evidence("pagespeed", "lab_performance_score", context="lab_mobile", value=0.95)
+    local = evidence("lighthouse", "lab_performance_score", context="lab_mobile", value=0.88)
+    review = review_evidence(SCOPE, (remote, local), mode="measured")
+    assert [item.source for item in review.available] == ["pagespeed", "lighthouse"]
+    with pytest.raises(ValueError):
+        replace(remote, context="field_mobile")
+    with pytest.raises(ValueError):
+        replace(remote, value=95)

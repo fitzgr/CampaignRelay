@@ -117,4 +117,14 @@ CampaignRelay is not itself an MCP server and the static SaaS prototype has no M
 | External GA4 MCP connector | Separate development/reference tool; not in CampaignRelay runtime |
 | Billing or live ad expenditure | Not implemented or authorized |
 
+## Private Growth Advisor evidence ingestion
+
+The public Growth Advisor loads only its bundled fixtures. Private ingestion is a proposed offline operator command with no browser upload, hosted route, provider client or cloud credential. Its first implementation should accept only versioned, bounded local report types from approved GA4, Ads, Search Console and Website Health workflows. Restrict file reads to an operator-owned ignored directory, reject symlinks and unexpected file types, and enforce size and schema limits. Keep results in protected local storage with a retention date and a deletion procedure.
+
+Authorize import separately from the original provider read. Bind each report to a locally maintained authorization record with exact tenant, application, development environment, provider scope, approved dates where applicable, and artifact hash. Verify source identity, date range, and device or account scope against that record using a source-specific adapter. Missing provenance, an out-of-scope report, duplicate imports and expired authorization must fail closed. The first private implementation accepts development only. Any future production ingestion requires independent authorization, bindings and storage. A client field or a report claiming to be verified cannot grant access.
+
+Normalize allowlisted aggregates into the shared evidence contract. Keep GA4 goals, Ads conversions and Search Console clicks as different measures. Keep Lighthouse and PageSpeed audit time and device separate from CrUX page-level P75 coverage and collection periods. Store no-data as an unavailable coverage record, with no fabricated dates or values. Mark evidence verified only after validation against the authorized artifact and scope. Coverage remains an independent complete, partial or unavailable state. Keep the original report timestamps, time zone, currency, coverage and tool version as applicable. No provider joins or inferred causation are required.
+
+Persist only the normalized fields and a redacted record of import outcome, artifact fingerprint and timestamp. Exclude credentials, raw provider payloads, page excerpts, private identifiers and report values from logs and public bundles. Review synthetic tests for malformed inputs, scope mismatch, stale or revoked approval, replay and cleanup before accepting an actual authorized report. Hosted ingestion, identity, storage and access require separate review and approval. The existing pilot configuration is outside this design.
+
 See [docs/architecture.md](docs/architecture.md) for detailed boundaries and [STATUS.md](STATUS.md) for the current synchronization state.

@@ -2,6 +2,9 @@
 
 ## v0.9.0 — development
 
+- Recorded Website Health Phase 2 acceptance and operator-confirmed deletion of both temporary API keys.
+- Added the synthetic Unified Marketing Intelligence Growth Advisor and documented the private ingestion boundary.
+
 - Closed the four-slot Website Health Phase 2 trial with complete PageSpeed lab evidence and insufficient CrUX coverage on both devices.
 
 - Recorded the completed PageSpeed pair, mobile CrUX insufficient coverage, and unused desktop CrUX slot after approval expiry.

@@ -15,10 +15,10 @@
 - Obtain separate approval for any further Search Console read or hosted integration. The completed connectivity test used its one-request allowance.
 - The approved Lighthouse pair is complete. Any follow-up audit or retry requires separate approval. [Website Health runbook](WEBSITE-HEALTH.md)
 - Grant confirmed removal of both temporary Stage D grants. The private report and infrastructure were preserved. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
-- Website Health Phase 2 completed all four approved slots and execution is disabled. Both PageSpeed lab results were complete. CrUX had insufficient URL-level coverage on both devices. Operator confirmation of trial key revocation is pending. [Trial acceptance](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
+- Grant accepted Website Health Phase 2 at `dd9ca8b5025f69043cacb8c9537b4481feb4b8e2` and confirmed deletion of both temporary API keys. All four trial slots are closed. [Trial acceptance](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
 
 ## Next development actions
 
-1. Revoke the temporary PageSpeed and CrUX keys in Cloud Console and confirm removal. Preserve the four attempt markers and local reports. [Trial acceptance](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
-2. Review the robots file finding shared by managed and local Lighthouse. Any website change or follow-up audit requires separate approval. [Lab comparison](WEBSITE-HEALTH.md#phase-2-trial-acceptance--december-6-2026)
+1. Review the synthetic Growth Advisor in both application environments. It consolidates six sources with independent reporting windows, source confidence, readiness checks and developer prompts.
+2. Validate the private offline ingestion design with synthetic artifacts before approving an import of any previously authorized report. [Private evidence design](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)
