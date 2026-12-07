@@ -20,5 +20,5 @@
 ## Next development actions
 
 1. Review the synthetic Growth Advisor in both application environments. It consolidates six sources with independent reporting windows, source confidence, readiness checks and developer prompts.
-2. Validate the private offline ingestion design with synthetic artifacts before approving an import of any previously authorized report. [Private evidence design](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
+2. If needed, approve a private import for specific inventoried artifacts with exact tenant, application, development environment and artifact hash. Candidates are the Stage D Ads aggregate, two Lighthouse reports, two PageSpeed reports and two CrUX coverage-only records. CrUX requires an operator-confirmed receipt timestamp. No actual reports have been imported. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

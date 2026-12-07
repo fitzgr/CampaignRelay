@@ -32,7 +32,8 @@ Grant accepted the Lighthouse trial at `dac9d4a8431d7e02766261f123343e973e87142e
 ## Unified Marketing Intelligence
 
 - Added the synthetic Growth Advisor for GA4, Google Ads, Search Console, Lighthouse, PageSpeed and CrUX. It shows an executive summary, scoped evidence, freshness and coverage, advertising readiness, priorities and developer prompts. Sources retain their own periods and metric semantics.
-- Designed an offline, operator-authorized private evidence intake for existing reports. No private report was imported, and the hosted pilot configuration was preserved. [Private evidence ingestion](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
+- Implemented offline private evidence ingestion and assessment with six versioned adapters, development-only binding, artifact hashes, private storage, replay protection and retention controls. Validation used synthetic fixtures. No actual report was imported, and the hosted pilot configuration was preserved. [Private evidence ingestion](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
+- Local inventory found one Stage D Ads aggregate, two isolated Lighthouse reports, two PageSpeed lab reports and two CrUX unavailable-coverage records. These require separate import approval. A saved GA4 report or importable Search Console aggregate was not found in the inventoried workspace.
 
 - Grant created **CampaignRelay Ads Reporting** (`campaignrelay-ads-reporting`). The runner accepts only that project and its dedicated reader. Remaining Console setup and the live trial retain separate approval gates.
 - The opt-in local JSON report preserves campaign scope, period, currency, provenance and completeness. Synthetic fixtures distinguish a missing aggregate from a zero-activity row. Reports stay under ignored `.tokens/ads-stage-d/`. [Stage D runbook](STAGE-D.md)

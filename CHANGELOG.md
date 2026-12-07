@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Added offline, scope-bound private evidence ingestion and local assessment with artifact hash validation, retention, deletion and duplicate protection. Inventoried saved BrushBeats reports without importing them.
+
 - Recorded Website Health Phase 2 acceptance and operator-confirmed deletion of both temporary API keys.
 - Added the synthetic Unified Marketing Intelligence Growth Advisor and documented the private ingestion boundary.
 
