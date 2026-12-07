@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Verified Website Health Cloud configuration and quotas without retrieving key values. Prepared four offline BrushBeats trial slots and a gated PowerShell wrapper for masked key entry.
+
 - Closed Google Ads Stage D after operator-confirmed removal of both temporary grants.
 - Added Website Health Phase 2 adapters, separate lab and field evidence, fixture diagnostics, prioritized recommendations and a gated connectivity runner.
 

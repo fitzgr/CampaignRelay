@@ -8,28 +8,31 @@ The dedicated CrUX v1 adapter requests URL-level PHONE or DESKTOP p75 LCP, INP a
 
 The synthetic interface displays both lab sources and CrUX by device, with separate dates and coverage. Recommendations prioritize poor field vitals and include developer prompts with verification steps. [Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
 
-### Cloud Console setup after separate approval
+### Cloud configuration verified
 
-1. Create or select **CampaignRelay Web Health**, proposed ID `campaignrelay-web-health`, and verify billing is unlinked. In **APIs & Services → Library**, enable **PageSpeed Insights API** (`pagespeedonline.googleapis.com`) and **Chrome UX Report API** (`chromeuxreport.googleapis.com`). Stop if billing or paid resources are required.
-2. In **APIs & Services → Credentials → Create credentials → API key**, create one key per API. In each key's **API restrictions → Restrict key**, allow only its intended API. If the trial host has a known stable egress IP, apply **Application restrictions → IP addresses**. Verify restrictions and quotas in Console.
-3. Keep the keys in an operator-controlled secret store. The runner accepts the matching key via stdin and sends it in `X-Goog-Api-Key` over TLS to the fixed Google hostname. Keep keys out of URLs, arguments, browser code, logs and Git. Stop if header authentication fails. Revoke the trial keys after use. [Google API key guidance](https://docs.cloud.google.com/docs/authentication/api-keys-best-practices)
+Grant completed Cloud Console setup. Read-only Cloud checks verified active project **CampaignRelay Web Health** (`campaignrelay-web-health`, project number `83287135376`), no organization, unlinked billing and both enabled APIs. Key metadata confirmed **CampaignRelay PageSpeed** is restricted to `pagespeedonline.googleapis.com` and **CampaignRelay CrUX** to `chromeuxreport.googleapis.com`. Neither key has an application or IP restriction during this temporary trial. No key values were retrieved.
+
+| API | Effective project quota |
+| --- | --- |
+| PageSpeed Insights API | 30 queries/minute and 25,000 queries/day |
+| Chrome UX Report API | 150 queries/minute |
+
+The effective limits were read using Cloud Service Usage. The four-slot trial cap still governs. Keep keys in an operator-controlled secret store and enter them only at the local masked PowerShell prompt. The runner accepts the matching key via stdin and sends it in `X-Goog-Api-Key` over TLS to the fixed Google hostname. Keep keys out of chat, URLs, arguments, browser code, logs and Git. Stop if header authentication fails. Revoke the trial keys after use. [Cloud quota metadata](https://docs.cloud.google.com/service-usage/docs/reference/rest/v1beta1/services.consumerQuotaMetrics/list) · [Google API key guidance](https://docs.cloud.google.com/docs/authentication/api-keys-best-practices)
 
 ### Bounded BrushBeats connectivity plan
 
 Target `https://brushbeats.ca/` only. Propose at most one PageSpeed and one CrUX request per device, four total if all slots are approved. PageSpeed requests performance, accessibility, best practices and SEO with a 90-second socket timeout. CrUX uses a 10-second socket timeout. The transport uses no redirects, proxies or retries. PageSpeed runs in Google's managed environment and the result must match the exact requested and final page and device.
 
-Offline scope check: `python scripts/run_web_health_trial.py pagespeed mobile`. After separate execution approval, set `execution_approved=true` in ignored `.tokens/web-health/approval.json`, with exact `target`, the approved subset of `pagespeed-mobile`, `pagespeed-desktop`, `crux-mobile` and `crux-desktop` in `slots`, and an ISO 8601 `expires` within 15 minutes. Each slot claims an attempt marker before the request. Preserve the marker and stop on an unexpected result.
+Offline scope checks passed for all four slots. The ignored `.tokens/web-health/approval.json` holds the fixed target and all four proposed slots, with `execution_approved=false` and no expiry. No attempt markers or results exist.
 
-Example for a separately approved mobile PageSpeed slot in PowerShell 7:
+After separate execution approval, retain only the approved slots in that file, set `execution_approved=true` and set an ISO 8601 expiry within 15 minutes. Run only the approved commands below from the repository root in PowerShell 7. The wrapper checks the slot and expiry before prompting with `Read-Host -MaskInput`, delivers the named key through stdin and clears the local variable when the runner exits.
 
-    try {
-        $webHealthKey = Read-Host -MaskInput 'PageSpeed trial key'
-        $webHealthKey | python scripts/run_web_health_trial.py pagespeed mobile --execute
-    } finally {
-        Remove-Variable webHealthKey -ErrorAction SilentlyContinue
-    }
+    .\scripts\invoke_web_health_trial.ps1 -Provider pagespeed -Device mobile
+    .\scripts\invoke_web_health_trial.ps1 -Provider pagespeed -Device desktop
+    .\scripts\invoke_web_health_trial.ps1 -Provider crux -Device mobile
+    .\scripts\invoke_web_health_trial.ps1 -Provider crux -Device desktop
 
-Normalized results stay in the ignored trial directory. Raw responses stay in memory. Record sanitized status, timing, request count and coverage. Disable approval after execution and revoke the keys. No Cloud setup or live calls have been performed.
+Run the commands one at a time. Stop on an unexpected result and preserve all attempt markers. A CrUX no-data result is a valid connectivity outcome. Normalized results stay in the ignored trial directory and raw responses stay in memory. Record sanitized status, timing, request count and coverage. Disable approval after execution and revoke the keys. No PageSpeed or CrUX requests were made during preflight.
 
 ## Local Lighthouse workflow
 
