@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Closed the four-slot Website Health Phase 2 trial with complete PageSpeed lab evidence and insufficient CrUX coverage on both devices.
+
 - Recorded the completed PageSpeed pair, mobile CrUX insufficient coverage, and unused desktop CrUX slot after approval expiry.
 
 - Verified Website Health Cloud configuration and quotas without retrieving key values. Prepared four offline BrushBeats trial slots and a gated PowerShell wrapper for masked key entry.

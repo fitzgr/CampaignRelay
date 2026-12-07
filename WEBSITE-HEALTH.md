@@ -34,9 +34,11 @@ After separate execution approval, retain only the approved slots in that file, 
 
 Run the commands one at a time. Stop on an unexpected result and preserve all attempt markers. A CrUX no-data result is a valid connectivity outcome. Normalized results stay in the ignored trial directory and raw responses stay in memory. Record sanitized status, timing, request count and coverage. Disable approval after execution and revoke the keys. No PageSpeed or CrUX requests were made during preflight.
 
-### Phase 2 partial trial acceptance · December 6, 2026
+### Phase 2 trial acceptance · December 6, 2026
 
-Both PageSpeed audits returned HTTP 200 with complete normalized lab evidence. Mobile CrUX returned no data for the exact page and device. That indicates insufficient coverage and carries no field metric values. The desktop CrUX slot expired before dispatch and has no attempt marker. Three slots were consumed, and the expired approval was disabled. Only the unused desktop CrUX slot is eligible for a fresh approval. Per-request elapsed times were not captured in the saved reports.
+Both PageSpeed audits returned HTTP 200 with complete normalized lab evidence. All four approved slots have a local attempt marker and saved result. Desktop CrUX was dispatched once in a fresh, separately approved window after its original window expired. Execution approval is disabled, and no trial slots remain. Per-request elapsed times were not captured in the saved reports.
+
+**Field coverage.** The dedicated CrUX API returned no data (HTTP 404, `NOT_FOUND`) for both the mobile and desktop URL-level queries. Both devices have insufficient coverage for the exact homepage. There are no field P75 values or collection dates to compare. The trial made no origin fallback.
 
 | Lab metric | Mobile PageSpeed / local | Desktop PageSpeed / local |
 | --- | ---: | ---: |
@@ -51,6 +53,8 @@ Both PageSpeed audits returned HTTP 200 with complete normalized lab evidence. M
 | CLS | 0.083 / 0.000 | 0.052 / 0.053 |
 
 PageSpeed used managed Lighthouse 13.6.0 and the local run used isolated Lighthouse 13.0.0 with third-party requests blocked. The comparison shows different lab observations, with faster mobile LCP and slower mobile Speed Index in PageSpeed. The different environments prevent attributing those differences to a site change. Both sources flagged the robots file, so serving valid plain-text `/robots.txt` remains a priority.
+
+The trial keys still require operator-confirmed revocation in **APIs & Services → Credentials**. Saved reports and attempt markers remain in ignored local storage.
 
 ## Local Lighthouse workflow
 
