@@ -59,7 +59,7 @@ Store no raw API or performance payloads in GitHub or logs. For acceptance, reco
 
 The separately approved historical trial completed. Advertiser metadata matched the approved scope before the request for the one authorized campaign aggregate. The runner returned `complete` with two Search attempts in 830.3 ms, including report serialization after client setup. Local execution took 7.554 s including setup and approval reset. One five-minute reader token was used. There were no retries or pagination.
 
-The complete aggregate matched the private Console baseline, including spend at Console display precision and calculated ratios. The report remains in ignored storage with a protected current-user-only Windows ACL. Historical approval is disabled, the attempt marker is retained, and temporary credentials were discarded. Manual provider access revocation remains pending confirmation.
+The complete aggregate matched the private Console baseline, including spend at Console display precision and calculated ratios. The report remains in ignored storage with a protected current-user-only Windows ACL. Historical approval is disabled, the attempt marker is retained, and temporary credentials were discarded. Grant confirmed manual removal of the Google Ads Read-only service account grant and the Cloud IAM **CampaignRelay Ads Token Minter** grant. Stage D is closed. The private report and infrastructure were preserved.
 
 ## Revocation and rollout
 

@@ -34,6 +34,12 @@ test('field evidence and mobile/desktop lab evidence remain distinct', () => {
   assert.notEqual(mobile.field.lcp, mobile.lab.lcp);
   assert.equal(desktop.field, null);
   assert.notEqual(desktop.lab.lcp, mobile.lab.lcp);
+  assert.equal(mobile.lab.source, 'PageSpeed Insights v5');
+  assert.equal(mobile.localLab.source, 'Local Lighthouse 13.0.0');
+  assert.equal(mobile.field.source, 'CrUX API');
+  assert.equal(mobile.field.coverage, 'URL-level');
+  assert.ok(organic.websitePriorities(mobile).some(action => action.priority === 'Medium'));
+  assert.ok(organic.websitePriorities(desktop).every(action => action.priority === 'Lab follow-up'));
   assert.equal(organic.websiteHealth('retail', 'mobile').field, null);
   assert.equal(organic.websiteHealth('other', 'mobile'), null);
 });

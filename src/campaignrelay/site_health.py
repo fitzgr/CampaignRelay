@@ -31,6 +31,10 @@ _AUDITS = {
         "Missing meta description",
         "Add an accurate page summary and check the rendered head. Search snippets may still differ."
     ),
+    "robots-txt": (
+        "Invalid robots.txt",
+        "Serve a valid plain-text robots file before application fallback routing and verify its crawl rules."
+    ),
     "total-blocking-time": (
         "Main-thread blocking in the lab",
         "Inspect long tasks and defer nonessential scripts. Repeat the same lab run. This metric is not field INP."

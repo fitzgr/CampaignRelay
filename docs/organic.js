@@ -66,11 +66,15 @@
     return {
       device, page: example.page,
       lab: {
+        source: 'PageSpeed Insights v5', measuredAt: '2026-12-06', coverage: 'Single lab run',
         lcp: device === 'mobile' ? lcp : lcp - 0.6, cls,
         accessibility, seo, bestPractices, performance: device === 'mobile' ? performance : Math.min(100, performance + 8)
       },
+      localLab: { source: 'Local Lighthouse 13.0.0', measuredAt: '2026-12-05',
+        coverage: 'Single isolated lab run', lcp: device === 'mobile' ? lcp + 0.2 : lcp - 0.4, cls },
       field: fieldLcp !== undefined && device === 'mobile'
-        ? { lcp: fieldLcp, inp, cls: fieldCls, window: '2026-11-08 through 2026-12-05', percentile: 75 } : null,
+        ? { source: 'CrUX API', coverage: 'URL-level', lcp: fieldLcp, inp, cls: fieldCls,
+          window: '2026-11-08 through 2026-12-05', percentile: 75 } : null,
       readiness: 'Review the audit finding and confirm that the landing page matches the campaign and measures the goal.',
       issue: example.issue,
       prompt: [
@@ -80,6 +84,24 @@
         'Keep analytics and ad configuration unchanged.'
       ].join(' ')
     };
+  }
+
+  function websitePriorities(health) {
+    if (!health) return [];
+    const actions = [];
+    const field = health.field;
+    if (field) {
+      for (const [value, good, poor, title, prompt] of [
+        [field.lcp, 2.5, 4, 'Improve real-user LCP', 'Trace the largest painted element and reduce resource or render delay.'],
+        [field.inp, 200, 500, 'Improve real-user INP', 'Profile slow interactions and split long tasks.'],
+        [field.cls, 0.1, 0.25, 'Stabilize the real-user layout', 'Reserve space for media and late content.']
+      ]) {
+        if (value > good) actions.push({ priority: value > poor ? 'High' : 'Medium', title,
+          prompt: prompt + ' Compare the same URL and device in a later CrUX collection window.' });
+      }
+    }
+    actions.push({ priority: 'Lab follow-up', title: health.issue, prompt: health.prompt });
+    return actions.sort((left, right) => Number(right.priority === 'High') - Number(left.priority === 'High'));
   }
 
   function recommend({ report, health, primaryGoal, effort = 'medium' }) {
@@ -147,18 +169,28 @@
         ? report.indexing.page + ' · ' + report.indexing.status + ' · Example indexed snapshot'
         : 'Indexing evidence unavailable.';
       byId('labEvidence').textContent = health
-        ? health.page + ' · ' + device + ' simulated lab LCP ' + health.lab.lcp.toFixed(1) + ' s · CLS '
+        ? health.lab.source + ' fixture · ' + health.page + ' · ' + device + ' · '
+          + health.lab.measuredAt + ' · ' + health.lab.coverage + ' · LCP ' + health.lab.lcp.toFixed(1) + ' s · CLS '
           + health.lab.cls + ' · Performance ' + health.lab.performance + '/100 · Accessibility '
           + health.lab.accessibility + '/100 · SEO ' + health.lab.seo + '/100 · Best practices '
           + health.lab.bestPractices + '/100'
         : 'Lab evidence unavailable.';
+      byId('localLabEvidence').textContent = health
+        ? health.localLab.source + ' fixture · ' + device + ' · ' + health.localLab.measuredAt
+          + ' · ' + health.localLab.coverage + ' · LCP ' + health.localLab.lcp.toFixed(1)
+          + ' s · CLS ' + health.localLab.cls
+        : 'Local lab evidence unavailable.';
       byId('fieldEvidence').textContent = health?.field
-        ? 'URL-level ' + device + ' field fixture · ' + health.field.window + ' · 75th percentile LCP '
+        ? health.field.source + ' fixture · ' + health.field.coverage + ' · ' + device
+          + ' · ' + health.field.window + ' · 75th percentile LCP '
           + health.field.lcp + ' s · INP ' + health.field.inp + ' ms · CLS ' + health.field.cls
-        : 'Field evidence unavailable for this selection.';
+        : 'CrUX fixture unavailable for this page and device.';
       byId('landingReadiness').textContent = health?.readiness || '';
       byId('organicHandoff').hidden = !health;
-      byId('websitePrompt').textContent = health?.prompt || '';
+      const priorities = websitePriorities(health);
+      byId('healthPriorities').replaceChildren(...priorities.map(action =>
+        element('li', action.priority + ' · ' + action.title)));
+      byId('websitePrompt').textContent = priorities.map(action => action.prompt).join('\n\n');
       const actions = recommend({ report, health, primaryGoal: profile.primary, effort });
       byId('organicNoActions').hidden = actions.length > 0;
       byId('organicActions').replaceChildren(...actions.map(action => {
@@ -174,7 +206,7 @@
     return { show(selectedProfile) { profile = selectedProfile; render(); } };
   }
 
-  const api = { examples, searchReport, websiteHealth, recommend, createView };
+  const api = { examples, searchReport, websiteHealth, websitePriorities, recommend, createView };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CampaignRelayOrganic = api;
 })(globalThis);

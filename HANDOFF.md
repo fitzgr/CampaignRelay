@@ -14,10 +14,11 @@
 - Confirm in Search Console that the trial reader is absent from **Settings → Users and permissions** for the DEV URL-prefix property. Record the confirmation once available.
 - Obtain separate approval for any further Search Console read or hosted integration. The completed connectivity test used its one-request allowance.
 - The approved Lighthouse pair is complete. Any follow-up audit or retry requires separate approval. [Website Health runbook](WEBSITE-HEALTH.md)
-- Google Ads Stage D reporting is complete. The Ads grant displays **Never** for expiry. Manual removal of the Ads Read-only grant and the Cloud impersonation binding remains pending confirmation. Any further read or hosted rollout requires separate approval. [Stage D revocation](STAGE-D.md#revocation-and-rollout)
+- Grant confirmed removal of both temporary Stage D grants. The private report and infrastructure were preserved. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
+- Website Health Phase 2 is ready for synthetic review. Cloud setup and live PageSpeed and CrUX trials require separate approval. [Phase 2 runbook](WEBSITE-HEALTH.md#phase-2--pagespeed-insights-and-crux)
 
 ## Next development actions
 
-1. Remove the Stage D reader from the client advertiser and remove the operator's custom role binding on that reader in Cloud IAM. Verify both removals visually in Console. [Stage D revocation](STAGE-D.md#revocation-and-rollout)
-2. Keep the historical approval disabled and retain both attempt markers and the private comparison evidence locally. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
+1. Review the Website Health fixture panel. After setup approval, configure the proposed dedicated project and separate restricted API keys. [Console setup](WEBSITE-HEALTH.md#cloud-console-setup-after-separate-approval)
+2. After separate execution approval, run only the approved BrushBeats connectivity slots and record sanitized evidence. [Connectivity plan](WEBSITE-HEALTH.md#bounded-brushbeats-connectivity-plan)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

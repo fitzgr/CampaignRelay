@@ -1,4 +1,37 @@
-# Website Health · isolated Lighthouse workflow
+# Website Health · lab diagnostics and field measurements
+
+## Phase 2 · PageSpeed Insights and CrUX
+
+PageSpeed Insights v5 supplies remote Lighthouse lab diagnostics and ignores embedded field data. Local Lighthouse remains available. Its offline reviewer accepts `--normalized` for the same lab evidence shape. Lab records include device, audit time, Lighthouse version, coverage, metrics, scores and findings.
+
+The dedicated CrUX v1 adapter requests URL-level PHONE or DESKTOP p75 LCP, INP and CLS. Its 28-day period describes aggregation, not sample counts. No-data responses have unavailable coverage and absent metrics. Partial records preserve the available measures, including reported zeros. Authorization, quota, transport and scope errors are separate statuses. There is no origin fallback.
+
+The synthetic interface displays both lab sources and CrUX by device, with separate dates and coverage. Recommendations prioritize poor field vitals and include developer prompts with verification steps. [Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds)
+
+### Cloud Console setup after separate approval
+
+1. Create or select **CampaignRelay Web Health**, proposed ID `campaignrelay-web-health`, and verify billing is unlinked. In **APIs & Services → Library**, enable **PageSpeed Insights API** (`pagespeedonline.googleapis.com`) and **Chrome UX Report API** (`chromeuxreport.googleapis.com`). Stop if billing or paid resources are required.
+2. In **APIs & Services → Credentials → Create credentials → API key**, create one key per API. In each key's **API restrictions → Restrict key**, allow only its intended API. If the trial host has a known stable egress IP, apply **Application restrictions → IP addresses**. Verify restrictions and quotas in Console.
+3. Keep the keys in an operator-controlled secret store. The runner accepts the matching key via stdin and sends it in `X-Goog-Api-Key` over TLS to the fixed Google hostname. Keep keys out of URLs, arguments, browser code, logs and Git. Stop if header authentication fails. Revoke the trial keys after use. [Google API key guidance](https://docs.cloud.google.com/docs/authentication/api-keys-best-practices)
+
+### Bounded BrushBeats connectivity plan
+
+Target `https://brushbeats.ca/` only. Propose at most one PageSpeed and one CrUX request per device, four total if all slots are approved. PageSpeed requests performance, accessibility, best practices and SEO with a 90-second socket timeout. CrUX uses a 10-second socket timeout. The transport uses no redirects, proxies or retries. PageSpeed runs in Google's managed environment and the result must match the exact requested and final page and device.
+
+Offline scope check: `python scripts/run_web_health_trial.py pagespeed mobile`. After separate execution approval, set `execution_approved=true` in ignored `.tokens/web-health/approval.json`, with exact `target`, the approved subset of `pagespeed-mobile`, `pagespeed-desktop`, `crux-mobile` and `crux-desktop` in `slots`, and an ISO 8601 `expires` within 15 minutes. Each slot claims an attempt marker before the request. Preserve the marker and stop on an unexpected result.
+
+Example for a separately approved mobile PageSpeed slot in PowerShell 7:
+
+    try {
+        $webHealthKey = Read-Host -MaskInput 'PageSpeed trial key'
+        $webHealthKey | python scripts/run_web_health_trial.py pagespeed mobile --execute
+    } finally {
+        Remove-Variable webHealthKey -ErrorAction SilentlyContinue
+    }
+
+Normalized results stay in the ignored trial directory. Raw responses stay in memory. Record sanitized status, timing, request count and coverage. Disable approval after execution and revoke the keys. No Cloud setup or live calls have been performed.
+
+## Local Lighthouse workflow
 
 The runner uses Lighthouse **13.0.0** and a fresh Chromium container and profile per device. It checks the requested and final URLs, device and version before saving allowlisted scores, findings and developer recommendations. Field evidence remains unavailable.
 

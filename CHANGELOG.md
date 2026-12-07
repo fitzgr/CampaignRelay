@@ -2,6 +2,9 @@
 
 ## v0.9.0 — development
 
+- Closed Google Ads Stage D after operator-confirmed removal of both temporary grants.
+- Added Website Health Phase 2 adapters, separate lab and field evidence, fixture diagnostics, prioritized recommendations and a gated connectivity runner.
+
 - Recorded the completed two-request Stage D historical reporting trial, private Console baseline match, and pending manual access revocation.
 
 - Verified the authorized Stage D advertiser and reporting time zone through one separately approved metadata Search. The historical reporting approval remains closed.

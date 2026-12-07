@@ -21,7 +21,12 @@ Grant accepted the Lighthouse trial at `dac9d4a8431d7e02766261f123343e973e87142e
 ### Historical reporting trial acceptance
 
 - Completed the approved Stage D historical reporting trial. The first Search verified advertiser metadata and the second returned one complete campaign aggregate. Both Search attempts and report serialization took 830.3 ms after client setup. The private comparison matched the Console baseline after spend display rounding.
-- Historical approval was closed, both attempt markers were retained, and temporary credentials were discarded. The report is in ignored local storage with a protected current-user-only ACL. Manual Ads and Cloud grant revocation remains pending confirmation. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
+- Historical approval was closed, both attempt markers were retained, and temporary credentials were discarded. Grant confirmed revocation of the Ads Read-only grant and Cloud IAM token-minter grant. Stage D is closed. The ignored private report and infrastructure were preserved. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
+
+## Website Health Phase 2
+
+- Added PageSpeed Insights v5 lab and dedicated CrUX v1 field adapters, retained the isolated local Lighthouse workflow, and prepared a unified fixture view with priorities and developer prompts. [Website Health](WEBSITE-HEALTH.md#phase-2--pagespeed-insights-and-crux)
+- Cloud setup and bounded BrushBeats connectivity trials await separate approval. The local trial approval is disabled.
 
 - Grant created **CampaignRelay Ads Reporting** (`campaignrelay-ads-reporting`). The runner accepts only that project and its dedicated reader. Remaining Console setup and the live trial retain separate approval gates.
 - The opt-in local JSON report preserves campaign scope, period, currency, provenance and completeness. Synthetic fixtures distinguish a missing aggregate from a zero-activity row. Reports stay under ignored `.tokens/ads-stage-d/`. [Stage D runbook](STAGE-D.md)
