@@ -23,7 +23,7 @@ The effective limits were read using Cloud Service Usage. The four-slot trial ca
 
 Target `https://brushbeats.ca/` only. Propose at most one PageSpeed and one CrUX request per device, four total if all slots are approved. PageSpeed requests performance, accessibility, best practices and SEO with a 90-second socket timeout. CrUX uses a 10-second socket timeout. The transport uses no redirects, proxies or retries. PageSpeed runs in Google's managed environment and the result must match the exact requested and final page and device.
 
-Offline scope checks passed for all four slots. The ignored `.tokens/web-health/approval.json` holds the fixed target and all four proposed slots, with `execution_approved=false` and no expiry. No attempt markers or results exist.
+Offline scope checks passed for all four slots. The ignored `.tokens/web-health/approval.json` holds the fixed target and trial gate.
 
 After separate execution approval, retain only the approved slots in that file, set `execution_approved=true` and set an ISO 8601 expiry within 15 minutes. Run only the approved commands below from the repository root in PowerShell 7. The wrapper checks the slot and expiry before prompting with `Read-Host -MaskInput`, delivers the named key through stdin and clears the local variable when the runner exits.
 
@@ -33,6 +33,24 @@ After separate execution approval, retain only the approved slots in that file, 
     .\scripts\invoke_web_health_trial.ps1 -Provider crux -Device desktop
 
 Run the commands one at a time. Stop on an unexpected result and preserve all attempt markers. A CrUX no-data result is a valid connectivity outcome. Normalized results stay in the ignored trial directory and raw responses stay in memory. Record sanitized status, timing, request count and coverage. Disable approval after execution and revoke the keys. No PageSpeed or CrUX requests were made during preflight.
+
+### Phase 2 partial trial acceptance · December 6, 2026
+
+Both PageSpeed audits returned HTTP 200 with complete normalized lab evidence. Mobile CrUX returned no data for the exact page and device. That indicates insufficient coverage and carries no field metric values. The desktop CrUX slot expired before dispatch and has no attempt marker. Three slots were consumed, and the expired approval was disabled. Only the unused desktop CrUX slot is eligible for a fresh approval. Per-request elapsed times were not captured in the saved reports.
+
+| Lab metric | Mobile PageSpeed / local | Desktop PageSpeed / local |
+| --- | ---: | ---: |
+| Performance | 95 / 88 | 99 / 98 |
+| Accessibility | 100 / 100 | 100 / 100 |
+| Best practices | 96 / 96 | 100 / 96 |
+| SEO | 91 / 91 | 91 / 91 |
+| FCP | 1.66 / 2.61 s | 0.45 / 0.70 s |
+| LCP | 1.66 / 3.39 s | 0.79 / 0.93 s |
+| Speed Index | 4.13 / 2.61 s | 0.57 / 0.70 s |
+| TBT | 0 / 14 ms | 0 / 0 ms |
+| CLS | 0.083 / 0.000 | 0.052 / 0.053 |
+
+PageSpeed used managed Lighthouse 13.6.0 and the local run used isolated Lighthouse 13.0.0 with third-party requests blocked. The comparison shows different lab observations, with faster mobile LCP and slower mobile Speed Index in PageSpeed. The different environments prevent attributing those differences to a site change. Both sources flagged the robots file, so serving valid plain-text `/robots.txt` remains a priority.
 
 ## Local Lighthouse workflow
 

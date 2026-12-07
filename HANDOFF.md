@@ -15,10 +15,10 @@
 - Obtain separate approval for any further Search Console read or hosted integration. The completed connectivity test used its one-request allowance.
 - The approved Lighthouse pair is complete. Any follow-up audit or retry requires separate approval. [Website Health runbook](WEBSITE-HEALTH.md)
 - Grant confirmed removal of both temporary Stage D grants. The private report and infrastructure were preserved. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
-- Website Health Phase 2 Cloud and offline preflight passed. The dedicated project has unlinked billing and one API-restricted key per service, with temporary absence of application/IP restrictions. The four BrushBeats slots are prepared and execution remains disabled pending separate approval. [Phase 2 runbook](WEBSITE-HEALTH.md#phase-2--pagespeed-insights-and-crux)
+- Website Health Phase 2 has two complete PageSpeed lab results and a mobile CrUX insufficient-coverage result. The desktop CrUX slot expired before dispatch. The approval is closed, and only desktop CrUX remains eligible for fresh approval. [Partial trial acceptance](WEBSITE-HEALTH.md#phase-2-partial-trial-acceptance--december-6-2026)
 
 ## Next development actions
 
-1. After separate execution approval, run only the approved BrushBeats slots using the masked PowerShell wrapper and the matching restricted keys. [Connectivity plan](WEBSITE-HEALTH.md#bounded-brushbeats-connectivity-plan)
+1. If Grant approves a new window, run only the unused desktop CrUX slot using the masked wrapper. Preserve the completed slot markers. [Connectivity plan](WEBSITE-HEALTH.md#bounded-brushbeats-connectivity-plan)
 2. Record sanitized connectivity results, close the execution approval and revoke the temporary keys after the trial. [Cloud setup and quotas](WEBSITE-HEALTH.md#cloud-configuration-verified)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)
