@@ -79,8 +79,12 @@ def test_import_and_assess_keep_zero_missing_and_periods_distinct(store):
     assert records["ga4"]["metrics"]["configured_goal_events"] == 0
     assert records["ga4"]["period"] == PERIOD
     assert records["crux"]["metrics"] == {} and records["crux"]["period"] is None
+    assert records["crux"]["confidence"] == "coverage only"
+    assert records["ga4"]["age_days"] == 0
     assert not any(action["source"] == "crux" for action in result["recommendations"])
     assert result["advertising_readiness"]["status"] == "requires_review"
+    assert result["zero_spend_marketing"]
+    assert any("conversion" in gap for gap in result["measurement_gaps"])
     assert all(action["developer_prompt"] for action in result["recommendations"])
     assess(store, SCOPE["tenant"], "other-app", NOW)
     empty = json.loads((store / "assessment.json").read_text(encoding="utf-8"))

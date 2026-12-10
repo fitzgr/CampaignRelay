@@ -140,6 +140,11 @@ def _assessment(scope: dict[str, str], records: list[dict[str, Any]], now: datet
     for record in records:
         source, metrics = record["source"], record["metrics"]
         record["age_days"] = (now - timestamp(record["retrieved_at"])).days
+        record["confidence"] = {
+            "complete": "verified for its recorded scope and period",
+            "partial": "limited by partial coverage",
+            "unavailable": "coverage only",
+        }[record["coverage"]]
         if record["coverage"] != "complete":
             continue
         if source == "crux":
@@ -172,17 +177,34 @@ def _assessment(scope: dict[str, str], records: list[dict[str, Any]], now: datet
     priority = {"high": 0, "medium": 1, "low": 2}
     actions.sort(key=lambda item: priority[item["priority"]])
     covered = {row["source"] for row in records if row["coverage"] != "unavailable"}
+    gaps = {
+        "ga4": "The development primary conversion still needs an observed and verified event.",
+        "search_console": "Organic query and landing-page visibility remain unmeasured.",
+        "crux": "Page-level field performance remains unmeasured.",
+    }
     return {
         "schema_version": 1, "scope": scope, "generated_at": now.isoformat(),
         "retain_until": min((timestamp(row["retain_until"]) for row in records), default=None),
         "executive_summary": f"{len(covered)} of {len(SOURCES)} sources supplied usable evidence. "
-                             f"First priority: {actions[0]['title']}.",
+                             "Resolve conversion measurement before using campaign results to guide spending. "
+                             + ("Use the device-specific lab findings to prioritize landing-page work." if lab
+                                else "Landing-page lab evidence is incomplete."),
         "advertising_readiness": {"status": "requires_review", "ga4_goal_observed": ga4,
                                   "complete_ads_report": ads, "complete_lab_audit": lab,
                                   "conversion_mapping": "unverified"},
         "evidence": records,
         "sources_without_usable_coverage": sorted(set(SOURCES) - covered),
         "recommendations": actions,
+        "zero_spend_marketing": [
+            "Review the homepage headline and primary call to action against the first step in the conversion flow.",
+            "Draft a consistent UTM naming convention for owned links and test it on development.",
+            "Use verified lab audit findings to prioritize technical SEO and mobile usability fixes.",
+        ],
+        "measurement_gaps": [
+            "The Google Ads conversion definition and its application mapping are unverified.",
+            *(message for source, message in gaps.items()
+              if (source == "ga4" and not ga4) or (source != "ga4" and source not in covered)),
+        ],
         "limitations": ["Each observation retains its own device, reporting period and provenance.",
                         "No cross-provider attribution or outcome totals were derived."],
     }

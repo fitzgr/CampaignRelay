@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Completed the private lab evidence import using hash-verified owner-only staging. The offline assessment now includes explicit evidence confidence, zero-spend marketing improvements and measurement gaps.
+
 - Recorded the first offline private Growth Advisor assessment. One historical Ads aggregate passed import validation under 30-day retention.
 
 - Added offline, scope-bound private evidence ingestion and local assessment with artifact hash validation, retention, deletion and duplicate protection. Inventoried saved BrushBeats reports without importing them.
