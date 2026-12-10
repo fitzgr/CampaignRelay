@@ -4,7 +4,14 @@
 
 - Grant accepted Phase 1 at `e1e50d25fdb67763930a53b6d1d4830655e30380`. Phase 2 adds a sealed worker, route-aware gateway, independent revision-bound approvals, single-use markers and 30-day owner-only capture and Growth Advisor reports.
 - Both scopes completed the offline Docker fixture path with the pinned local image and sealed network. Synthetic tests cover managed crawler rules, denied DEV access, optional absence, malformed XML, SPA fallback, allowed and denied redirects, mixed public/private DNS answers, budgets, timeouts and bounded gzip decoding.
-- No live slot was executed. Live approvals remain independent and pending. The development commit uses the Cloudflare Pages skip flag. [Pilot commands and prerequisites](V0.9.md#local-prerequisites-and-commands)
+- The implementation commit used the Cloudflare Pages skip flag. DEV trial acceptance is recorded below. PROD still requires independent approval. [Pilot commands and prerequisites](V0.9.md#local-prerequisites-and-commands)
+
+### Bounded DEV trial acceptance
+
+- Grant approved the DEV slot at runner revision `080b3b9e646bc5abbf4e4c84187c01aa57c15ada`. The revision-bound fixture acceptance and exact five-route scope matched. One local setup failure occurred before the slot was claimed. The subsequent run dispatched five HTTPS GETs with zero redirects or retries. All five returned HTTP 200. The approval is closed and the single-use marker is retained.
+- The homepage returned HTML. The effective plain-text robots policy blocks traditional search, AI search and training crawlers as intended. The capture showed no marked CDN-managed block or Content-Signal directive. The wildcard also covers the evaluated user-initiated agent identity as a robots preference. Actual agent access remains unverified. The ordinary unauthenticated homepage request succeeded.
+- The standalone sitemap returned valid XML for the checked scope. Its entry is crawl-blocked, which aligns with the declared DEV restriction. The sitemap was absent from the robots declarations. The plain-text llms.txt supplied a heading, summary and described links. The well-known ARD route returned the homepage HTML, a routing failure on an optional resource. A deliberate missing resource can return 404 or 410.
+- The report and Growth Advisor findings are in owner-only local storage and expire January 9, 2027, at 19:17 UTC. The protected report retains the exact UTC deadline. No PROD slot, provider API, agent tool, website modification or deployment was executed.
 
 ## 2026-12-10 AI Discoverability & Agent Readiness Phase 1
 
