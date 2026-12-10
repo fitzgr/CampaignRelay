@@ -76,6 +76,8 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ### AI Discoverability & Agent Readiness
 
+- The approved DEV and PROD baselines are complete. The private advisor can stage and ingest versioned DEV evidence after separate approval. An owner-only comparator supports DEV/PROD review and independently approved regression captures. [Private workflow](V0.9.md#private-import-and-offline-comparison)
+
 - Phase 1 is implemented on `develop` with a dedicated fixture interface, independent DEV and PROD policies, before-and-after regressions, and a scoped seventh Growth Advisor evidence source. The bounded BrushBeats pilot requires separate execution approval before any live read. [Phase 1 and pilot plan](V0.9.md#ai-discoverability--agent-readiness)
 
 - Extend Organic Growth Intelligence and the Growth Advisor with a dedicated, read-only assessment of AI search discoverability and agent readiness. Keep traditional SEO, AI search, training crawler preferences and agent access distinct.

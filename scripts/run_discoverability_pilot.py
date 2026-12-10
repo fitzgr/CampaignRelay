@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "scripts" / "lighthouse-audit"
 sys.path[:0] = [str(ROOT / "src"), str(CONFIG)]
 from campaignrelay.private_evidence_files import parse_document, private_permissions, read_private, reject_links  # noqa: E402
+from campaignrelay.private_discoverability import load_capture  # noqa: E402
 from discoverability_runtime import BODY_LIMIT, BUDGET, HOSTS, PATHS, REDIRECTS, SLOT_SECONDS, redirect_path  # noqa: E402
 
 STORE = ROOT / ".tokens" / "discoverability-pilot"
@@ -218,18 +219,32 @@ def assess_capture(raw, grant, *, offline):
                               data=json.dumps(payload).encode("utf-8"), timeout=15))
 
 
+def cached_image():
+    try:
+        run("docker", "image", "inspect", IMAGE, "--format", "{{.Id}}")
+    except subprocess.CalledProcessError:
+        repository, digest = IMAGE.split("@")
+        identifier = run("docker", "image", "inspect", digest, "--format", "{{.Id}}").decode().strip()
+        entries = run("docker", "image", "ls", "--digests", "--no-trunc", "--format",
+                      "{{.Repository}}:{{.Tag}} {{.Digest}} {{.ID}}").decode().splitlines()
+        if identifier != digest or f"{repository} {digest} {digest}" not in entries:
+            raise ValueError("Exact pinned image is not available locally") from None
+        return identifier
+    return IMAGE
+
+
 def capture_container(slot, expires, *, offline, authorize):
     # Only use the local Docker engine and already installed, pinned image.
     if os.environ.get("DOCKER_HOST") or not run(
         "docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}",
     ).decode().strip().startswith(("npipe://", "unix://")):
         raise ValueError("Local Docker context required")
-    run("docker", "image", "inspect", IMAGE, "--format", "{{.Id}}")
+    image = cached_image()
     config = ["docker", "compose", "--env-file", os.devnull, "-p", "cr-discovery-" + uuid4().hex[:12],
               "-f", str(CONFIG / "discoverability.yaml")]
     if not offline:
         config.extend(["-f", str(CONFIG / "discoverability-live.yaml")])
-    env = os.environ | {"DISCOVERY_IMAGE": IMAGE, "DISCOVERY_SLOT": slot, "DISCOVERY_MODE": "fixture" if offline else "live",
+    env = os.environ | {"DISCOVERY_IMAGE": image, "DISCOVERY_SLOT": slot, "DISCOVERY_MODE": "fixture" if offline else "live",
                         "DISCOVERY_EXPIRY": str(math.floor(expires.timestamp()))}
     started = now()
     try:
@@ -248,16 +263,42 @@ def capture_container(slot, expires, *, offline, authorize):
 
 def purge(store, current):
     count = 0
-    for slot in HOSTS:
-        folder = store / slot
+    folders = [store, *(store / slot for slot in HOSTS)]
+    regression_root = store / "regression"
+    if regression_root.exists():
+        private_permissions(regression_root)
+        for run_folder in regression_root.iterdir():
+            regression_id(run_folder.name)
+            private_permissions(run_folder)
+            folders.extend(run_folder / slot for slot in HOSTS)
+    for folder in folders:
         if not folder.exists():
             continue
         private_permissions(folder)
-        path = folder / "report.json"
-        if path.exists() and instant(parse_document(read_private(path))["retain_until"]) <= current:
-            path.unlink()
-            count += 1
+        for filename in ("report.json", "comparison.json"):
+            path = folder / filename
+            if path.exists() and instant(parse_document(read_private(path))["retain_until"]) <= current:
+                path.unlink()
+                count += 1
     return count
+
+
+def regression_id(value):
+    if not re.fullmatch(r"r-[a-z0-9][a-z0-9-]{0,44}", value):
+        raise ValueError("Expected an independent regression run ID starting with r-")
+    return value
+
+
+def regression_baseline(slot, current, *, raw=None):
+    folder = STORE / slot
+    private_permissions(folder)
+    marker = parse_document(read_private(folder / "attempted.json"))
+    baseline = load_capture(read_private(folder / "report.json") if raw is None else raw, slot, current)
+    first_receipt = next(item["received_at"] for item in baseline["receipts"] if item["received_at"])
+    if (marker["slot"] != slot or "baseline_sha256" in baseline
+            or instant(marker["claimed_at"]) > instant(first_receipt)):
+        raise ValueError("Unexpected regression baseline provenance")
+    return baseline
 
 
 def main():
@@ -266,6 +307,7 @@ def main():
     for command in ("prepare", "fixture", "execute"):
         operation = commands.add_parser(command)
         operation.add_argument("slot", choices=HOSTS)
+        operation.add_argument("--regression", type=regression_id)
         if command == "execute":
             operation.add_argument("--execute-approved", action="store_true", required=True)
     commands.add_parser("purge")
@@ -277,7 +319,14 @@ def main():
         if args.command == "purge":
             print(f"Expired pilot reports removed: {expired}")
             return 0
-        folder = STORE / args.slot
+        parent = STORE
+        baseline = None
+        if args.regression:
+            baseline = regression_baseline(args.slot, now())
+            for name in ("regression", args.regression):
+                parent = parent / name
+                private_directory(parent)
+        folder = parent / args.slot
         private_directory(folder)
         approval = folder / "approval.json"
         fixture_passed = folder / "fixture-passed.json"
@@ -286,7 +335,11 @@ def main():
             if approval.exists():
                 read_private(approval)
             else:
-                write_private(approval, approval_template(args.slot, sha), exclusive=True)
+                draft = approval_template(args.slot, sha)
+                if baseline:
+                    draft.update({"regression": args.regression, "baseline_sha256": baseline["fingerprint"],
+                                  "intent": baseline["intent"], "intentional_denial_paths": baseline["intentional_denial_paths"]})
+                write_private(approval, draft, exclusive=True)
             print("Independent approval file is ready for operator review.")
             return 0
         if args.command == "fixture":
@@ -307,6 +360,9 @@ def main():
             raise ValueError("Isolated fixture acceptance required for this revision")
         snapshot = read_private(approval)
         grant = parse_document(snapshot)
+        if baseline:
+            if grant.pop("regression") != args.regression or grant.pop("baseline_sha256") != baseline["fingerprint"]:
+                raise ValueError("Regression approval does not match the original capture")
         expires = validate_approval(grant, args.slot, sha, now())
         marker = folder / "attempted.json"
         if marker.exists() or (folder / "report.json").exists():
@@ -315,6 +371,8 @@ def main():
         def authorize():
             if read_private(approval) != snapshot or clean_revision() != sha or now() >= expires:
                 raise ValueError("Approval changed before dispatch")
+            if baseline and regression_baseline(args.slot, now())["fingerprint"] != baseline["fingerprint"]:
+                raise ValueError("Regression baseline changed before dispatch")
             write_private(marker, {"slot": args.slot, "claimed_at": now().isoformat()}, exclusive=True)
 
         raw = capture_container(args.slot, expires, offline=False, authorize=authorize)
@@ -322,11 +380,14 @@ def main():
             raise ValueError("Approval changed during capture")
         assessment = assess_capture(raw, grant, offline=False)
         created = now()
-        write_private(folder / "report.json", {
+        report = {
             "schema_version": 1, "revision": sha, "origin": grant["origin"], "created_at": created.isoformat(),
             "retain_until": (created + RETENTION).isoformat(), "intent": grant["intent"],
             "intentional_denial_paths": grant["intentional_denial_paths"], "capture": raw, "growth_advisor": assessment,
-        }, exclusive=True)
+        }
+        if baseline:
+            report["baseline_sha256"] = baseline["fingerprint"]
+        write_private(folder / "report.json", report, exclusive=True)
         print("Protected slot report saved." if raw["stop"] is None else "Protected partial slot report saved.")
         return 0 if raw["stop"] is None else 2
     except (KeyError, AttributeError, OSError, TypeError, ValueError, subprocess.SubprocessError):

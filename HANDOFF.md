@@ -10,6 +10,7 @@
 - **Google Ads Stage D.** The bounded historical reporting trial returned a complete aggregate in two Search attempts. The private report matched the Console baseline at display precision. Historical approval is disabled and temporary credentials were discarded. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
 - **Private Growth Advisor.** Grant accepted the offline BrushBeats Development assessment with one Stage D aggregate and both device reports from each of Lighthouse and PageSpeed. The existing 30-day deadline is January 9, 2027. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
 - **AI Discoverability & Agent Readiness.** Grant accepted the DEV assessment and separately approved the completed PROD slot. Each scope completed five reads and both approvals are closed. PROD permits the representative training crawler contrary to intent. Both ARD routes serve their homepage HTML. Actual user-initiated agent access remains unverified. The protected reports expire January 9, 2027. [DEV acceptance](STATUS.md#bounded-dev-trial-acceptance) · [PROD acceptance](STATUS.md#bounded-prod-trial-acceptance)
+- **Private discoverability ingestion.** Grant accepted both completed pilots at `43d83dcd1c03de2e265b9d9f66f87ce7b9c7d4e0`. The captured DEV artifact is staged with a disabled import draft that preserves its source binding and identifies the existing private development workspace. Import requires separate approval. PROD stays in protected comparison storage. [Private workflow](V0.9.md#private-import-and-offline-comparison)
 
 ## Outstanding confirmations and approvals
 
@@ -21,6 +22,6 @@
 
 ## Next development actions
 
-1. Review the PROD training crawler policy, shared ARD fallback and environment-specific agent access intent. Any follow-up capture requires separate approval. v0.10 Market and Keyword Intelligence remains pending.
+1. Review the staged DEV import separately. After BrushBeats corrections, approve any regression capture in a new slot bound to the original report's hash. v0.10 Market and Keyword Intelligence remains pending. [Regression workflow](V0.9.md#separately-approved-regression-capture)
 2. Apply the January 9, 2027 retention deadline to the assessment, stored evidence and retained Stage D import copies. CrUX coverage-only records remain excluded pending authoritative receipt timestamps for both devices. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

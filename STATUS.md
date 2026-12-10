@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## Private discoverability ingestion and regression workflow
+
+- Grant accepted the completed DEV and PROD pilots at `43d83dcd1c03de2e265b9d9f66f87ce7b9c7d4e0`. The new versioned adapter preserves exact DEV capture scope, artifact fingerprint, revision, response receipts and retention. PROD remains outside private development ingestion and can be compared offline with DEV under each environment's intended policy.
+- The original DEV report was staged as a byte-identical owner-only copy with a disabled draft approval. The draft records its original capture scope and the receiving private development workspace separately. No import or assessment update was run. The report keeps its January 9, 2027 deadline.
+- Future regression slots require independent revision-bound fixture acceptance and a baseline hash. They preserve original reports and single-use markers and produce protected before-and-after comparisons. Tests used synthetic evidence. No new audit, provider request or deployment occurred. [Workflow](V0.9.md#private-import-and-offline-comparison)
+
 ## 2026-12-10 AI Discoverability & Agent Readiness Phase 2
 
 - Grant accepted Phase 1 at `e1e50d25fdb67763930a53b6d1d4830655e30380`. Phase 2 adds a sealed worker, route-aware gateway, independent revision-bound approvals, single-use markers and 30-day owner-only capture and Growth Advisor reports.

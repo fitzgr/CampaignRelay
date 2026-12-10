@@ -9,6 +9,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from campaignrelay.intelligence_evidence import LAB_METRICS, SEMANTICS
+from campaignrelay.private_discoverability import ADAPTER, normalize_discoverability, utc
 from campaignrelay.site_health import public_url
 from campaignrelay.web_health import normalize_lab
 
@@ -158,6 +159,16 @@ def _website(source: str, report: dict[str, Any], approval: dict[str, Any]) -> d
 
 
 def normalize(report: dict[str, Any], approval: dict[str, Any], now: datetime) -> dict[str, Any]:
+    if approval["adapter"] == ADAPTER:
+        scope = approval["scope"]
+        if scope["environment"] != "development":
+            raise ValueError("Private discoverability ingestion is development-only")
+        discovery = normalize_discoverability(report, "dev", now)
+        if (discovery["scope"] != approval.get("capture_scope", scope) or discovery["binding"] != approval["binding"]
+                or discovery["period"] != days(approval["period"])
+                or utc(discovery["source_retain_until"]) != timestamp(approval["retain_until"])):
+            raise ValueError("Discoverability report differs from its approved binding or retention")
+        return discovery | {"capture_scope": discovery["scope"], "scope": scope}
     source = ADAPTERS[approval["adapter"]]
     scope = approval["scope"]
     if source in {"ga4", "ads", "search_console"}:

@@ -13,12 +13,13 @@ import sqlite3
 import tempfile
 from typing import Any
 
+from campaignrelay.private_discoverability import SOURCE, compare_captures, discoverability_actions
 from campaignrelay.private_evidence_adapters import normalize, timestamp
 from campaignrelay.private_evidence_files import parse_document, private_permissions, read_private
 from campaignrelay.site_health import _AUDITS
 from campaignrelay.web_health import FIELD_ACTIONS
 
-SOURCES = ("ga4", "ads", "search_console", "lighthouse", "pagespeed", "crux")
+SOURCES = ("ga4", "ads", "search_console", "lighthouse", "pagespeed", "crux", SOURCE)
 
 
 def development_scope(tenant: str, application: str) -> dict[str, str]:
@@ -145,6 +146,9 @@ def _assessment(scope: dict[str, str], records: list[dict[str, Any]], now: datet
             "partial": "limited by partial coverage",
             "unavailable": "coverage only",
         }[record["coverage"]]
+        if source == SOURCE:
+            actions.extend(discoverability_actions(record))
+            continue
         if record["coverage"] != "complete":
             continue
         if source == "crux":
@@ -182,6 +186,13 @@ def _assessment(scope: dict[str, str], records: list[dict[str, Any]], now: datet
         "search_console": "Organic query and landing-page visibility remain unmeasured.",
         "crux": "Page-level field performance remains unmeasured.",
     }
+    discovery = {row["fingerprint"]: row for row in records if row["source"] == SOURCE}
+    regressions = []
+    for row in discovery.values():
+        baseline = discovery.get(row.get("baseline_sha256"))
+        if baseline and timestamp(row["retrieved_at"]) > timestamp(baseline["retrieved_at"]):
+            comparison = compare_captures(baseline, row)
+            regressions.append({key: comparison[key] for key in ("captures", "findings", "retain_until")})
     return {
         "schema_version": 1, "scope": scope, "generated_at": now.isoformat(),
         "retain_until": min((timestamp(row["retain_until"]) for row in records), default=None),
@@ -195,6 +206,7 @@ def _assessment(scope: dict[str, str], records: list[dict[str, Any]], now: datet
         "evidence": records,
         "sources_without_usable_coverage": sorted(set(SOURCES) - covered),
         "recommendations": actions,
+        "discoverability_regressions": regressions,
         "zero_spend_marketing": [
             "Review the homepage headline and primary call to action against the first step in the conversion flow.",
             "Draft a consistent UTM naming convention for owned links and test it on development.",
