@@ -4,7 +4,8 @@
 
   const sources = {
     ga4: 'GA4', ads: 'Google Ads', search_console: 'Search Console',
-    lighthouse: 'Local Lighthouse', pagespeed: 'PageSpeed Insights', crux: 'CrUX'
+    lighthouse: 'Local Lighthouse', pagespeed: 'PageSpeed Insights', crux: 'CrUX',
+    ai_discoverability: 'AI Discoverability & Agent Readiness'
   };
   const snapshot = '2026-12-06T12:00:00Z';
   const weekly = '2026-11-29 through 2026-12-05';
@@ -51,6 +52,10 @@
         : 'No URL-level field coverage for this device and scope.',
       field ? device + ' · ' + field.window + ' · Pacific Standard Time' : null,
       field ? snapshot : null);
+    const discoverability = typeof module === 'object' && module.exports
+      ? require('./discoverability.js') : root.CampaignRelayDiscoverability;
+    const discovery = discoverability.assessment(scope, profile.type);
+    evidence.push(discovery.evidence);
 
     const measurementReady = goalObserved && goalCount > 0;
     const mappingReady = Boolean(profile.primary) && Boolean(ads.mapping?.length)
@@ -78,6 +83,11 @@
     if (search?.totals && search.totals.ctr < 0.05) {
       add('Low', 'Review the search snippet', 'search_console', 'Limited',
         'Inspect the landing page title and description against its search intent. Check the same page and comparable finalized Search Console windows after an approved change.');
+    }
+    for (const action of discovery.recommendations) {
+      add(action.priority, action.title, 'ai_discoverability', 'Fixture', action.prompt);
+      recommendations.at(-1).evidenceId = action.id;
+      recommendations.at(-1).evidenceDetail = action.evidence;
     }
     const priority = { High: 0, Medium: 1, Low: 2 };
     recommendations.sort((left, right) => priority[left.priority] - priority[right.priority]);
@@ -128,6 +138,7 @@
         prompt.append(node('summary', 'Developer prompt'), node('p', action.prompt));
         item.append(node('strong', action.priority + ' · ' + action.title),
           node('p', sources[action.source] + ' · ' + action.confidence + ' confidence · Synthetic evidence'), prompt);
+        if (action.evidenceDetail) item.append(node('p', action.evidenceDetail));
         return item;
       }));
     }

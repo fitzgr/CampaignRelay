@@ -37,7 +37,7 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <article class="card"><h3>Understand your performance</h3><p>Explore adoption funnels, event diagnostics and campaign reports with demo data.</p></article>
 <article class="card"><h3>Your intelligent marketing advisor</h3><p>Rule-based guidance is available in the demo today. Conversational AI and Model Context Protocol (MCP) integrations are planned.</p></article>
 </div></details>
-<nav aria-label="Workspace sections"><button data-tab="overview" aria-current="page">Overview</button><button data-tab="events">Event diagnostics</button><button data-tab="advisor">Growth Advisor</button><button data-tab="organic">Organic Growth</button><button data-tab="campaign">Campaign Planner</button><button data-tab="ads">Advertising</button><button data-tab="applications">Applications</button><button data-tab="integrations">Integrations</button><button data-tab="pricing">Plans</button></nav>
+<nav aria-label="Workspace sections"><button data-tab="overview" aria-current="page">Overview</button><button data-tab="events">Event diagnostics</button><button data-tab="advisor">Growth Advisor</button><button data-tab="organic">Organic Growth</button><button data-tab="discoverability">AI Discoverability</button><button data-tab="campaign">Campaign Planner</button><button data-tab="ads">Advertising</button><button data-tab="applications">Applications</button><button data-tab="integrations">Integrations</button><button data-tab="pricing">Plans</button></nav>
 <div id="appSummary" class="card" aria-live="polite"></div>
 <section id="overview"><div class="grid" id="metrics"></div><div class="two"><article class="card"><h2>Adoption funnel</h2><p class="small">Simulated unique users · illustrative seven-day cohort</p><div id="funnel"></div></article><article class="card"><span class="pill">Rule-based demo</span><h2>Next best action</h2><p id="recommend"></p><button class="primary" id="goEvents">Investigate event tracking</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Plan your first experiment</h3><p>Optimize for meaningful usage, not just visits.</p><button class="secondary" id="goCampaign">Open campaign planner</button></article></div></section>
 <section id="events" hidden><article class="card"><h2>Event diagnostics</h2><p class="muted">Illustrative event counts, expected signals and missing instrumentation. A zero count is a signal to investigate, not proof of a defect.</p><div class="table-wrap"><table><thead><tr><th>Event</th><th>Count</th><th>Demo status</th></tr></thead><tbody id="eventRows"></tbody></table></div></article><article class="card" style="margin-top:14px"><h2>Developer handoff</h2><p>Copy a generated diagnostic prompt into Codex or another coding agent. This does not change your application.</p><pre id="prompt"></pre><button class="primary" id="copyPrompt">Copy prompt</button><p class="status" id="copyStatus" role="status"></p></article></section>
@@ -60,6 +60,29 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <label for="organicEffort">Available effort</label><select id="organicEffort"><option value="medium">Small or medium changes</option><option value="small">Small changes only</option></select>
 <p id="organicNoActions" hidden>There is no supported next action within the selected effort limit.</p>
 <ol id="organicActions" aria-live="polite"></ol></article>
+</section>
+<section id="discoverability" hidden>
+<article class="card">
+<div class="row"><h2>AI Discoverability &amp; Agent Readiness</h2><span class="pill demo">SYNTHETIC</span></div>
+<p id="discoverabilityScope" class="small"></p>
+<p>Use the workspace environment selector to review DEV and PROD policies independently. Checks describe captured evidence and declared intent for this scope.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Finding</th><th scope="col">Evidence</th></tr></thead><tbody id="discoverabilityChecks"></tbody></table></div>
+<details><summary>Standards and audit support</summary>
+<p>Robots.txt follows <a href="https://www.rfc-editor.org/rfc/rfc9309">RFC 9309</a>. <a href="https://www.sitemaps.org/protocol.html">Sitemaps</a> use an established XML format. <a href="https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/">CDN Content Signals</a> express usage preferences outside the robots standard.</p>
+<p><a href="https://llmstxt.org/">llms.txt</a> and <a href="https://github.com/ards-project/ard-spec/blob/main/spec/ard.md">ARD</a> are optional proposals. <a href="https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp">WebMCP</a> is an experimental browser API. <a href="https://modelcontextprotocol.io/specification/">MCP</a>, <a href="https://a2a-protocol.org/latest/specification/agent-card/">A2A</a> and <a href="https://agentskills.io/specification">Agent Skills</a> are independently specified and apply where capabilities are advertised.</p>
+<p><a href="https://github.com/GoogleChrome/lighthouse/releases">Agentic Browsing</a> is experimental and depends on the engine, requested category and runtime. Crawler preferences and audit results describe specific observations and provide no ranking or citation forecast.</p>
+</details>
+</article>
+<article class="card">
+<h2>Zero-spend improvements</h2>
+<p id="discoverabilityNoActions" hidden>No corrective actions for the captured scope.</p>
+<ol id="discoverabilityActions"></ol>
+</article>
+<article class="card">
+<h2>Before-and-after regression comparison</h2>
+<p id="discoverabilityDates"></p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead><tbody id="discoverabilityComparison"></tbody></table></div>
+</article>
 </section>
 <section id="advisor" hidden>
 <article class="card">
@@ -172,6 +195,7 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <script src="advertising-ui.js"></script>
 <script src="marketing-ui.js"></script>
 <script src="organic.js"></script>
+<script src="discoverability.js"></script>
 <script src="growth-advisor.js"></script>
 <script>
 'use strict';
@@ -180,6 +204,7 @@ const appStore=CampaignRelayOnboarding.createStore(window.localStorage);
 const advertising=CampaignRelayAdvertisingUI.create(window.localStorage);
 const organic=CampaignRelayOrganic.createView(document);
 const growthAdvisor=CampaignRelayGrowthAdvisor.createView(document, CampaignRelayOrganic, CampaignRelayAds.demoReporting());
+const discoverabilityView=CampaignRelayDiscoverability.createView(document, navigator.clipboard);
 const profileEditor=CampaignRelayMarketingUI.createProfileEditor();
 const advisor=CampaignRelayMarketingUI.createAdvisor((app, environment, draft) => {
   openTab('campaign');
@@ -405,11 +430,18 @@ function selected(){const profile=activeApp().demoProfile,app=datasets[profile],
 function showAdvisor(app, environment) {
   const fixture = selected();
   const analytics = Object.fromEntries(fixture.app.events.map((event, index) => [event, fixture.counts[index]]));
-  growthAdvisor.show({ app, environment, analytics, profile: CampaignRelayMarketing.fromApplication(app, environment) });
+  const advisorProfile = CampaignRelayMarketing.fromApplication(app, environment);
+  growthAdvisor.show({ app, environment, analytics, profile: advisorProfile });
   advisor.show(app, environment);
 }
+function showDiscoverability(app, environment) {
+  const profile = CampaignRelayMarketing.fromApplication(app, environment);
+  discoverabilityView.show(CampaignRelayDiscoverability.assessment({
+    tenant: 'demo-tenant', application: app.id, environment
+  }, profile.type), app.name);
+}
 function openTab(tab) {
-  if (!['overview', 'events', 'campaign', 'advisor', 'organic', 'ads', 'applications', 'integrations', 'pricing'].includes(tab)) return;
+  if (!['overview', 'events', 'campaign', 'advisor', 'organic', 'discoverability', 'ads', 'applications', 'integrations', 'pricing'].includes(tab)) return;
   if (currentTab === 'applications' && tab !== currentTab) {
     if (!canDiscard()) return;
     if (dirty) fillForm(activeApp());
@@ -423,6 +455,7 @@ function openTab(tab) {
   if (tab === 'ads') advertising.ads(activeApp(), appStore.environment());
   if (tab === 'advisor') showAdvisor(activeApp(), appStore.environment());
   if (tab === 'organic') organic.show(CampaignRelayMarketing.fromApplication(activeApp(), appStore.environment()));
+  if (tab === 'discoverability') showDiscoverability(activeApp(), appStore.environment());
   if (tab === 'applications') {
     renderApps();
     for (const connection of connections) connection.render();
@@ -437,6 +470,7 @@ byId('prompt').textContent='Inspect '+app.name+' ('+env+'). These are synthetic 
 advertising.planner(configured, appStore.environment());
 if (currentTab === 'advisor') showAdvisor(configured, appStore.environment());
 if (currentTab === 'organic') organic.show(CampaignRelayMarketing.fromApplication(configured, appStore.environment()));
+if (currentTab === 'discoverability') showDiscoverability(configured, appStore.environment());
 if (currentTab === 'ads') advertising.ads(configured, appStore.environment());}
 document.querySelectorAll('nav button').forEach(button => {
   button.addEventListener('click', () => openTab(button.dataset.tab));

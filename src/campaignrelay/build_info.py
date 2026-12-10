@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIELDS = ("version", "environment", "branch", "commit", "built_at")
 DEMO_SCRIPTS = (
     "onboarding.js", "campaign.js", "ads.js", "advertising-ui.js", "marketing.js", "marketing-ui.js",
-    "organic.js", "growth-advisor.js",
+    "organic.js", "discoverability.js", "growth-advisor.js",
 )
 
 

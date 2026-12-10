@@ -24,6 +24,7 @@ jobs:
       - run: node --test tests/advertising.test.cjs
       - run: node --test tests/marketing.test.cjs
       - run: node --test tests/organic.test.cjs
+      - run: node --test tests/discoverability.test.cjs tests/growth-advisor.test.cjs
 
 
   container:

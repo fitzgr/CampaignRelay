@@ -13,11 +13,11 @@ const input = {
   analytics: { brushing_completed: 24 }, device: 'mobile', organic, reporting: ads.demoReporting()
 };
 
-test('consolidates six fixture sources and retains independent reporting windows', async t => {
+test('consolidates seven fixture sources and retains independent reporting windows', async t => {
   const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('Fixture advisor must stay offline'));
   const result = await summarize(input);
   assert.deepEqual(result.evidence.map(item => item.source),
-    ['ga4', 'ads', 'search_console', 'lighthouse', 'pagespeed', 'crux']);
+    ['ga4', 'ads', 'search_console', 'lighthouse', 'pagespeed', 'crux', 'ai_discoverability']);
   assert.ok(result.evidence.every(item => item.scope === result.scope && item.origin === 'fixture'));
   assert.equal(result.evidence.find(item => item.source === 'ads').coverage, 'partial');
   assert.notEqual(result.evidence.find(item => item.source === 'ads').period,
@@ -33,7 +33,11 @@ test('production and missing devices cannot inherit development-only evidence', 
   assert.equal(production.scope.environment, 'production');
   assert.match(production.evidence[0].observation, /280/);
   assert.equal(production.evidence[1].coverage, 'complete');
-  assert.ok(production.evidence.slice(2).every(item => item.coverage === 'unavailable'));
+  assert.ok(production.evidence.slice(2, 6).every(item => item.coverage === 'unavailable'));
+  const discovery = production.evidence.find(item => item.source === 'ai_discoverability');
+  assert.equal(discovery.scope.environment, 'production');
+  assert.ok(production.recommendations.some(item =>
+    item.source === 'ai_discoverability' && discovery.checks.some(check => check.id === item.evidenceId)));
   const desktop = await summarize({ ...input, device: 'desktop' });
   assert.equal(desktop.evidence.find(item => item.source === 'crux').coverage, 'unavailable');
   assert.ok(desktop.recommendations.every(item => item.source !== 'crux'));

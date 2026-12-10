@@ -2,6 +2,9 @@
 
 ## v0.9.0 — development
 
+- Added the synthetic AI Discoverability & Agent Readiness interface for all four business profiles. It evaluates scoped crawl policies and discovery evidence, compares follow-up fixtures, and feeds zero-spend prompts into the Growth Advisor.
+- Prepared an approval-gated, read-only BrushBeats DEV and PROD pilot plan.
+
 - Completed the private lab evidence import using hash-verified owner-only staging. The offline assessment now includes explicit evidence confidence, zero-spend marketing improvements and measurement gaps.
 
 - Recorded the first offline private Growth Advisor assessment. One historical Ads aggregate passed import validation under 30-day retention.

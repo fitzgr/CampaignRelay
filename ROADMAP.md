@@ -74,14 +74,16 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 - Add read-only Google Search Console, PageSpeed Insights and Lighthouse evidence with actionable SEO, accessibility and website health recommendations. Use fixtures to demonstrate organic opportunities that require zero ad spend.
 - Gate Search Console access by exact property and URL. Restrict audits to approved public URLs, separate field and lab evidence, and review data handling, quotas and rollback before any private deployment. [Implementation plan](V0.9.md)
 
-### AI Discoverability & Agent Readiness (planned extension)
+### AI Discoverability & Agent Readiness
+
+- Phase 1 is implemented on `develop` with a dedicated fixture interface, independent DEV and PROD policies, before-and-after regressions, and a scoped seventh Growth Advisor evidence source. The bounded BrushBeats pilot requires separate execution approval before any live read. [Phase 1 and pilot plan](V0.9.md#ai-discoverability--agent-readiness)
 
 - Extend Organic Growth Intelligence and the Growth Advisor with a dedicated, read-only assessment of AI search discoverability and agent readiness. Keep traditional SEO, AI search, training crawler preferences and agent access distinct.
 - MVP: inspect effective `robots.txt` (including CDN-managed directives), sitemap discovery and validity, `llms.txt` availability and content quality, and ARD discovery at `/.well-known/ard.json` or via `rel="ard"`. Check HTTP status, content type, redirects, JSON/schema validity and accidental SPA HTML fallbacks. Treat optional resources that are genuinely absent or not applicable separately from failures; do not require or invent agent capabilities.
 - Import versioned Lighthouse/PageSpeed Agentic Browsing findings when available; report unsupported or missing audits as unavailable. Explore WebMCP, MCP/A2A and agent-skill discovery checks as applicable, without invoking advertised tools or exposing private resources.
 - Compare independently scoped DEV/PROD results against intended crawl policies (a deliberately blocked DEV site is not a production SEO failure). Provide evidence-linked findings, prioritized zero-ad-spend actions, copyable developer prompts and before/after verification; feed the same evidence contract into the Growth Advisor.
 - Begin with fixtures, including valid, missing, malformed and HTML-fallback ARD responses and CDN robots overrides. Use BrushBeats as the proposed first pilot after exact public URL approval. Require bounded read-only requests, destination/redirect validation, isolated workers, retention and quota controls, and explicit approval before provider access or private deployment. No automatic site edits or policy changes.
-- Reference: [Lighthouse ARD audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/ard). Validate evolving specifications and audit availability at implementation time; do not promise search ranking or AI citation gains.
+- Track evolving specifications and use the audits present in each report. Discoverability checks provide no search-ranking or AI citation forecast. [Lighthouse audit configuration](https://github.com/GoogleChrome/lighthouse/blob/v13.6.0/core/config/agentic-browsing-config.js)
 
 ## v0.10 — Market and Keyword Intelligence
 
@@ -90,9 +92,9 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.11 — Conversational Marketing Advisor
 
-- Start with the rule-based Growth Advisor. The public development preview consolidates six synthetic evidence sources, source-specific reporting windows, coverage, advertising readiness and developer prompts.
+- Start with the rule-based Growth Advisor. The development build consolidates seven synthetic evidence sources, source-specific reporting windows, coverage, advertising readiness and developer prompts.
 - The private evidence intake and assessment are implemented offline. Previously authorized local reports still require an explicit import approval tied to tenant, application, development environment, provenance and retention. [Private ingestion workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
-- The first offline BrushBeats Development assessment used one validated historical Ads aggregate with 30-day private retention. Expanding coverage depends on source permission validation and verified CrUX receipts. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
+- Grant accepted the offline BrushBeats Development assessment with one validated historical Ads aggregate and four lab artifacts under 30-day private retention. CrUX coverage still requires verified receipts. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
 - Add genuine natural-language interaction and CampaignRelay's authenticated MCP server. An optional language-model adapter can interpret questions and summarize results from the same scoped intelligence logic as the web UI.
 - Approve model data use, credentials, spending, retention and consent before enabling an external model. Verify token audience, tenant isolation, tool authorization, prompt-injection resistance, redaction and rollback before hosted access.
 

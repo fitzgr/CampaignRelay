@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-10 AI Discoverability & Agent Readiness Phase 1
+
+- Implemented the dedicated fixture view and scoped Growth Advisor evidence on `develop` from `0dc168ecd204cbb0491e114fa1b190b11536a98d`. All four business profiles have separate DEV and PROD checks. Intentional DEV restrictions produce no corrective actions.
+- Validated redirect, response type, SPA fallback, schema, policy conflict, audit availability, recommendation and regression cases with synthetic tests. The frontend suite passed 41 tests and the pilot build suite passed nine. Local Chrome verified XML validation, navigation, environment switching and Growth Advisor rendering.
+- Grant accepted the completed private Growth Advisor assessment. This work used synthetic fixtures and did not rerun the import. The bounded BrushBeats pilot awaits separate approval and a fixture-tested isolated runner. The development commit uses the Cloudflare Pages skip flag to prevent automatic deployment. [Phase 1 and pilot plan](V0.9.md#ai-discoverability--agent-readiness) · [Pages skip flag](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#skipping-a-build-via-a-commit-message)
+
 ## 2026-12-10 private Growth Advisor acceptance
 
 - Ran the existing offline importer from `1fe9f0fbe072748e753566fff2cf744245c2e705`. One of seven approved candidates passed validation and was imported into the BrushBeats Development workspace. The Stage D historical aggregate matched the saved trial binding, reporting dates and provenance. The importer verified the staged SHA-256 and preserved the original advertiser and campaign scope.

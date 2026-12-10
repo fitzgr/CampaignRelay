@@ -8,7 +8,8 @@
 - **Search Console.** The approved BrushBeats DEV connectivity test made one request and returned HTTP 200 in 607.8 ms with an empty response. The operator visually confirmed Cloud IAM impersonation grant revocation. Search Console Restricted reader removal is still pending confirmation. [Trial record](SEARCH-CONSOLE.md)
 - **Lighthouse.** Grant accepted the completed Website Health trial at `dac9d4a8431d7e02766261f123343e973e87142e`. Performance scored 88 mobile and 98 desktop. Both scored 100 accessibility, 96 best practices and 91 SEO. Raw reports remain in ignored local storage. [Acceptance results](WEBSITE-HEALTH.md#brushbeats-bounded-trial-acceptance--december-6-2026)
 - **Google Ads Stage D.** The bounded historical reporting trial returned a complete aggregate in two Search attempts. The private report matched the Console baseline at display precision. Historical approval is disabled and temporary credentials were discarded. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
-- **Private Growth Advisor.** The refreshed offline BrushBeats Development assessment is in owner-only local storage. It contains the verified Stage D aggregate and both device reports from each of Lighthouse and PageSpeed. The existing 30-day deadline is January 9, 2027. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
+- **Private Growth Advisor.** Grant accepted the offline BrushBeats Development assessment with one Stage D aggregate and both device reports from each of Lighthouse and PageSpeed. The existing 30-day deadline is January 9, 2027. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
+- **AI Discoverability & Agent Readiness.** v0.9 Phase 1 is implemented with four synthetic profiles, separate environment assessments, evidence-backed prompts and regression comparisons. The scoped BrushBeats pilot plan awaits separate approval. [Phase 1 and pilot plan](V0.9.md#ai-discoverability--agent-readiness)
 
 ## Outstanding confirmations and approvals
 
@@ -20,6 +21,6 @@
 
 ## Next development actions
 
-1. Complete a browser review of the synthetic Growth Advisor in both application environments. The automated frontend suite passed all 34 tests, including development and production evidence isolation.
+1. Review v0.9 Phase 1 and the proposed bounded read-only pilot before taking up v0.10 Market and Keyword Intelligence. Local Chrome verified the new tab, DEV and PROD switching, XML validation and Growth Advisor integration.
 2. Apply the January 9, 2027 retention deadline to the assessment, stored evidence and retained Stage D import copies. CrUX coverage-only records remain excluded pending authoritative receipt timestamps for both devices. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)
