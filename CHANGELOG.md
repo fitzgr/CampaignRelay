@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Recorded the first offline private Growth Advisor assessment. One historical Ads aggregate passed import validation under 30-day retention.
+
 - Added offline, scope-bound private evidence ingestion and local assessment with artifact hash validation, retention, deletion and duplicate protection. Inventoried saved BrushBeats reports without importing them.
 
 - Recorded Website Health Phase 2 acceptance and operator-confirmed deletion of both temporary API keys.

@@ -1,4 +1,4 @@
-# CampaignRelay handoff — 2026-12-06
+# CampaignRelay handoff — 2026-12-10
 
 ## Current milestones
 
@@ -8,6 +8,7 @@
 - **Search Console.** The approved BrushBeats DEV connectivity test made one request and returned HTTP 200 in 607.8 ms with an empty response. The operator visually confirmed Cloud IAM impersonation grant revocation. Search Console Restricted reader removal is still pending confirmation. [Trial record](SEARCH-CONSOLE.md)
 - **Lighthouse.** Grant accepted the completed Website Health trial at `dac9d4a8431d7e02766261f123343e973e87142e`. Performance scored 88 mobile and 98 desktop. Both scored 100 accessibility, 96 best practices and 91 SEO. Raw reports remain in ignored local storage. [Acceptance results](WEBSITE-HEALTH.md#brushbeats-bounded-trial-acceptance--december-6-2026)
 - **Google Ads Stage D.** The bounded historical reporting trial returned a complete aggregate in two Search attempts. The private report matched the Console baseline at display precision. Historical approval is disabled and temporary credentials were discarded. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
+- **Private Growth Advisor.** The first offline BrushBeats Development assessment was saved in owner-only local storage after importing the validated Stage D aggregate. One of seven candidates was imported under a 30-day retention policy. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
 
 ## Outstanding confirmations and approvals
 
@@ -19,6 +20,6 @@
 
 ## Next development actions
 
-1. Review the synthetic Growth Advisor in both application environments. It consolidates six sources with independent reporting windows, source confidence, readiness checks and developer prompts.
-2. If needed, approve a private import for specific inventoried artifacts with exact tenant, application, development environment and artifact hash. Candidates are the Stage D Ads aggregate, two Lighthouse reports, two PageSpeed reports and two CrUX coverage-only records. CrUX requires an operator-confirmed receipt timestamp. No actual reports have been imported. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
+1. Complete a browser review of the synthetic Growth Advisor in both application environments. The automated frontend suite passed all 34 tests, including development and production evidence isolation.
+2. Resolve source permissions before reconsidering the two Lighthouse, two PageSpeed and two CrUX artifacts. Verify a receipt timestamp for each CrUX record and repeat exact scope and provenance validation before import. Apply the 30-day retention policy to the assessment and its retained import copies. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

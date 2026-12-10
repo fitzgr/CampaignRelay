@@ -83,6 +83,7 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 - Start with the rule-based Growth Advisor. The public development preview consolidates six synthetic evidence sources, source-specific reporting windows, coverage, advertising readiness and developer prompts.
 - The private evidence intake and assessment are implemented offline. Previously authorized local reports still require an explicit import approval tied to tenant, application, development environment, provenance and retention. [Private ingestion workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
+- The first offline BrushBeats Development assessment used one validated historical Ads aggregate with 30-day private retention. Expanding coverage depends on source permission validation and verified CrUX receipts. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
 - Add genuine natural-language interaction and CampaignRelay's authenticated MCP server. An optional language-model adapter can interpret questions and summarize results from the same scoped intelligence logic as the web UI.
 - Approve model data use, credentials, spending, retention and consent before enabling an external model. Verify token audience, tenant isolation, tool authorization, prompt-injection resistance, redaction and rollback before hosted access.
 
