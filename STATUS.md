@@ -4,7 +4,7 @@
 
 - Grant accepted Phase 1 at `e1e50d25fdb67763930a53b6d1d4830655e30380`. Phase 2 adds a sealed worker, route-aware gateway, independent revision-bound approvals, single-use markers and 30-day owner-only capture and Growth Advisor reports.
 - Both scopes completed the offline Docker fixture path with the pinned local image and sealed network. Synthetic tests cover managed crawler rules, denied DEV access, optional absence, malformed XML, SPA fallback, allowed and denied redirects, mixed public/private DNS answers, budgets, timeouts and bounded gzip decoding.
-- The implementation commit used the Cloudflare Pages skip flag. DEV trial acceptance is recorded below. PROD still requires independent approval. [Pilot commands and prerequisites](V0.9.md#local-prerequisites-and-commands)
+- The implementation commit used the Cloudflare Pages skip flag. The separately approved DEV and PROD trials are recorded below. Both execution approvals are closed. [Pilot commands and prerequisites](V0.9.md#local-prerequisites-and-commands)
 
 ### Bounded DEV trial acceptance
 
@@ -12,6 +12,13 @@
 - The homepage returned HTML. The effective plain-text robots policy blocks traditional search, AI search and training crawlers as intended. The capture showed no marked CDN-managed block or Content-Signal directive. The wildcard also covers the evaluated user-initiated agent identity as a robots preference. Actual agent access remains unverified. The ordinary unauthenticated homepage request succeeded.
 - The standalone sitemap returned valid XML for the checked scope. Its entry is crawl-blocked, which aligns with the declared DEV restriction. The sitemap was absent from the robots declarations. The plain-text llms.txt supplied a heading, summary and described links. The well-known ARD route returned the homepage HTML, a routing failure on an optional resource. A deliberate missing resource can return 404 or 410.
 - The report and Growth Advisor findings are in owner-only local storage and expire January 9, 2027, at 19:17 UTC. The protected report retains the exact UTC deadline. No PROD slot, provider API, agent tool, website modification or deployment was executed.
+
+### Bounded PROD trial acceptance
+
+- Grant accepted the DEV assessment and independently approved PROD at `1e175a428897e79f4e402b4430657aae10904597`. The checkout differed from the DEV runner baseline only in acceptance documentation. The offline PROD fixture passed at the approved revision. Docker resolved the exact pinned cached image by its verified local image ID after the repository-qualified lookup failed. There was no registry pull or image substitution.
+- PROD dispatched five HTTPS GETs with zero redirects or retries. All five returned HTTP 200. The ordinary unauthenticated homepage was available and its captured head advertised no ARD link. The effective plain-text robots policy allowed the evaluated traditional and AI search crawlers as intended. It also allowed the representative training crawler, contrary to PROD intent. No marked CDN-managed block or Content-Signal directive was observed. Agent access remains unverified beyond the delivered robots declarations.
+- The PROD sitemap was declared in robots.txt and passed the XML and crawl-policy checks. The DEV sitemap also parsed successfully and its crawl restriction matches DEV intent. Both llms.txt files passed the structure and content checks. Both well-known ARD paths returned their respective homepage HTML. Address that shared routing issue independently of the environments' crawl policies.
+- The protected PROD report and Growth Advisor evidence expire January 9, 2027, at 19:29 UTC. The report retains the exact expiry. PROD approval is closed and both single-use markers are retained. The comparison used the saved DEV report. There were no new DEV requests, provider API calls, agent tool invocations, website changes or deployments.
 
 ## 2026-12-10 AI Discoverability & Agent Readiness Phase 1
 

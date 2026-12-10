@@ -9,7 +9,7 @@
 - **Lighthouse.** Grant accepted the completed Website Health trial at `dac9d4a8431d7e02766261f123343e973e87142e`. Performance scored 88 mobile and 98 desktop. Both scored 100 accessibility, 96 best practices and 91 SEO. Raw reports remain in ignored local storage. [Acceptance results](WEBSITE-HEALTH.md#brushbeats-bounded-trial-acceptance--december-6-2026)
 - **Google Ads Stage D.** The bounded historical reporting trial returned a complete aggregate in two Search attempts. The private report matched the Console baseline at display precision. Historical approval is disabled and temporary credentials were discarded. [Stage D acceptance](STAGE-D.md#historical-trial-acceptance--2026-12-06)
 - **Private Growth Advisor.** Grant accepted the offline BrushBeats Development assessment with one Stage D aggregate and both device reports from each of Lighthouse and PageSpeed. The existing 30-day deadline is January 9, 2027. [Acceptance results](STATUS.md#2026-12-10-private-growth-advisor-acceptance)
-- **AI Discoverability & Agent Readiness.** Grant accepted Phase 1 and the Phase 2 runner. The approved DEV pilot completed five reads and its approval is closed. The ARD route served homepage HTML, the crawler restrictions matched the DEV intent, and actual user-initiated agent access remains unverified. The protected report expires January 9, 2027. PROD still requires independent approval. [DEV trial acceptance](STATUS.md#bounded-dev-trial-acceptance)
+- **AI Discoverability & Agent Readiness.** Grant accepted the DEV assessment and separately approved the completed PROD slot. Each scope completed five reads and both approvals are closed. PROD permits the representative training crawler contrary to intent. Both ARD routes serve their homepage HTML. Actual user-initiated agent access remains unverified. The protected reports expire January 9, 2027. [DEV acceptance](STATUS.md#bounded-dev-trial-acceptance) · [PROD acceptance](STATUS.md#bounded-prod-trial-acceptance)
 
 ## Outstanding confirmations and approvals
 
@@ -21,6 +21,6 @@
 
 ## Next development actions
 
-1. Review the DEV pilot's optional ARD route fallback and the intended user-initiated agent policy. Any further DEV check or PROD execution requires separate approval. v0.10 Market and Keyword Intelligence remains pending.
+1. Review the PROD training crawler policy, shared ARD fallback and environment-specific agent access intent. Any follow-up capture requires separate approval. v0.10 Market and Keyword Intelligence remains pending.
 2. Apply the January 9, 2027 retention deadline to the assessment, stored evidence and retained Stage D import copies. CrUX coverage-only records remain excluded pending authoritative receipt timestamps for both devices. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)
