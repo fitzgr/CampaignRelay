@@ -11,6 +11,14 @@
   const weekly = '2026-11-29 through 2026-12-05';
   const label = { complete: 'Complete', partial: 'Partial', unavailable: 'Unavailable' };
 
+  function discoveryRecommendations(discovery) {
+    return discovery.recommendations.map(action => ({
+      priority: action.priority, title: action.title, source: 'ai_discoverability',
+      confidence: discovery.evidence.origin === 'fixture' ? 'Fixture' : 'Bounded observation',
+      prompt: action.prompt, evidenceId: action.id, evidenceDetail: action.evidence
+    }));
+  }
+
   async function summarize({ app, environment, profile, analytics, device, organic, reporting }) {
     if (!['development', 'production'].includes(environment) || !app.environments[environment]) {
       throw new Error('Select an application environment.');
@@ -84,11 +92,7 @@
       add('Low', 'Review the search snippet', 'search_console', 'Limited',
         'Inspect the landing page title and description against its search intent. Check the same page and comparable finalized Search Console windows after an approved change.');
     }
-    for (const action of discovery.recommendations) {
-      add(action.priority, action.title, 'ai_discoverability', 'Fixture', action.prompt);
-      recommendations.at(-1).evidenceId = action.id;
-      recommendations.at(-1).evidenceDetail = action.evidence;
-    }
+    recommendations.push(...discoveryRecommendations(discovery));
     const priority = { High: 0, Medium: 1, Low: 2 };
     recommendations.sort((left, right) => priority[left.priority] - priority[right.priority]);
     const ready = checks.every(check => check.ready);
@@ -146,7 +150,7 @@
     return { show(input) { selection = input; return render(); } };
   }
 
-  const api = { summarize, createView };
+  const api = { summarize, createView, discoveryRecommendations };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CampaignRelayGrowthAdvisor = api;
 })(globalThis);

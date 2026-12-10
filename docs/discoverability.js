@@ -14,6 +14,7 @@
   };
   const baselineTime = '2026-12-09T12:00:00Z';
   const comparisonTime = '2026-12-10T12:00:00Z';
+  const REDIRECT_STATUS = new Set([301, 302, 303, 307, 308]);
   const check = (id, title, status, detail, evidence) => ({ id, title, status, detail, evidence });
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const string = value => typeof value === 'string';
@@ -35,6 +36,10 @@
     const trail = [];
     const finish = (status, detail, body = null) =>
       ({ status, detail, body, url: url?.href, evidence: trail.join(' → ') || 'No captured response' });
+    if (input.candidatePaths && (!url || url.origin !== input.origin
+        || !input.candidatePaths.includes(url.pathname + url.search))) {
+      return finish('unavailable', 'Discovered resource is outside the approved capture scope.');
+    }
     const visited = new Set();
     while (url && url.origin === input.origin && !visited.has(url.href) && visited.size < 6) {
       visited.add(url.href);
@@ -42,9 +47,18 @@
       const response = owns(input.responses, path) ? input.responses[path] : null;
       if (!response) return finish('unavailable', 'No response was recorded for ' + path + '.');
       const type = (response.type || '').split(';')[0].trim().toLowerCase();
-      trail.push(path + ' · HTTP ' + response.status + (type ? ' · ' + type : ''));
-      if ([301, 302, 303, 307, 308].includes(response.status)) {
+      trail.push(path + (response.status ? ' · HTTP ' + response.status : ' · no HTTP response')
+        + (type ? ' · ' + type : '') + (response.receivedAt ? ' · ' + response.receivedAt : ''));
+      if (response.error && !REDIRECT_STATUS.has(response.status)) {
+        return finish(response.error === 'invalid_utf8' || response.error === 'invalid_encoding' ? 'failed'
+          : response.error === 'body_limit' || response.error === 'unsupported_encoding' ? 'unsupported'
+            : 'unavailable', 'Capture ended with ' + response.error.replaceAll('_', ' ') + '.');
+      }
+      if (REDIRECT_STATUS.has(response.status)) {
+        if (response.error) return finish('failed', 'Captured redirect is invalid.');
         url = response.location ? webUrl(response.location, url.href) : null;
+        if (input.candidatePaths && (!url || url.origin !== input.origin
+            || !input.candidatePaths.includes(url.pathname + url.search))) break;
         continue;
       }
       if ([404, 410].includes(response.status)) return finish(missing, 'Resource absent.');
@@ -114,12 +128,28 @@
     return exact.length ? exact : groups.filter(group => group.agents.includes('*'));
   }
 
+  function matchesRobotsPattern(pattern, anchored, path) {
+    const [prefix, ...rest] = pattern.split('*');
+    if (!rest.length) return anchored ? path === prefix : path.startsWith(prefix);
+    if (!path.startsWith(prefix)) return false;
+    const suffix = anchored ? rest.pop() : '';
+    if (!path.endsWith(suffix)) return false;
+    const limit = path.length - suffix.length;
+    let cursor = prefix.length;
+    for (const part of rest) {
+      const index = path.indexOf(part, cursor);
+      if (index < 0 || index + part.length > limit) return false;
+      cursor = index + part.length;
+    }
+    return cursor <= limit;
+  }
+
   function robotsDecision(groups, agent, path) {
+    const normalized = normalizeOctets(path);
     const matches = matchingGroups(groups, agent).flatMap(group => group.rules).flatMap(rule => {
       const anchored = rule.value.endsWith('$');
       const pattern = normalizeOctets(anchored ? rule.value.slice(0, -1) : rule.value);
-      const expression = pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
-      return new RegExp('^' + expression + (anchored ? '$' : '')).test(normalizeOctets(path))
+      return matchesRobotsPattern(pattern, anchored, normalized)
         ? [{ ...rule, length: pattern.replace(/%[\da-f]{2}/ig, 'x').length + Number(anchored) }] : [];
     });
     matches.sort((a, b) => b.length - a.length || Number(b.key === 'allow') - Number(a.key === 'allow'));
@@ -347,6 +377,10 @@
       parsed?.malformed ? 'Malformed robots directive. Effective policy is unresolved.'
         : parsed ? 'Parsed the delivered response, including any marked managed block.' : robots.detail,
       robots.evidence + (parsed?.managed.length ? ' · Managed block: ' + parsed.managed.join(' | ') : ''))];
+    if (input.candidatePaths) {
+      const home = capture(input, '/', ['text/html', 'application/xhtml+xml']);
+      checks.push(check('homepage', 'Homepage', home.status, home.detail || 'Captured HTML metadata.', home.evidence));
+    }
     const validRobots = parsed?.malformed ? null : parsed;
     checks.push(...policyChecks(input, robots, validRobots), ...evaluateSitemaps(input, validRobots, sitemapParser),
       llmsCheck(capture(input, '/llms.txt', ['text/plain', 'text/markdown'], 'optional')));
@@ -385,7 +419,7 @@
           ? 'passed' : 'failed';
       } catch { cardStatus = 'failed'; }
     }
-    if (cardStatus === 'optional') cardStatus = advertisedA2a ? 'passed'
+    if (cardStatus === 'optional' || (input.candidatePaths && cardStatus === 'unavailable')) cardStatus = advertisedA2a ? 'passed'
       : input.applicable.a2a ? 'optional' : 'not_applicable';
     checks.push(check('a2a', 'A2A', cardStatus, a2a.body !== null
       ? 'Agent Card discovery and basic shape check.' : advertisedA2a ? 'Advertised in ARD.' : a2a.detail, a2a.evidence));
@@ -519,14 +553,19 @@
           && previous?.evidence === current?.evidence && previous?.qualityGap === current?.qualityGap) change = 'Unchanged';
       return { title: previous?.title || current.title, previous, current, change };
     });
-    const recommendations = actionsFor(before, scope.environment);
-    const evaluated = before.filter(row => !['unsupported', 'unavailable'].includes(row.status)).length;
-    return { scope, before, comparison, recommendations, originUrl: baseline.origin,
-      comparisonTime,
-      evidence: { scope, source: 'ai_discoverability', origin: 'fixture',
-        coverage: evaluated === before.length ? 'complete' : evaluated ? 'partial' : 'unavailable',
-        observation: recommendations.length + ' recommended zero-spend action(s) for this environment.',
-        period: 'Single synthetic snapshot', retrievedAt: baselineTime, freshness: null, checks: before } };
+    return { ...advisorEvidence(scope, before, 'fixture', baselineTime), scope, before, comparison,
+      originUrl: baseline.origin, comparisonTime };
+  }
+
+  function advisorEvidence(scope, checks, origin, retrievedAt) {
+    const recommendations = actionsFor(checks, scope.environment);
+    const evaluated = checks.filter(row => !['unsupported', 'unavailable'].includes(row.status)
+      && (origin === 'fixture' || !['not_applicable'].includes(row.status))).length;
+    return { recommendations, evidence: { scope, source: 'ai_discoverability', origin,
+      coverage: evaluated === checks.length ? 'complete' : evaluated ? 'partial' : 'unavailable',
+      observation: recommendations.length + ' recommended zero-spend action(s) for this environment.',
+      period: origin === 'fixture' ? 'Single synthetic snapshot' : 'Bounded read-only capture',
+      retrievedAt, freshness: null, checks } };
   }
 
   function createView(document, clipboard) {
@@ -573,7 +612,7 @@
   }
 
   const api = { labels, evaluate, capture, sitemapEntries, parseRobots, robotsDecision, validArdEntry,
-    fixture, assessment, createView };
+    fixture, assessment, advisorEvidence, createView };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CampaignRelayDiscoverability = api;
 })(globalThis);

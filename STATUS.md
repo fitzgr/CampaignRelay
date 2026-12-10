@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-10 AI Discoverability & Agent Readiness Phase 2
+
+- Grant accepted Phase 1 at `e1e50d25fdb67763930a53b6d1d4830655e30380`. Phase 2 adds a sealed worker, route-aware gateway, independent revision-bound approvals, single-use markers and 30-day owner-only capture and Growth Advisor reports.
+- Both scopes completed the offline Docker fixture path with the pinned local image and sealed network. Synthetic tests cover managed crawler rules, denied DEV access, optional absence, malformed XML, SPA fallback, allowed and denied redirects, mixed public/private DNS answers, budgets, timeouts and bounded gzip decoding.
+- No live slot was executed. Live approvals remain independent and pending. The development commit uses the Cloudflare Pages skip flag. [Pilot commands and prerequisites](V0.9.md#local-prerequisites-and-commands)
+
 ## 2026-12-10 AI Discoverability & Agent Readiness Phase 1
 
 - Implemented the dedicated fixture view and scoped Growth Advisor evidence on `develop` from `0dc168ecd204cbb0491e114fa1b190b11536a98d`. All four business profiles have separate DEV and PROD checks. Intentional DEV restrictions produce no corrective actions.

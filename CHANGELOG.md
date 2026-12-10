@@ -2,6 +2,8 @@
 
 ## v0.9.0 — development
 
+- Implemented the isolated read-only AI Discoverability pilot runner with separate DEV and PROD approval gates, bounded requests, UTC receipts, and protected 30-day Growth Advisor evidence.
+
 - Added the synthetic AI Discoverability & Agent Readiness interface for all four business profiles. It evaluates scoped crawl policies and discovery evidence, compares follow-up fixtures, and feeds zero-spend prompts into the Growth Advisor.
 - Prepared an approval-gated, read-only BrushBeats DEV and PROD pilot plan.
 

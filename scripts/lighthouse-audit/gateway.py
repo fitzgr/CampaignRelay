@@ -11,8 +11,8 @@ FIXTURE_URL = "http://127.0.0.1:8098/fixture.html"
 BIND = "172.30.247.2"
 
 
-def public_endpoints():
-    endpoints = socket.getaddrinfo(HOST, 443, type=socket.SOCK_STREAM)
+def public_endpoints(host=HOST):
+    endpoints = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     for _, _, _, _, address in endpoints:
         ip = ip_address(address[0])
         if (not ip.is_global or ip.is_multicast or ip.is_reserved

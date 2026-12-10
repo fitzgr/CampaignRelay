@@ -34,7 +34,7 @@ test('robots groups combine and longest octet match wins with allow on ties', ()
     'Content-Signal: search=yes, ai-train=no', '# END Cloudflare Managed content',
     'User-agent: OAI-SearchBot', 'Disallow: /private', 'Allow: /private/info$',
     'User-agent: oai-searchbot', 'Allow: /private', 'Disallow: /item*secret',
-    'Disallow: /caf%C3%A9', 'Disallow: /%7Etest'
+    'Disallow: /caf%C3%A9', 'Disallow: /%7Etest', 'Disallow: /asset*.pdf$'
   ].join('\n'));
   assert.equal(malformed, false);
   assert.equal(managed.length, 3);
@@ -42,7 +42,8 @@ test('robots groups combine and longest octet match wins with allow on ties', ()
     ['Googlebot', '/', 'disallow'], ['OAI-SearchBot', '/', 'allow'],
     ['OAI-SearchBot', '/private', 'allow'], ['OAI-SearchBot', '/private/info', 'allow'],
     ['OAI-SearchBot', '/item/topsecret', 'disallow'], ['OAI-SearchBot', '/café', 'disallow'],
-    ['OAI-SearchBot', '/~test', 'disallow']
+    ['OAI-SearchBot', '/~test', 'disallow'], ['OAI-SearchBot', '/asset/report.pdf', 'disallow'],
+    ['OAI-SearchBot', '/asset/report.pdf/extra', 'allow']
   ]) assert.equal(robotsDecision(groups, agent, path).key, expected);
 });
 

@@ -1,0 +1,40 @@
+services:
+  gateway:
+    image: &python "${DISCOVERY_IMAGE:?}"
+    command: ["python", "-B", "/audit/discoverability_runtime.py", "gateway", "${DISCOVERY_SLOT:?}", "${DISCOVERY_MODE:?}", "${DISCOVERY_EXPIRY:?}"]
+    user: &user "65534:65534"
+    volumes: &code
+      - ./discoverability_runtime.py:/audit/discoverability_runtime.py:ro
+      - ./gateway.py:/audit/gateway.py:ro
+    networks:
+      sealed:
+        ipv4_address: 172.30.248.2
+    read_only: true
+    cap_drop: &caps [ALL]
+    security_opt: &security [no-new-privileges:true]
+    logging: &logging {driver: "none"}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('172.30.248.2', 8080), 1).close()"]
+      interval: 1s
+      timeout: 2s
+      retries: 10
+  worker:
+    image: *python
+    command: ["python", "-B", "/audit/discoverability_runtime.py", "worker", "${DISCOVERY_SLOT:?}"]
+    user: *user
+    volumes: *code
+    networks: [sealed]
+    dns: [127.0.0.1]
+    read_only: true
+    cap_drop: *caps
+    security_opt: *security
+    logging: *logging
+networks:
+  sealed:
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.30.248.0/28
