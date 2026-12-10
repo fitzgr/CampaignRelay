@@ -74,6 +74,15 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 - Add read-only Google Search Console, PageSpeed Insights and Lighthouse evidence with actionable SEO, accessibility and website health recommendations. Use fixtures to demonstrate organic opportunities that require zero ad spend.
 - Gate Search Console access by exact property and URL. Restrict audits to approved public URLs, separate field and lab evidence, and review data handling, quotas and rollback before any private deployment. [Implementation plan](V0.9.md)
 
+### AI Discoverability & Agent Readiness (planned extension)
+
+- Extend Organic Growth Intelligence and the Growth Advisor with a dedicated, read-only assessment of AI search discoverability and agent readiness. Keep traditional SEO, AI search, training crawler preferences and agent access distinct.
+- MVP: inspect effective `robots.txt` (including CDN-managed directives), sitemap discovery and validity, `llms.txt` availability and content quality, and ARD discovery at `/.well-known/ard.json` or via `rel="ard"`. Check HTTP status, content type, redirects, JSON/schema validity and accidental SPA HTML fallbacks. Treat optional resources that are genuinely absent or not applicable separately from failures; do not require or invent agent capabilities.
+- Import versioned Lighthouse/PageSpeed Agentic Browsing findings when available; report unsupported or missing audits as unavailable. Explore WebMCP, MCP/A2A and agent-skill discovery checks as applicable, without invoking advertised tools or exposing private resources.
+- Compare independently scoped DEV/PROD results against intended crawl policies (a deliberately blocked DEV site is not a production SEO failure). Provide evidence-linked findings, prioritized zero-ad-spend actions, copyable developer prompts and before/after verification; feed the same evidence contract into the Growth Advisor.
+- Begin with fixtures, including valid, missing, malformed and HTML-fallback ARD responses and CDN robots overrides. Use BrushBeats as the proposed first pilot after exact public URL approval. Require bounded read-only requests, destination/redirect validation, isolated workers, retention and quota controls, and explicit approval before provider access or private deployment. No automatic site edits or policy changes.
+- Reference: [Lighthouse ARD audit](https://developer.chrome.com/docs/lighthouse/agentic-browsing/ard). Validate evolving specifications and audit availability at implementation time; do not promise search ranking or AI citation gains.
+
 ## v0.10 — Market and Keyword Intelligence
 
 - Add Google Keyword Planner and Google Trends for search demand, seasonality and more informed advertising assumptions. Keep measured demand, forecasts and CampaignRelay simulations distinct.
