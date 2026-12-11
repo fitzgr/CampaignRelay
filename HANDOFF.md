@@ -14,11 +14,11 @@
 
 ## v0.10 synthetic keyword discovery
 
-Market Research is available in the feature worktree. The four example profiles ship with editable English seed sets for Canada or Halifax. Unknown terms or unsupported geography/language combinations show a coverage gap. Applied queries are session-only and independent by application and environment.
+Market Research is implemented and locally validated on the v0.10 development branch. The four example profiles ship with editable English seed sets for Canada or Halifax. Unknown terms or unsupported geography/language combinations show a coverage gap. Applied queries are session-only and independent by application and environment.
 
 Growth Advisor shows scoped fixture coverage and intent-review actions. Campaign Planner opens an unsaved Search draft for the selected environment and keeps its hypothetical CPC and conversion assumptions. Existing unscoped browser drafts remain available under Development. Production drafts use separate storage.
 
-Local checks passed for 46 JavaScript tests and both static and pilot artifact builds. Python pilot tests could not run because pytest is missing. Coordinator review and integration are pending. Follow the [v0.10 roadmap](ROADMAP.md#v010--market-and-keyword-intelligence) for catalog scope and provider approval decisions.
+Local checks passed for 46 JavaScript tests, 191 Python tests, both static and pilot artifact builds, Ruff and mypy (24 source files). The coordinator reused the existing local Python environment and verified imports from the feature worktree. One dependency deprecation warning remains. Integration into develop does not authorize deployment. Follow the [v0.10 roadmap](ROADMAP.md#v010--market-and-keyword-intelligence) for catalog scope and provider approval decisions.
 
 ## Outstanding confirmations and approvals
 
@@ -30,6 +30,6 @@ Local checks passed for 46 JavaScript tests and both static and pilot artifact b
 
 ## Next development actions
 
-1. Review BrushBeats corrections before proposing a separately approved regression capture in a new slot bound to the original report's hash. The first v0.10 synthetic slice is ready for coordinator review. [Regression workflow](V0.9.md#separately-approved-regression-capture)
+1. Review BrushBeats corrections before proposing a separately approved regression capture in a new slot bound to the original report's hash. The first v0.10 synthetic slice passed local validation. Next, define separate provider data contracts and keep all provider access approval-gated. [Regression workflow](V0.9.md#separately-approved-regression-capture)
 2. Apply the January 9, 2027 retention deadline to the assessment, stored evidence and retained Stage D import copies. CrUX coverage-only records remain excluded pending authoritative receipt timestamps for both devices. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

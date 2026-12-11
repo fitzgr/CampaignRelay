@@ -89,7 +89,7 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 ## v0.10 — Market and Keyword Intelligence
 
-- First synthetic slice completed in the feature worktree. It supports scoped keyword discovery for four example profiles, limited English fixtures for Canada and Halifax, evidence-linked suggestions in Growth Advisor, and handoff to the separate Campaign Planner simulator. The 46-test JavaScript suite and local static and pilot artifact builds passed. [Handoff](HANDOFF.md#v010-synthetic-keyword-discovery)
+- First synthetic slice implemented and locally validated. It supports scoped keyword discovery for four example profiles, limited English fixtures for Canada and Halifax, evidence-linked suggestions in Growth Advisor, and handoff to the separate Campaign Planner simulator. All 46 JavaScript and 191 Python tests, Ruff, mypy and local static and pilot artifact builds passed. [Handoff](HANDOFF.md#v010-synthetic-keyword-discovery)
 - Review whether to expand fixture geography and language coverage and whether research should persist beyond the current page session.
 - Define distinct contracts for historical Keyword Planner metrics, provider forecasts, relative Trends series and CampaignRelay simulation assumptions. Review provenance, period, currency and partial-coverage behavior before connecting any provider.
 - Confirm Keyword Planner entitlement independently of the Stage C Ads project. Validate scope, provenance, quotas and charges. Keep Trends fixture-only until approved alpha access and terms support the application. Deploy only after scoped acceptance and rollback review.
