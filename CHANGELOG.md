@@ -2,6 +2,7 @@
 
 ## v0.10.0 — development
 
+- Set and verify the current user's Windows SID on newly created private pilot and advisor files before writing evidence, while enforcing owner-only ACLs.
 - Added synthetic keyword discovery for all four demo profiles, with editable seeds, geography and language, fixture coverage, monthly demand, advertiser competition, CAD bid ranges and relative seasonality.
 - Added scoped Market Research evidence and intent-review recommendations to Growth Advisor. Opportunities open unsaved Search drafts with independent simulation assumptions. Planner saves separate Development and Production drafts and preserves legacy drafts in Development.
 - Added five focused JavaScript tests and packaged Market Research in both static and pilot builds. Full local validation: 46 JavaScript and 191 Python tests, Ruff and mypy passed.

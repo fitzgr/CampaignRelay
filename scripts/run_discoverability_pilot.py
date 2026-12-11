@@ -77,13 +77,13 @@ def write_private(path, document, *, exclusive=False):
     if exclusive:
         descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         with os.fdopen(descriptor, "wb") as stream:
-            private_permissions(path)
+            private_permissions(path, create=True)
             stream.write(encoded)
         return
     descriptor, temporary = tempfile.mkstemp(prefix="report-", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(descriptor, "wb") as stream:
-            private_permissions(Path(temporary))
+            private_permissions(Path(temporary), create=True)
             stream.write(encoded)
         os.replace(temporary, path)
     finally:

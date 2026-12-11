@@ -42,8 +42,9 @@ def _store(root: Path) -> Iterator[sqlite3.Connection]:
     try:
         os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     except FileExistsError:
-        pass
-    private_permissions(path)
+        private_permissions(path)
+    else:
+        private_permissions(path, create=True)
     if not path.is_file() or path.stat().st_nlink != 1:
         raise ValueError("Unexpected private store")
     for suffix in ("-journal", "-wal", "-shm"):
@@ -236,6 +237,7 @@ def assess(root: Path, tenant: str, application: str, now: datetime) -> None:
         descriptor, temporary = tempfile.mkstemp(prefix="advisor-", dir=root)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as output:
+                private_permissions(Path(temporary), create=True)
                 json.dump(result, output, indent=2, allow_nan=False)
             os.replace(temporary, root / "assessment.json")
         finally:

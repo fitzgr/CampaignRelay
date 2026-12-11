@@ -2,6 +2,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import gzip
 import io
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -10,6 +11,8 @@ from threading import Thread
 from unittest.mock import Mock
 
 import pytest
+
+from campaignrelay.private_evidence_files import parse_document, read_private
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import run_discoverability_pilot as pilot
@@ -166,6 +169,38 @@ def test_approval_is_expiring_separate_and_exact():
             pilot.validate_approval(changed, "dev", sha, current)
     with pytest.raises(ValueError):
         pilot.validate_approval(grant, "prod", sha, current)
+
+
+@pytest.mark.parametrize("exclusive", [False, True])
+def test_write_private_creates_owner_only_file(tmp_path, exclusive):
+    root = tmp_path / "private"
+    pilot.private_directory(root)
+    target = root / "synthetic.json"
+    pilot.write_private(target, {"synthetic": True}, exclusive=exclusive)
+    assert parse_document(read_private(target)) == {"synthetic": True}
+
+
+def test_write_private_rejects_inherited_access_before_writing(tmp_path, monkeypatch):
+    root = tmp_path / "private"
+    pilot.private_directory(root)
+    target = root / "synthetic.json"
+    if os.name == "nt":
+        subprocess.run(["icacls", str(root), "/grant", "*S-1-1-0:(OI)(IO)(R)"],
+                       check=True, capture_output=True)
+        error = subprocess.CalledProcessError
+    else:
+        create = os.open
+
+        def open_broad_file(path, flags, mode):
+            descriptor = create(path, flags, mode)
+            Path(path).chmod(0o644)
+            return descriptor
+
+        monkeypatch.setattr(pilot.os, "open", open_broad_file)
+        error = ValueError
+    with pytest.raises(error):
+        pilot.write_private(target, {"synthetic": True}, exclusive=True)
+    assert target.read_bytes() == b""
 
 
 def test_purge_removes_reports_at_expiry_and_preserves_attempt_markers(tmp_path):

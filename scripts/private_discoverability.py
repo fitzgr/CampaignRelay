@@ -35,7 +35,7 @@ def stage(raw: bytes, root: Path, current, *, destination_scope=None) -> None:
         raise ValueError("Draft approval already exists")
     if not target.exists():
         with os.fdopen(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as writer:
-            private_permissions(target)
+            private_permissions(target, create=True)
             writer.write(raw)
     if read_private(target) != raw:
         raise ValueError("Staged report does not match the captured bytes")

@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-11 Windows CI private evidence fix
+
+- Windows job `149975010730` failed in pytest on accepted base `fac0f11e0cdad0cf7668bb24ec57d6d81419f11f`. Linux verification and the container job passed in run `48782704367`.
+- New private files validate their inherited ACL and explicitly set and verify the current user as owner before receiving evidence. Existing files still require the current user's SID and an owner-only ACL.
+- Both reported failures passed on the local Windows account before the fix. After the fix, local Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted Windows confirmation remains pending. [Handoff](HANDOFF.md#windows-ci-private-evidence-fix)
+
 ## 2026-12-11 v0.10 synthetic market intelligence
 
 - Feature branch `feature/v010-market-intelligence` starts at accepted develop revision `75445a45682adcfaf0e0aabb033b65fbe4a55de0`. The worktree includes keyword discovery for BrushBeats, Cedar & Thread, Harbour Bike Repair and MapleDesk.

@@ -19,6 +19,7 @@ def reject_links(path: Path) -> None:
 
 
 def private_permissions(path: Path, *, create: bool = False) -> None:
+    """Verify the private path, initializing security only on newly created paths."""
     reject_links(path)
     if os.name != "nt":
         info = path.stat()
@@ -30,8 +31,8 @@ def private_permissions(path: Path, *, create: bool = False) -> None:
         $path = $env:CAMPAIGNRELAY_PRIVATE_PATH
         $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
         $isDirectory = [System.IO.Directory]::Exists($path)
-        if ($env:CAMPAIGNRELAY_PRIVATE_CREATE -eq '1') {
-            if (-not $isDirectory) { throw 'Expected directory' }
+        $create = $env:CAMPAIGNRELAY_PRIVATE_CREATE -eq '1'
+        if ($create -and $isDirectory) {
             $acl = [System.Security.AccessControl.DirectorySecurity]::new()
             $acl.SetOwner($sid)
             $acl.SetAccessRuleProtection($true, $false)
@@ -42,9 +43,17 @@ def private_permissions(path: Path, *, create: bool = False) -> None:
         $acl = if ($isDirectory) { [System.IO.Directory]::GetAccessControl($path) }
                else { [System.IO.File]::GetAccessControl($path) }
         $rules = @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]))
-        if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]) -ne $sid -or
-            $rules.Count -eq 0 -or @($rules | Where-Object { $_.IdentityReference -ne $sid }).Count) {
+        if ($rules.Count -eq 0 -or @($rules | Where-Object { $_.IdentityReference -ne $sid }).Count) {
             throw 'Private path ACL is too broad'
+        }
+        if ($create -and -not $isDirectory) {
+            # The token's default owner can be a group even with an owner-only inherited ACL.
+            $acl.SetOwner($sid)
+            [System.IO.File]::SetAccessControl($path, $acl)
+            $acl = [System.IO.File]::GetAccessControl($path)
+        }
+        if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]) -ne $sid) {
+            throw 'Unexpected private path owner'
         }
     """
     subprocess.run(

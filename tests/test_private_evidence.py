@@ -7,7 +7,7 @@ import pytest
 
 from campaignrelay.private_evidence import assess, delete, import_artifact, purge
 from campaignrelay.private_evidence_adapters import normalize
-from campaignrelay.private_evidence_files import initialize
+from campaignrelay.private_evidence_files import initialize, private_permissions
 
 NOW = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
 SEEN = "2026-12-06T10:00:00+00:00"
@@ -30,8 +30,11 @@ def approval(adapter, binding, period, **extra):
 
 
 def write(path: Path, payload):
+    created = not path.exists()
     path.write_text(json.dumps(payload), encoding="utf-8")
     path.chmod(0o600)
+    if created:
+        private_permissions(path, create=True)
 
 
 @pytest.fixture
