@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-11 private discoverability import acceptance
+
+- Grant separately approved the exact staged DEV artifact and both capture and receiving workspace bindings. Desktop Commander verified the staged and original SHA-256 fingerprints, enabled a short-lived local approval, ran the existing offline importer and regenerated the assessment. Six validated records are present, with the AI Discoverability record marked partial; advertising readiness remains under review.
+- The local approval was disabled and the temporary staging copy and draft were removed after successful import. The original DEV report was preserved. All evidence remains in protected local storage. The assessment retains its existing earliest January 9, 2027 expiry; manual purge is required. PROD evidence was not imported.
+- No live audit, provider request, extra spending, code change or deployment was performed.
+
 ## Private discoverability ingestion and regression workflow
 
 - Grant accepted the completed DEV and PROD pilots at `43d83dcd1c03de2e265b9d9f66f87ce7b9c7d4e0`. The new versioned adapter preserves exact DEV capture scope, artifact fingerprint, revision, response receipts and retention. PROD remains outside private development ingestion and can be compared offline with DEV under each environment's intended policy.
