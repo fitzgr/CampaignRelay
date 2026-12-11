@@ -1,21 +1,22 @@
-# CampaignRelay project status — 2026-12-10
+# CampaignRelay project status — 2026-12-11
 
 ## 2026-12-11 synthetic DEV publication approval
 
 - Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy.
-- Public DEV build.json before publication: v0.9.0-dev, develop, `0dc168ecd204cbb0491e114fa1b190b11536a98d`. New deployment not yet verified. The Windows fix passed 194 Python and 46 JavaScript tests locally, Ruff and mypy; hosted CI remains pending.
+- Public synthetic DEV metadata and header match accepted revision `3c900347893e82173ecae57bca749c2d83ebb740` at 2026-12-11 09:17:35 EST. Preserve this revision as the rollback baseline for the next publication. Hosted CI succeeded. [CI run 48800751781](https://github.com/fitzgr/CampaignRelay/actions/runs/48800751781) · [Public DEV preview](https://campaignrelay-dev.pages.dev/)
 
 ## 2026-12-11 Windows CI private evidence fix
 
 - Windows job `149975010730` failed in pytest on accepted base `fac0f11e0cdad0cf7668bb24ec57d6d81419f11f`. Linux verification and the container job passed in run `48782704367`.
 - New private files validate their inherited ACL and explicitly set and verify the current user as owner before receiving evidence. Existing files still require the current user's SID and an owner-only ACL.
-- Both reported failures passed on the local Windows account before the fix. After the fix, local Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted Windows confirmation remains pending. [Handoff](HANDOFF.md#windows-ci-private-evidence-fix)
+- Both reported failures passed on the local Windows account before the fix. After the fix, local Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted CI subsequently succeeded at the accepted revision. [Handoff](HANDOFF.md#windows-ci-private-evidence-fix)
 
 ## 2026-12-11 v0.10 synthetic market intelligence
 
-- Feature branch `feature/v010-market-intelligence` starts at accepted develop revision `75445a45682adcfaf0e0aabb033b65fbe4a55de0`. The worktree includes keyword discovery for BrushBeats, Cedar & Thread, Harbour Bike Repair and MapleDesk.
+- The first synthetic slice added keyword discovery for BrushBeats, Cedar & Thread, Harbour Bike Repair and MapleDesk.
 - Keyword fixtures report illustrative monthly demand, competition, CAD bid ranges and a separately normalized seasonal index. Growth Advisor consumes only matching-scope evidence and leaves advertising readiness based on its existing checks. Planner simulations retain separate assumptions and DEV/PROD storage.
-- Passed 46 JavaScript and 191 Python tests, both local static and pilot artifact builds, Ruff and mypy (24 source files). The existing local Python environment supplied the dependencies. One dependency deprecation warning remains. Coordinator review completed; no deployment is authorized. [Handoff](HANDOFF.md#v010-synthetic-keyword-discovery)
+- From accepted revision `3c900347893e82173ecae57bca749c2d83ebb740`, `feature/v010-market-intelligence` adds normalized v1 historical metrics, forecasts, Trends and simulation contracts. The scope, targeting, availability, period and forecast-budget checks run against offline fixtures. The browser now labels seed coverage and keeps the existing illustrative catalog and independent Planner drafts. Coordinator review and synthetic DEV publication are pending. [Handoff](HANDOFF.md#v010-offline-market-contracts)
+- Local validation passed 215 Python tests, 46 JavaScript tests, Ruff, mypy across 25 source files, and static and pilot artifact builds. The existing Python interpreter imported from this worktree and reported one existing dependency deprecation warning during pytest.
 
 ## 2026-12-11 private discoverability import acceptance
 

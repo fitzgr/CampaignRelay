@@ -2,6 +2,8 @@
 
 ## v0.10.0 — development
 
+- Added offline v1 market contracts for historical Keyword Planner metrics, budget-bound forecasts, relative Trends and independently editable CampaignRelay assumptions. Market Research now labels seed coverage and distinguishes the illustrative evidence from simulations.
+- Recorded successful hosted CI run 48800751781 and matching public synthetic DEV metadata and header for accepted baseline `3c900347893e82173ecae57bca749c2d83ebb740`.
 - Set and verify the current user's Windows SID on newly created private pilot and advisor files before writing evidence, while enforcing owner-only ACLs.
 - Added synthetic keyword discovery for all four demo profiles, with editable seeds, geography and language, fixture coverage, monthly demand, advertiser competition, CAD bid ranges and relative seasonality.
 - Added scoped Market Research evidence and intent-review recommendations to Growth Advisor. Opportunities open unsaved Search drafts with independent simulation assumptions. Planner saves separate Development and Production drafts and preserves legacy drafts in Development.

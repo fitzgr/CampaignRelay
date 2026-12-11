@@ -1,4 +1,4 @@
-# CampaignRelay handoff — 2026-12-10
+# CampaignRelay handoff — 2026-12-11
 
 ## Current milestones
 
@@ -24,11 +24,19 @@ Local checks passed for 46 JavaScript tests, 191 Python tests, both static and p
 
 At accepted base `fac0f11e0cdad0cf7668bb24ec57d6d81419f11f`, GitHub Actions run `48782704367` passed Linux verification and the container build. Windows job `149975010730` failed in private-file verification. Both reported tests passed on the local Windows account before the fix. A synthetic probe showed the local child file inherited one current-user ACL entry and had the current user as owner. On Windows the token can supply a group owner independently of its inherited ACL, which is consistent with the runner failure. The hosted runner's actual owner SID remains unverified.
 
-New pilot and advisor files now validate the inherited ACL and explicitly set and verify the user SID as owner before writing evidence. Validation of existing files stays strict. The focused tests cover exclusive and atomic writes and rejection of broad permissions before payload writes. Using the existing interpreter with this worktree's source, Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted Windows CI still needs verification when the commit is available on GitHub.
+New pilot and advisor files now validate the inherited ACL and explicitly set and verify the user SID as owner before writing evidence. Validation of existing files stays strict. The focused tests cover exclusive and atomic writes and rejection of broad permissions before payload writes. Using the existing interpreter with this worktree's source, Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted CI succeeded at the accepted revision. [CI run 48800751781](https://github.com/fitzgr/CampaignRelay/actions/runs/48800751781)
+
+## v0.10 offline market contracts
+
+The feature branch adds version 1 contracts for historical Keyword Planner metrics, budget-bound forecasts, relative Trends series and editable CampaignRelay assumptions. The fixture adapter validates exact application targeting and period, supplies coverage independently of numeric zero, and has no network transport. Market Research shows seed coverage and preserves the existing research and planner examples. [Contract semantics](PROVIDERS.md#v010-offline-market-contracts)
+
+Local validation passed 215 Python tests, 46 JavaScript tests, Ruff, mypy across 25 source files, and static and pilot artifact builds. Imports resolved to the feature worktree using the existing interpreter. The Python suite reported one existing Starlette/AnyIO deprecation warning.
+
+The coordinator will review this local commit for synthetic DEV publication. Review official method and response specifications, independent Keyword Planner entitlement, Trends terms and access, quotas, charges and field mapping before requesting an approved provider trial. Catalog expansion and research persistence remain product decisions.
 
 ## Public synthetic DEV publication
 
-Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy. Prior observed public DEV build: `0dc168ecd204cbb0491e114fa1b190b11536a98d`. The Windows CI fix passed local validation; hosted CI and new public deployment verification remain pending.
+Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy. The accepted rollback baseline is `3c900347893e82173ecae57bca749c2d83ebb740`. Its public synthetic DEV metadata and header matched at 2026-12-11 09:17:35 EST. [Public DEV preview](https://campaignrelay-dev.pages.dev/)
 
 ## Outstanding confirmations and approvals
 
@@ -40,6 +48,6 @@ Grant approved automatic publication of tested synthetic DEV milestones to the e
 
 ## Next development actions
 
-1. Review BrushBeats corrections before proposing a separately approved regression capture in a new slot bound to the original report's hash. The first v0.10 synthetic slice passed local validation. Next, define separate provider data contracts and keep all provider access approval-gated. [Regression workflow](V0.9.md#separately-approved-regression-capture)
+1. Review the offline v0.10 contracts for coordinator publication and keep provider access approval-gated. Review BrushBeats corrections before proposing a separately approved regression capture in a new slot bound to the original report's hash. [Regression workflow](V0.9.md#separately-approved-regression-capture)
 2. Apply the January 9, 2027 retention deadline to the assessment, stored evidence and retained Stage D import copies. CrUX coverage-only records remain excluded pending authoritative receipt timestamps for both devices. [Private evidence workflow](ARCHITECTURE.md#private-growth-advisor-evidence-ingestion)
 3. Keep the v0.7 pilot's existing security reassessment deadline of January 4, 2027, or review sooner if a fix appears. [Pilot status](STATUS.md#sustained-v07-cutover-december-5-2026)

@@ -46,8 +46,12 @@
     }
 
     function render(report) {
+      const coverageLabels = {
+        complete: 'Complete seed coverage', partial: 'Partial seed coverage', unavailable: 'Unavailable'
+      };
       byId('marketStatus').textContent = report
-        ? report.evidence.observation + (report.missing.length ? ' No fixture for ' + report.missing.join(', ') + '.' : '')
+        ? coverageLabels[report.evidence.coverage] + ' · ' + report.evidence.observation
+          + (report.missing.length ? ' No fixture for ' + report.missing.join(', ') + '.' : '')
         : 'Enter fictional seed keywords to explore the available fixtures.';
       byId('marketResults').hidden = !report?.rows.length;
       byId('marketRows').replaceChildren();

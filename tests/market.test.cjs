@@ -118,6 +118,7 @@ test('Market Research view keeps applied queries separate across environments an
   form.elements.seeds.value = 'brushing timer, unknown';
   submit();
   assert.equal(view.report(app, 'development', profile).evidence.coverage, 'partial');
+  assert.match(elements.get('marketStatus').textContent, /^Partial seed coverage/);
 
   view.show(app, 'production', profile);
   assert.equal(form.elements.seeds.value, market.defaults(profile).seeds);
@@ -128,6 +129,7 @@ test('Market Research view keeps applied queries separate across environments an
   form.elements.language.value = 'French';
   submit();
   assert.equal(elements.get('marketResults').hidden, true);
+  assert.match(elements.get('marketStatus').textContent, /^Unavailable/);
   assert.equal(elements.get('marketOpportunities').children.length, 0);
 
   view.show({ ...app, id: 'other-app' }, 'development', profile);

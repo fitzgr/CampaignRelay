@@ -91,8 +91,8 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 
 - First synthetic slice implemented and locally validated. It supports scoped keyword discovery for four example profiles, limited English fixtures for Canada and Halifax, evidence-linked suggestions in Growth Advisor, and handoff to the separate Campaign Planner simulator. All 46 JavaScript and 191 Python tests, Ruff, mypy and local static and pilot artifact builds passed. [Handoff](HANDOFF.md#v010-synthetic-keyword-discovery)
 - Review whether to expand fixture geography and language coverage and whether research should persist beyond the current page session.
-- Define distinct contracts for historical Keyword Planner metrics, provider forecasts, relative Trends series and CampaignRelay simulation assumptions. Review provenance, period, currency and partial-coverage behavior before connecting any provider.
-- Confirm Keyword Planner entitlement independently of the Stage C Ads project. Validate scope, provenance, quotas and charges. Keep Trends fixture-only until approved alpha access and terms support the application. Deploy only after scoped acceptance and rollback review.
+- The offline slice defines and validates v1 contracts for historical Keyword Planner metrics, provider forecasts, relative Trends series and CampaignRelay simulation assumptions. It checks exact scope and targeting, provenance, period, currency and coverage. Coordinator review and publication are pending. CI run 48800751781 and the public synthetic DEV header and metadata verified the preceding revision `3c900347893e82173ecae57bca749c2d83ebb740`. [Contract semantics](PROVIDERS.md#v010-offline-market-contracts)
+- Review official response specifications and field mappings. Confirm Keyword Planner entitlement independently of the Stage C Ads project and verify quotas and charges before an approved trial. Keep Trends fixture-only until approved access and terms support the application. Deploy only after scoped acceptance and rollback review.
 
 ## v0.11 — Conversational Marketing Advisor
 

@@ -35,6 +35,21 @@ Primary references for the matrix:
 - [Business Profile API access](https://developers.google.com/my-business/content/faq) · [OAuth](https://developers.google.com/my-business/content/implement-oauth) · [Quotas](https://developers.google.com/my-business/content/limits) · [Business Profile storage policies](https://developers.google.com/my-business/content/policies)
 - [Maps tool maturity](https://developers.google.com/maps/ai/maps-experience-agent-tools/quick-reference) · [Maps billing and product requirements](https://developers.google.com/maps/ai/maps-experience-agent-tools#billing-and-quotas)
 
+## v0.10 offline market contracts
+
+`campaignrelay.market_contracts` defines CampaignRelay's normalized JSON records at schema version `"1"`. Each record carries a kind, source, origin, source revision, and exact tenant, application, environment, keyword, geography, language, inclusive date range and applicable currency. Fixture retrieval timestamps include an offset. Period checks use the calendar date in that offset. The adapter accepts local fixtures, validates the whole record and resolves exact queries. A lookup miss signals absent fixture coverage. Forecast lookup additionally binds the input budget.
+
+| Kind | Semantics |
+| --- | --- |
+| `keyword_history` | Fictional historical average monthly search count, advertiser competition, and paired bid bounds in the query currency for a completed period. |
+| `keyword_forecast` | Modeled impressions, clicks and cost for a prospective period and explicit input budget. Forecast values represent estimates. Measured outcomes belong to advertising reporting. |
+| `relative_trends` | Daily 0–100 relative interest within the fixture series, with explicit missing days and no currency. The index has no search-volume unit, and separate series have no common normalization guarantee. |
+| `campaign_simulation` | Hypothetical editable budget, CPC and conversion rate. The edit timestamp records an assumption change. Editing validates the exact query and returns a new simulation independently of all provider fixtures. |
+
+Fixture coverage is complete when all expected values are present, partial when some are missing, and unavailable when all are missing. JSON null represents missing data. A numeric zero counts as present. Browser seed coverage continues to describe matches in the synthetic keyword catalog. The static browser catalog and planner retain their own examples.
+
+Official method and response specifications, field mapping, time granularity and index normalization, project and account entitlement, quotas, terms, retention, and charges still need review before proposing a live adapter. The fixture shapes are CampaignRelay-owned, and validation exercises only those shapes. Keyword Planner and Trends access require separate approval.
+
 ## Lifecycle, isolation and data handling
 
 1. **Connect.** Obtain an exact approved provider/project, principal, role, scoped resource, time window and operation budget. Bind the selected application and environment privately. Validate identity and resource before using an OAuth credential or project key. Require separate independent approval for every hosted rollout and production access.
