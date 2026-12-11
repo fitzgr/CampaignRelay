@@ -38,6 +38,10 @@ The coordinator will review this local commit for synthetic DEV publication. Rev
 
 Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy. The accepted rollback baseline is `3c900347893e82173ecae57bca749c2d83ebb740`. Its public synthetic DEV metadata and header matched at 2026-12-11 09:17:35 EST. [Public DEV preview](https://campaignrelay-dev.pages.dev/)
 
+## Accelerated v0.10A priority
+
+Grant approved offline preparation of Live Production Analytics. Reuse the existing authenticated pilot with separate DEV/PROD bindings and no additional spending. Prepare bounded production GA4 access and hosted acceptance for separate approvals. Public Pages remain synthetic. [Roadmap](ROADMAP.md#v010a---live-production-analytics-accelerated-priority)
+
 ## Outstanding confirmations and approvals
 
 - Confirm in Search Console that the trial reader is absent from **Settings → Users and permissions** for the DEV URL-prefix property. Record the confirmation once available.

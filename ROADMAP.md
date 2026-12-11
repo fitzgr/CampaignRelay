@@ -94,6 +94,17 @@ v0.7 passed hosted acceptance and serves the private, single-user DEV pilot. The
 - The offline slice defines and validates v1 contracts for historical Keyword Planner metrics, provider forecasts, relative Trends series and CampaignRelay simulation assumptions. It checks exact scope and targeting, provenance, period, currency and coverage. Coordinator review and publication are pending. CI run 48800751781 and the public synthetic DEV header and metadata verified the preceding revision `3c900347893e82173ecae57bca749c2d83ebb740`. [Contract semantics](PROVIDERS.md#v010-offline-market-contracts)
 - Review official response specifications and field mappings. Confirm Keyword Planner entitlement independently of the Stage C Ads project and verify quotas and charges before an approved trial. Keep Trends fixture-only until approved access and terms support the application. Deploy only after scoped acceptance and rollback review.
 
+## v0.10A - Live Production Analytics (accelerated priority)
+
+Grant approved preparation and implementation on December 11, 2026, ahead of live market provider integration. Reuse the existing authenticated Cloud Run pilot and existing cost controls; no new spending or infrastructure is authorized.
+
+- A1: Implement and test a disabled-by-default, read-only production GA4 binding alongside the independently authorized development binding. Resolve tenant, application and environment server-side before credential resolution; use separate least-privilege identities and property/stream allowlists. Keep public Pages builds synthetic. Never fall back silently from live to fixture data or cross environments.
+- A2: Prepare an exact, bounded private production connectivity and reporting trial (realtime, historical totals and event coverage), with separate approval before production GA4 access or permission changes, explicit query limits, reporting time zone, freshness, missing-row versus zero semantics, redaction, retention and revocation. No live trial until approved.
+- A3: Prepare an authenticated DEV/PROD analytics dashboard with explicit source and coverage labels, event counts for brushing, flossing, video/music and reminders where present, and clearly qualified funnels and acquisition metrics. Test with synthetic/mocked evidence first. No unsupported conversion or retention claims.
+- A4: Prepare exact private hosted revision, security acceptance, cost review and rollback plan; require separate approval before private deployment and any production property read. Verify the existing public synthetic preview remains isolated.
+
+Keyword Planner and Trends live entitlement review remains on the roadmap but follows this accelerated analytics preparation. No production GA4 access, live requests, permission changes, private deployment or additional spending has been approved.
+
 ## v0.11 — Conversational Marketing Advisor
 
 - Start with the rule-based Growth Advisor. The development build consolidates seven synthetic evidence sources, source-specific reporting windows, coverage, advertising readiness and developer prompts.

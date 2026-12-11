@@ -1,5 +1,9 @@
 # CampaignRelay project status — 2026-12-11
 
+## 2026-12-11 v0.10A priority
+
+- Grant approved implementation preparation for private read-only BrushBeats production GA4 alongside DEV, using existing infrastructure and $0 additional spending. Production access and private hosted deployment remain separately approval-gated. Prioritize mock-tested analytics preparation before live market provider integration.
+
 ## 2026-12-11 synthetic DEV publication approval
 
 - Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy.
