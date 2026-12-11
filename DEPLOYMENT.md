@@ -11,6 +11,10 @@ Every application page shows its source and the build identity of the component 
 
 ## Cloudflare Pages development project
 
+Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy.
+
+The public DEV build observed immediately before the first authorized update was v0.9.0-dev at `0dc168ecd204cbb0491e114fa1b190b11536a98d`. Retain this as the prior observed rollback reference. The new revision is not verified until the public metadata matches.
+
 In **Workers & Pages > campaignrelay-dev > Settings > Build**, keep the repository root and the existing `develop` branch binding, use framework **None**, and set:
 
 | Setting | Value |

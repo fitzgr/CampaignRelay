@@ -18,13 +18,17 @@ Market Research is implemented and locally validated on the v0.10 development br
 
 Growth Advisor shows scoped fixture coverage and intent-review actions. Campaign Planner opens an unsaved Search draft for the selected environment and keeps its hypothetical CPC and conversion assumptions. Existing unscoped browser drafts remain available under Development. Production drafts use separate storage.
 
-Local checks passed for 46 JavaScript tests, 191 Python tests, both static and pilot artifact builds, Ruff and mypy (24 source files). The coordinator reused the existing local Python environment and verified imports from the feature worktree. One dependency deprecation warning remains. Integration into develop does not authorize deployment. Follow the [v0.10 roadmap](ROADMAP.md#v010--market-and-keyword-intelligence) for catalog scope and provider approval decisions.
+Local checks passed for 46 JavaScript tests, 191 Python tests, both static and pilot artifact builds, Ruff and mypy (24 source files). The coordinator reused the existing local Python environment and verified imports from the feature worktree. One dependency deprecation warning remains. Grant subsequently authorized tested synthetic DEV milestones to publish automatically via the existing free Cloudflare Pages build; all other deployment gates remain. Follow the [v0.10 roadmap](ROADMAP.md#v010--market-and-keyword-intelligence) for catalog scope and provider approval decisions.
 
 ## Windows CI private evidence fix
 
 At accepted base `fac0f11e0cdad0cf7668bb24ec57d6d81419f11f`, GitHub Actions run `48782704367` passed Linux verification and the container build. Windows job `149975010730` failed in private-file verification. Both reported tests passed on the local Windows account before the fix. A synthetic probe showed the local child file inherited one current-user ACL entry and had the current user as owner. On Windows the token can supply a group owner independently of its inherited ACL, which is consistent with the runner failure. The hosted runner's actual owner SID remains unverified.
 
 New pilot and advisor files now validate the inherited ACL and explicitly set and verify the user SID as owner before writing evidence. Validation of existing files stays strict. The focused tests cover exclusive and atomic writes and rejection of broad permissions before payload writes. Using the existing interpreter with this worktree's source, Windows passed 194 Python tests with one existing dependency deprecation warning. Ruff, mypy (24 source files), and 46 JavaScript tests passed. Hosted Windows CI still needs verification when the commit is available on GitHub.
+
+## Public synthetic DEV publication
+
+Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy. Prior observed public DEV build: `0dc168ecd204cbb0491e114fa1b190b11536a98d`. The Windows CI fix passed local validation; hosted CI and new public deployment verification remain pending.
 
 ## Outstanding confirmations and approvals
 

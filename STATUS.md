@@ -1,5 +1,10 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-11 synthetic DEV publication approval
+
+- Grant approved automatic publication of tested synthetic DEV milestones to the existing free Cloudflare Pages project campaignrelay-dev (develop branch) on December 11, 2026. Use the existing Git-triggered build; do not use [CF-Pages-Skip] for an accepted synthetic milestone. Check local tests and builds, ensure no private artifacts or credentials are included, preserve the previous verified deployment revision, and verify the deployed build.json and header against the expected SHA. Record pending or failed verification explicitly. Intermediate or unaccepted changes may still use the skip flag. No extra spending, account settings changes, production promotion, private hosted deployment, provider access, or private evidence publication is authorized by this policy.
+- Public DEV build.json before publication: v0.9.0-dev, develop, `0dc168ecd204cbb0491e114fa1b190b11536a98d`. New deployment not yet verified. The Windows fix passed 194 Python and 46 JavaScript tests locally, Ruff and mypy; hosted CI remains pending.
+
 ## 2026-12-11 Windows CI private evidence fix
 
 - Windows job `149975010730` failed in pytest on accepted base `fac0f11e0cdad0cf7668bb24ec57d6d81419f11f`. Linux verification and the container job passed in run `48782704367`.
