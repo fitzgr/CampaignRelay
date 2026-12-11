@@ -19,7 +19,10 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 @media(max-width:650px){.intro{grid-template-columns:minmax(0,1fr);gap:10px}.workspace-controls{grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 #advisorResults{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
 #advisorResults dt{font-weight:700}#advisorResults dd{margin:0 0 8px;overflow-wrap:anywhere}#advisorResults .card{display:flex;flex-direction:column;align-items:start}#advisorResults button{margin-top:auto}
-#organic article+article{margin-top:14px}</style></head><body>
+#organic article+article,#market article+article{margin-top:14px}
+#market table{min-width:690px}#market th{overflow-wrap:anywhere}#market th[scope=row]{text-transform:none;color:var(--ink);font-size:inherit}
+.market-trend{list-style:none;padding:0;margin:8px 0}.market-trend li{display:grid;grid-template-columns:3ch 70px 3ch;align-items:center;gap:6px}
+.market-trend meter{width:100%;accent-color:var(--accent)}</style></head><body>
 <!-- BUILD HEADER START -->
 <aside aria-label="Build identification" style="padding:.6rem 1rem">CampaignRelay frontend · UNKNOWN · Version UNKNOWN · Branch UNKNOWN · Commit UNKNOWN · Build time UNKNOWN · <strong>DEMO DATA</strong></aside>
 <!-- BUILD HEADER END -->
@@ -37,7 +40,7 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <article class="card"><h3>Understand your performance</h3><p>Explore adoption funnels, event diagnostics and campaign reports with demo data.</p></article>
 <article class="card"><h3>Your intelligent marketing advisor</h3><p>Rule-based guidance is available in the demo today. Conversational AI and Model Context Protocol (MCP) integrations are planned.</p></article>
 </div></details>
-<nav aria-label="Workspace sections"><button data-tab="overview" aria-current="page">Overview</button><button data-tab="events">Event diagnostics</button><button data-tab="advisor">Growth Advisor</button><button data-tab="organic">Organic Growth</button><button data-tab="discoverability">AI Discoverability</button><button data-tab="campaign">Campaign Planner</button><button data-tab="ads">Advertising</button><button data-tab="applications">Applications</button><button data-tab="integrations">Integrations</button><button data-tab="pricing">Plans</button></nav>
+<nav aria-label="Workspace sections"><button data-tab="overview" aria-current="page">Overview</button><button data-tab="events">Event diagnostics</button><button data-tab="advisor">Growth Advisor</button><button data-tab="organic">Organic Growth</button><button data-tab="discoverability">AI Discoverability</button><button data-tab="market">Market Research</button><button data-tab="campaign">Campaign Planner</button><button data-tab="ads">Advertising</button><button data-tab="applications">Applications</button><button data-tab="integrations">Integrations</button><button data-tab="pricing">Plans</button></nav>
 <div id="appSummary" class="card" aria-live="polite"></div>
 <section id="overview"><div class="grid" id="metrics"></div><div class="two"><article class="card"><h2>Adoption funnel</h2><p class="small">Simulated unique users · illustrative seven-day cohort</p><div id="funnel"></div></article><article class="card"><span class="pill">Rule-based demo</span><h2>Next best action</h2><p id="recommend"></p><button class="primary" id="goEvents">Investigate event tracking</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Plan your first experiment</h3><p>Optimize for meaningful usage, not just visits.</p><button class="secondary" id="goCampaign">Open campaign planner</button></article></div></section>
 <section id="events" hidden><article class="card"><h2>Event diagnostics</h2><p class="muted">Illustrative event counts, expected signals and missing instrumentation. A zero count is a signal to investigate, not proof of a defect.</p><div class="table-wrap"><table><thead><tr><th>Event</th><th>Count</th><th>Demo status</th></tr></thead><tbody id="eventRows"></tbody></table></div></article><article class="card" style="margin-top:14px"><h2>Developer handoff</h2><p>Copy a generated diagnostic prompt into Codex or another coding agent. This does not change your application.</p><pre id="prompt"></pre><button class="primary" id="copyPrompt">Copy prompt</button><p class="status" id="copyStatus" role="status"></p></article></section>
@@ -84,6 +87,36 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead><tbody id="discoverabilityComparison"></tbody></table></div>
 </article>
 </section>
+<section id="market" hidden>
+<article class="card">
+<div class="row"><h2>Keyword discovery</h2><span class="pill demo">SYNTHETIC</span></div>
+<p id="marketScope" class="small"></p>
+<p>Explore fictional search demand, advertiser competition and bid ranges. Provider forecasts are unavailable. Campaign Planner calculates hypothetical outcomes from its own assumptions.</p>
+<form id="marketForm">
+<label for="marketSeeds">Seed keywords</label>
+<textarea id="marketSeeds" name="seeds" rows="3" maxlength="800" aria-describedby="marketSeedHelp" required></textarea>
+<p id="marketSeedHelp" class="small">Enter up to eight fictional terms, one per line or separated by commas. A fixture match can surface related keywords.</p>
+<div class="fields">
+<div><label for="marketGeography">Geography</label><input id="marketGeography" name="geography" maxlength="180" required></div>
+<div><label for="marketLanguage">Language</label><input id="marketLanguage" name="language" maxlength="100" required></div>
+</div>
+<div class="form-actions"><button class="primary" type="submit">Discover keywords</button></div>
+</form>
+<p id="marketStatus" role="status"></p>
+</article>
+<div id="marketResults" hidden>
+<article class="card">
+<h3>Synthetic keyword evidence</h3>
+<p class="small">Monthly demand is a fictional average. Seasonality is a separate January–December relative index, with 100 marking the peak for that keyword. Bid ranges are illustrative CAD values.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Synthetic keyword evidence"><table><thead><tr><th scope="col">Keyword</th><th scope="col">Match</th><th scope="col">Synthetic monthly searches</th><th scope="col">Synthetic ad competition</th><th scope="col">Synthetic bid range</th><th scope="col">Relative seasonality</th></tr></thead><tbody id="marketRows"></tbody></table></div>
+</article>
+<article class="card">
+<h3>Opportunities to investigate</h3>
+<p>Review lower-competition fixture terms for landing-page fit before planning an experiment.</p>
+<div id="marketOpportunities" class="grid"></div>
+</article>
+</div>
+</section>
 <section id="advisor" hidden>
 <article class="card">
 <h2>Growth Advisor</h2>
@@ -93,7 +126,7 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <h3>Prioritized recommendations</h3><ol id="growthAdvisorActions"></ol>
 </article>
 <article class="card">
-<h3>Evidence and coverage</h3>
+<div class="row"><h3>Evidence and coverage</h3><button id="advisorMarket" class="secondary" type="button">Open Market Research</button></div>
 <p class="small">Synthetic evidence uses fixture data. Verified evidence requires a privately checked source and application scope. Partial evidence has coverage gaps. Unavailable evidence carries no usable measurement. Each source retains its own reporting window.</p>
 <label for="growthAdvisorDevice">Website evidence device</label><select id="growthAdvisorDevice"><option value="mobile">Mobile</option><option value="desktop">Desktop</option></select>
 <div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Observation</th><th>Origin and coverage</th><th>Reporting window</th><th>Evidence date / freshness</th></tr></thead><tbody id="growthAdvisorEvidence"></tbody></table></div>
@@ -196,6 +229,8 @@ textarea:focus-visible{outline:3px solid #db9a24;outline-offset:3px}
 <script src="marketing-ui.js"></script>
 <script src="organic.js"></script>
 <script src="discoverability.js"></script>
+<script src="market.js"></script>
+<script src="market-ui.js"></script>
 <script src="growth-advisor.js"></script>
 <script>
 'use strict';
@@ -210,6 +245,20 @@ const advisor=CampaignRelayMarketingUI.createAdvisor((app, environment, draft) =
   openTab('campaign');
   advertising.transfer(app, environment, draft);
 });
+const marketView = CampaignRelayMarketUI.create(document, (app, environment, report, opportunity) => {
+  const [template] = CampaignRelayCampaigns.examples(app, app.environments[environment].websiteUrl);
+  const profile = CampaignRelayMarketing.fromApplication(app, environment);
+  const draft = CampaignRelayMarket.campaignDraft(app, environment, report, opportunity, {
+    ...template, conversionEvent: profile.primary, audience: (profile.audience || template.audience).slice(0, 500),
+    objective: (profile.objectives || template.objective).slice(0, 200), conversionValue: profile.value
+  });
+  openTab('campaign');
+  advertising.transfer(app, environment, draft);
+});
+byId('advisorMarket').onclick = () => openTab('market');
+function showMarket(app, environment) {
+  marketView.show(app, environment, CampaignRelayMarketing.fromApplication(app, environment));
+}
 byId('marketingExample').replaceChildren(...CampaignRelayMarketing.examples.map((example, index) => new Option(example.name, index)));
 function activeApp(){return appStore.get(appStore.selected());}
 function refreshAppChoices(){const current=appStore.selected();byId('workspace').replaceChildren(...appStore.list().map(a=>new Option(a.name,a.id)));byId('workspace').value=current;}
@@ -431,7 +480,8 @@ function showAdvisor(app, environment) {
   const fixture = selected();
   const analytics = Object.fromEntries(fixture.app.events.map((event, index) => [event, fixture.counts[index]]));
   const advisorProfile = CampaignRelayMarketing.fromApplication(app, environment);
-  growthAdvisor.show({ app, environment, analytics, profile: advisorProfile });
+  growthAdvisor.show({ app, environment, analytics, profile: advisorProfile,
+    marketReport: marketView.report(app, environment, advisorProfile) });
   advisor.show(app, environment);
 }
 function showDiscoverability(app, environment) {
@@ -441,7 +491,7 @@ function showDiscoverability(app, environment) {
   }, profile.type), app.name);
 }
 function openTab(tab) {
-  if (!['overview', 'events', 'campaign', 'advisor', 'organic', 'discoverability', 'ads', 'applications', 'integrations', 'pricing'].includes(tab)) return;
+  if (!['overview', 'events', 'campaign', 'advisor', 'market', 'organic', 'discoverability', 'ads', 'applications', 'integrations', 'pricing'].includes(tab)) return;
   if (currentTab === 'applications' && tab !== currentTab) {
     if (!canDiscard()) return;
     if (dirty) fillForm(activeApp());
@@ -453,6 +503,7 @@ function openTab(tab) {
     else button.removeAttribute('aria-current');
   });
   if (tab === 'ads') advertising.ads(activeApp(), appStore.environment());
+  if (tab === 'market') showMarket(activeApp(), appStore.environment());
   if (tab === 'advisor') showAdvisor(activeApp(), appStore.environment());
   if (tab === 'organic') organic.show(CampaignRelayMarketing.fromApplication(activeApp(), appStore.environment()));
   if (tab === 'discoverability') showDiscoverability(activeApp(), appStore.environment());
@@ -468,6 +519,7 @@ const rows=app.events.map((event,i)=>[event,c[i]]).concat(app.extra.map(event=>[
 byId('eventRows').innerHTML=rows.map(([name,n])=>'<tr><td><code>'+name+'</code></td><td>'+n+'</td><td><span class="pill '+(n?'':'demo')+'">'+(n?'Observed (demo)':'Investigate (demo)')+'</span></td></tr>').join('');
 byId('prompt').textContent='Inspect '+app.name+' ('+env+'). These are synthetic CampaignRelay test observations, not real telemetry. Verify GA4 property and stream routing, event names, consent, environment tagging, and collection latency. Check '+app.extra.join(' and ')+'. Reproduce in the correct environment, add regression tests if needed, and report evidence before modifying tracking. Do not deploy to production without approval.';
 advertising.planner(configured, appStore.environment());
+if (currentTab === 'market') showMarket(configured, appStore.environment());
 if (currentTab === 'advisor') showAdvisor(configured, appStore.environment());
 if (currentTab === 'organic') organic.show(CampaignRelayMarketing.fromApplication(configured, appStore.environment()));
 if (currentTab === 'discoverability') showDiscoverability(configured, appStore.environment());

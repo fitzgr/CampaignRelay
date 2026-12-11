@@ -5,7 +5,7 @@
   const sources = {
     ga4: 'GA4', ads: 'Google Ads', search_console: 'Search Console',
     lighthouse: 'Local Lighthouse', pagespeed: 'PageSpeed Insights', crux: 'CrUX',
-    ai_discoverability: 'AI Discoverability & Agent Readiness'
+    ai_discoverability: 'AI Discoverability & Agent Readiness', market_keywords: 'Market Research'
   };
   const snapshot = '2026-12-06T12:00:00Z';
   const weekly = '2026-11-29 through 2026-12-05';
@@ -19,7 +19,7 @@
     }));
   }
 
-  async function summarize({ app, environment, profile, analytics, device, organic, reporting }) {
+  async function summarize({ app, environment, profile, analytics, device, organic, reporting, marketReport }) {
     if (!['development', 'production'].includes(environment) || !app.environments[environment]) {
       throw new Error('Select an application environment.');
     }
@@ -64,6 +64,9 @@
       ? require('./discoverability.js') : root.CampaignRelayDiscoverability;
     const discovery = discoverability.assessment(scope, profile.type);
     evidence.push(discovery.evidence);
+    const market = typeof module === 'object' && module.exports ? require('./market.js') : root.CampaignRelayMarket;
+    const scopedMarket = market.sameScope(scope, marketReport?.evidence.scope) ? marketReport : null;
+    if (scopedMarket) evidence.push({ ...scopedMarket.evidence, scope });
 
     const measurementReady = goalObserved && goalCount > 0;
     const mappingReady = Boolean(profile.primary) && Boolean(ads.mapping?.length)
@@ -93,6 +96,13 @@
         'Inspect the landing page title and description against its search intent. Check the same page and comparable finalized Search Console windows after an approved change.');
     }
     recommendations.push(...discoveryRecommendations(discovery));
+    for (const opportunity of scopedMarket?.opportunities || []) {
+      recommendations.push({
+        priority: 'Low', title: opportunity.title, source: scopedMarket.evidence.source,
+        confidence: 'Fixture', evidenceId: opportunity.evidenceId, evidenceDetail: opportunity.detail,
+        prompt: opportunity.action + ' Treat this as a synthetic search-intent hypothesis.'
+      });
+    }
     const priority = { High: 0, Medium: 1, Low: 2 };
     recommendations.sort((left, right) => priority[left.priority] - priority[right.priority]);
     const ready = checks.every(check => check.ready);

@@ -1,5 +1,11 @@
 # CampaignRelay project status — 2026-12-10
 
+## 2026-12-11 v0.10 synthetic market intelligence
+
+- Feature branch `feature/v010-market-intelligence` starts at accepted develop revision `75445a45682adcfaf0e0aabb033b65fbe4a55de0`. The worktree includes keyword discovery for BrushBeats, Cedar & Thread, Harbour Bike Repair and MapleDesk.
+- Keyword fixtures report illustrative monthly demand, competition, CAD bid ranges and a separately normalized seasonal index. Growth Advisor consumes only matching-scope evidence and leaves advertising readiness based on its existing checks. Planner simulations retain separate assumptions and DEV/PROD storage.
+- Passed 46 JavaScript tests and built local static and pilot artifacts. Python pilot tests require pytest, which is absent locally. Integration and release are pending coordinator review. [Handoff](HANDOFF.md#v010-synthetic-keyword-discovery)
+
 ## 2026-12-11 private discoverability import acceptance
 
 - Grant separately approved the exact staged DEV artifact and both capture and receiving workspace bindings. Desktop Commander verified the staged and original SHA-256 fingerprints, enabled a short-lived local approval, ran the existing offline importer and regenerated the assessment. Six validated records are present, with the AI Discoverability record marked partial; advertising readiness remains under review.

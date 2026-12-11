@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0 — development
+
+- Added synthetic keyword discovery for all four demo profiles, with editable seeds, geography and language, fixture coverage, monthly demand, advertiser competition, CAD bid ranges and relative seasonality.
+- Added scoped Market Research evidence and intent-review recommendations to Growth Advisor. Opportunities open unsaved Search drafts with independent simulation assumptions. Planner saves separate Development and Production drafts and preserves legacy drafts in Development.
+- Added five focused JavaScript tests and packaged Market Research in both static and pilot builds.
+
 ## v0.9.0 — development
 
 - Added the private AI Discoverability report adapter, scope-bound DEV import drafts, offline DEV/PROD comparisons and independently approved regression slots.

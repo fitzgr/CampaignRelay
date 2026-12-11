@@ -30,7 +30,7 @@
     const chooser = byId('scenarioChoice');
     const fields = [...Object.keys(campaigns.FIELDS), 'channel', 'currency', 'days', 'budgetBasis', 'budget', 'conversionValue'];
     const campaignResults = byId('campaignResult');
-    let workspace, editing, scope, adRequest = 0;
+    let workspace, editing, scope, plannerEnvironment, adRequest = 0;
 
     function updateReadiness() {
       const goal = workspace.marketingProfile?.primary || workspace.primaryConversionGoal;
@@ -69,7 +69,7 @@
 
     let templates = [];
     function options(selectedId) {
-      const stored = plans.list(workspace.id);
+      const stored = plans.list(workspace.id, plannerEnvironment);
       chooser.replaceChildren(...[
         ...templates.map(plan => new Option('Example · ' + plan.name, plan.id)),
         ...stored.map(plan => new Option('Saved · ' + plan.name, plan.id))
@@ -93,7 +93,7 @@
 
     function selectPlan() {
       const chosen = chooser.value;
-      const selected = [...templates, ...plans.list(workspace.id)].find(plan => plan.id === chosen) ?? templates[0];
+      const selected = [...templates, ...plans.list(workspace.id, plannerEnvironment)].find(plan => plan.id === chosen) ?? templates[0];
       chooser.value = selected.id;
       load(selected);
     }
@@ -105,6 +105,7 @@
       if (identity === scope) return;
       scope = identity;
       workspace = app;
+      plannerEnvironment = environment;
       templates = campaigns.examples(app, website);
       const stored = options();
       if (stored.length) chooser.value = stored[0].id;
@@ -131,7 +132,7 @@
     form.addEventListener('submit', event => {
       event.preventDefault();
       try {
-        const saved = plans.save(workspace.id, editing, readForm());
+        const saved = plans.save(workspace.id, editing, readForm(), false, plannerEnvironment);
         options(saved.id);
         load(saved);
         byId('campaignStatus').textContent = saved.name + ' saved in this browser.';
@@ -141,7 +142,7 @@
     });
     byId('approve').onclick = () => {
       try {
-        const saved = plans.save(workspace.id, editing, readForm(), true);
+        const saved = plans.save(workspace.id, editing, readForm(), true, plannerEnvironment);
         options(saved.id);
         load(saved);
         byId('campaignStatus').textContent = 'Local simulation approved. Actual expenditure: ' + cash(0, saved.currency) + '.';

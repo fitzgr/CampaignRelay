@@ -112,9 +112,12 @@
   }
 
   function createStore(storage) {
-    function list(appId) {
+    // Legacy browser drafts had no environment. Preserve them in Development.
+    const storageKey = (appId, environment) => environment === 'production'
+      ? STORE_KEY + ':production.' + appId : STORE_KEY + '.' + appId;
+    function list(appId, environment) {
       try {
-        const raw = JSON.parse(storage.getItem(STORE_KEY + '.' + appId) || '[]');
+        const raw = JSON.parse(storage.getItem(storageKey(appId, environment)) || '[]');
         if (!Array.isArray(raw)) return [];
         const found = new Set();
         return raw.flatMap(item => {
@@ -127,8 +130,8 @@
         });
       } catch { return []; }
     }
-    function save(appId, previousId, input, approved = false) {
-      const plans = list(appId);
+    function save(appId, previousId, input, approved = false, environment) {
+      const plans = list(appId, environment);
       const index = plans.findIndex(item => item.id === previousId);
       const clean = normalize(input);
       let serial = 0;
@@ -137,7 +140,7 @@
       const plan = { ...clean, id: index < 0 ? 'draft-' + now + '-' + serial : plans[index].id, approved };
       if (index < 0) plans.push(plan);
       else plans[index] = plan;
-      storage.setItem(STORE_KEY + '.' + appId, JSON.stringify(plans));
+      storage.setItem(storageKey(appId, environment), JSON.stringify(plans));
       return plan;
     }
     return { list, save };
